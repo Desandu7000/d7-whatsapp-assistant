@@ -67,4 +67,13 @@ def generate_reply(chat_name, history):
     )
 
     content = response['message']['content'].strip()
-    return content if content else "..."
+    if content:
+        # Ensure the response starts with the [DΞV7]: prefix
+        if not content.startswith("[DΞV7]:"):
+            # Handle case where the LLM might have output just "DΞV7:" or similar
+            if content.startswith("DΞV7:"):
+                content = content.replace("DΞV7:", "[DΞV7]:", 1)
+            else:
+                content = f"[DΞV7]: {content}"
+        return content
+    return "..."
