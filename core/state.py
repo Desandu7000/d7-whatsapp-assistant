@@ -17,7 +17,16 @@ def load_state():
     
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
+            
+            # Automatically sync any new chats added to settings.py
+            current_chats = data.get("allowed_chats", [])
+            for chat in ALLOWED_CHATS:
+                if chat not in current_chats:
+                    current_chats.append(chat)
+            data["allowed_chats"] = current_chats
+            
+            return data
     except Exception:
         return default_state
 
