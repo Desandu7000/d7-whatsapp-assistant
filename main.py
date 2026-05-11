@@ -4,7 +4,9 @@ Main entry point for the WhatsApp AI Assistant.
 import time
 from playwright.sync_api import sync_playwright
 
-from config.settings import ALLOWED_CHATS, SESSIONS_DIR
+from config.settings import SESSIONS_DIR
+from core.state import load_state
+from core.commands import init_telegram_bot
 from core.whatsapp import (
     wait_for_whatsapp,
     find_allowed_unread_chat,
@@ -23,6 +25,9 @@ def main():
     """
     print("Starting DΞV7 WhatsApp Assistant...")
     
+    # Initialize and start the Telegram Remote Control Bot
+    init_telegram_bot()
+    
     with sync_playwright() as p:
         # Launch browser with persistent context to keep login session
         browser = p.chromium.launch_persistent_context(
@@ -37,8 +42,13 @@ def main():
 
         print("Listening for new messages from allowed chats...")
         while True:
+            # Load dynamic state
+            state = load_state()
+            allowed_chats = state.get("allowed_chats", [])
+            is_enabled = state.get("is_enabled", True)
+
             # Look for an unread badge from our allowed list
-            unread_badge = find_allowed_unread_chat(page, ALLOWED_CHATS)
+            unread_badge = find_allowed_unread_chat(page, allowed_chats)
 
             if unread_badge is None:
                 time.sleep(5)
@@ -55,8 +65,13 @@ def main():
             
             print(f"\nOpened chat: {chat_name}")
 
-            if chat_name not in ALLOWED_CHATS:
+            if chat_name not in allowed_chats:
                 print("Warning: Opened wrong chat! Skipping.")
+                close_active_chat(page)
+                continue
+                
+            if not is_enabled:
+                print("DΞV7 is currently DISABLED via Telegram. Ignoring message.")
                 close_active_chat(page)
                 continue
 
@@ -66,16 +81,31 @@ def main():
             if recent_history:
                 print(f"\nRecent Conversation Context:\n{recent_history}\n")
                 
-                # Generate AI reply
-                reply = generate_reply(chat_name, recent_history)
-                print(f"AI Reply:\n{reply}\n")
+                # Extract the last message text
+                last_message = ""
+                lines = recent_history.strip().split('\n')
+                if lines:
+                    last_line = lines[-1]
+                    if ":" in last_line:
+                        last_message = last_line.split(":", 1)[1].strip()
+                    else:
+                        last_message = last_line
                 
-                # Log the context and reply for debugging
-                log_conversation(chat_name, recent_history, reply)
-                
-                # Send the generated message
-                send_message(page, reply)
-                time.sleep(1)  # Give it 1 second to send before closing
+                # Check if AI was mentioned
+                last_msg_lower = last_message.lower()
+                if "@DEV7" in last_msg_lower or "@dev7" in last_msg_lower or "@DΞV7" in last_message:
+                    # Generate AI reply
+                    reply = generate_reply(chat_name, recent_history)
+                    print(f"AI Reply:\n{reply}\n")
+                    
+                    # Log the context and reply for debugging
+                    log_conversation(chat_name, recent_history, reply)
+                    
+                    # Send the generated message
+                    send_message(page, reply)
+                    time.sleep(1)  # Give it 1 second to send before closing
+                else:
+                    print("No '@DΞV7' mention found in the last message. Skipping.")
             else:
                 print("No messages found.")
 

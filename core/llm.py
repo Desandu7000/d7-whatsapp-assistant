@@ -4,10 +4,7 @@ Large Language Model (LLM) integration module using Ollama.
 import os
 from ollama import chat
 from config.settings import LLM_MODEL
-from core.example_retriever import ExampleRetriever
 
-# Instantiate the retriever globally so it only loads the dataset once
-retriever = ExampleRetriever()
 
 def generate_reply(chat_name, history):
     """
@@ -29,29 +26,16 @@ def generate_reply(chat_name, history):
         print(f"Error loading prompt: {e}")
         system_prompt = "You are DΞV7, D7's assistant. Reply naturally and briefly."
 
-    # Extract the last message from history to find relevant examples
-    last_message = ""
-    lines = history.strip().split('\n')
-    if lines:
-        last_line = lines[-1]
-        if ":" in last_line:
-            last_message = last_line.split(":", 1)[1].strip()
-        else:
-            last_message = last_line
-
-    # Retrieve relevant examples
-    examples = retriever.retrieve(last_message, top_k=5)
-    
-    examples_context = ""
-    if examples:
-        examples_context = "Here are some relevant conversational examples (for reference on style and tone):\n"
-        for ex in examples:
-            examples_context += f"- Example: {ex['romanized']} -> {ex['sinhala']}\n"
+    # Load the creator note
+    creator_note_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'prompts', 'creator_note.txt')
+    try:
+        with open(creator_note_path, 'r', encoding='utf-8') as f:
+            creator_note = f.read()
+            system_prompt += "\n\n" + creator_note
+    except Exception as e:
+        print(f"Error loading creator note: {e}")
 
     user_prompt = f"You are currently chatting with: {chat_name}\n\nRecent Conversation:\n{history}\n\n"
-    if examples_context:
-        user_prompt += f"{examples_context}\n"
-        
     user_prompt += f"Now, respond naturally to {chat_name}'s last message as DΞV7. Use ONLY English or Singlish, never Sinhala."
 
     response = chat(
@@ -69,7 +53,7 @@ def generate_reply(chat_name, history):
         options={
             "temperature": 0.7,
             "top_p": 0.9,
-            "num_predict": 1024
+            "num_predict": 4096
         },
         think=False
     )

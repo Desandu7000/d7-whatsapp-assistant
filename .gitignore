@@ -183,7 +183,4 @@ cython_debug/
 # WhatsApp Assistant Private Data
 sessions/
 logs/
-datasets/*.txt
-datasets/*.csv
-processed/*.jsonl
 config/settings.py
