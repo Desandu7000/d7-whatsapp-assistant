@@ -27,5 +27,7 @@ ALLOWED_CHATS = [
     "Sanuka",
     "Sanuli Louvre",
     "C1CR4 INTELLIGENCE",
-    "👑♥️Aradhana - Next Generation♥️👑"
+    "Aradhana 2",
+    "Rumesh Mama",
+    "Punchi"
 ]
