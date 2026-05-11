@@ -4,9 +4,8 @@ Main entry point for the WhatsApp AI Assistant.
 import time
 from playwright.sync_api import sync_playwright
 
-from config.settings import SESSIONS_DIR
-from core.state import load_state
-from core.commands import init_telegram_bot
+from config.settings import SESSIONS_DIR, ALLOWED_CHATS
+
 from core.whatsapp import (
     wait_for_whatsapp,
     find_allowed_unread_chat,
@@ -25,8 +24,7 @@ def main():
     """
     print("Starting DΞV7 WhatsApp Assistant...")
     
-    # Initialize and start the Telegram Remote Control Bot
-    init_telegram_bot()
+
     
     with sync_playwright() as p:
         # Launch browser with persistent context to keep login session
@@ -42,10 +40,8 @@ def main():
 
         print("Listening for new messages from allowed chats...")
         while True:
-            # Load dynamic state
-            state = load_state()
-            allowed_chats = state.get("allowed_chats", [])
-            is_enabled = state.get("is_enabled", True)
+            allowed_chats = ALLOWED_CHATS
+            is_enabled = True
 
             # Look for an unread badge from our allowed list
             unread_badge = find_allowed_unread_chat(page, allowed_chats)
@@ -73,7 +69,7 @@ def main():
                 continue
                 
             if not is_enabled:
-                msg = f"DΞV7 is currently DISABLED via Telegram. Ignoring message from {chat_name}."
+                msg = f"DΞV7 is currently DISABLED. Ignoring message from {chat_name}."
                 print(msg)
                 log_activity(msg)
                 close_active_chat(page)

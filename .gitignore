@@ -185,4 +185,3 @@ sessions/
 logs/
 memory/
 config/settings.py
-config/state.json
