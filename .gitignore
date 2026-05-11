@@ -183,4 +183,6 @@ cython_debug/
 # WhatsApp Assistant Private Data
 sessions/
 logs/
+memory/
 config/settings.py
+config/state.json
