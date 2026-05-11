@@ -6,6 +6,8 @@ from ollama import chat
 from config.settings import LLM_MODEL
 
 
+from core.utils import get_memory
+
 def generate_reply(chat_name, history):
     """
     Generates an AI reply using the specified LLM model.
@@ -35,7 +37,13 @@ def generate_reply(chat_name, history):
     except Exception as e:
         print(f"Error loading creator note: {e}")
 
-    user_prompt = f"You are currently chatting with: {chat_name}\n\nRecent Conversation:\n{history}\n\n"
+    user_prompt = f"You are currently chatting with: {chat_name}\n\n"
+    
+    past_memory = get_memory(chat_name, lines=20)
+    if past_memory:
+        user_prompt += f"--- Past Memory Context ---\n{past_memory}\n"
+
+    user_prompt += f"--- Recent Conversation ---\n{history}\n\n"
     user_prompt += f"Now, respond naturally to {chat_name}'s last message as DΞV7. Use ONLY English or Singlish, never Sinhala."
 
     response = chat(

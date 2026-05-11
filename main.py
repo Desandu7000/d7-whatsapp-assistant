@@ -16,7 +16,7 @@ from core.whatsapp import (
     send_message
 )
 from core.llm import generate_reply
-from core.utils import log_conversation
+from core.utils import append_to_memory, log_activity, log_error
 
 def main():
     """
@@ -66,12 +66,16 @@ def main():
             print(f"\nOpened chat: {chat_name}")
 
             if chat_name not in allowed_chats:
-                print("Warning: Opened wrong chat! Skipping.")
+                msg = f"Warning: Opened wrong chat ({chat_name})! Skipping."
+                print(msg)
+                log_activity(msg)
                 close_active_chat(page)
                 continue
                 
             if not is_enabled:
-                print("DΞV7 is currently DISABLED via Telegram. Ignoring message.")
+                msg = f"DΞV7 is currently DISABLED via Telegram. Ignoring message from {chat_name}."
+                print(msg)
+                log_activity(msg)
                 close_active_chat(page)
                 continue
 
@@ -93,13 +97,14 @@ def main():
                 
                 # Check if AI was mentioned
                 last_msg_lower = last_message.lower()
-                if "@DEV7" in last_msg_lower or "@dev7" in last_msg_lower or "@DΞV7" in last_message:
+                if "@DEV7" in last_msg_lower or "@dev7" in last_msg_lower or "@Dev7" in last_message:
                     # Generate AI reply
                     reply = generate_reply(chat_name, recent_history)
                     print(f"AI Reply:\n{reply}\n")
                     
-                    # Log the context and reply for debugging
-                    log_conversation(chat_name, recent_history, reply)
+                    # Append to memory and log activity
+                    append_to_memory(chat_name, recent_history, reply)
+                    log_activity(f"Replied to {chat_name}")
                     
                     # Send the generated message
                     send_message(page, reply)
