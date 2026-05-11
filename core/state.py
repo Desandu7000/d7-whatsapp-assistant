@@ -1,11 +1,13 @@
 import json
 import os
 
+from config.settings import ALLOWED_CHATS
+
 STATE_FILE = "config/state.json"
 
 default_state = {
     "is_enabled": True,
-    "allowed_chats": ["My Number"]
+    "allowed_chats": list(ALLOWED_CHATS)
 }
 
 def load_state():
