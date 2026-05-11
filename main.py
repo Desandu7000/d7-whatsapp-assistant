@@ -95,9 +95,9 @@ def main():
                     else:
                         last_message = last_line
                 
-                # Check if AI was mentioned
+                # Check if AI was mentioned (with or without @)
                 last_msg_lower = last_message.lower()
-                if "@DEV7" in last_msg_lower or "@dev7" in last_msg_lower or "@Dev7" in last_message:
+                if "dev7" in last_msg_lower or "dξv7" in last_msg_lower or "DΞV7" in last_message:
                     # Generate AI reply
                     reply = generate_reply(chat_name, recent_history)
                     print(f"AI Reply:\n{reply}\n")
