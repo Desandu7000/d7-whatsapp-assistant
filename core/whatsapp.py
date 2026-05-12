@@ -1,6 +1,7 @@
 """
 WhatsApp Web automation and interaction module using Playwright.
 """
+import re
 import time
 from config.settings import WHATSAPP_URL
 
@@ -14,6 +15,14 @@ def wait_for_whatsapp(page):
     print("Waiting for WhatsApp to load...")
     page.goto(WHATSAPP_URL)
     time.sleep(10)
+
+def is_timestamp(text):
+    """
+    Checks if a string is likely just a WhatsApp timestamp.
+    """
+    # Matches patterns like 10:05 PM, 22:05, 10:05 am, etc.
+    pattern = r'^\d{1,2}:\d{2}(\s?[APap][Mm])?$'
+    return bool(re.match(pattern, text.strip()))
 
 def find_allowed_unread_chat(page, allowed_chats):
     """
@@ -94,20 +103,37 @@ def get_recent_messages(page, chat_name):
         msg_in = row.locator('div.message-in')
         msg_out = row.locator('div.message-out')
         
+        target = None
+        role = ""
         if msg_in.count() > 0:
-            text = msg_in.first.inner_text().strip()
-            lines = text.split('\n')
-            if len(lines) > 1 and ':' in lines[-1]:
-                text = '\n'.join(lines[:-1])
-            if text:
-                history.append(f"{chat_name}: {text.strip()}")
+            target = msg_in.first
+            role = chat_name
         elif msg_out.count() > 0:
-            text = msg_out.first.inner_text().strip()
-            lines = text.split('\n')
-            if len(lines) > 1 and ':' in lines[-1]:
-                text = '\n'.join(lines[:-1])
+            target = msg_out.first
+            role = "DΞV7"
+
+        if target:
+            # Try to get the specific text element to avoid the timestamp
+            text_el = target.locator('span.selectable-text').first
+            if text_el.count() > 0:
+                text = text_el.inner_text().strip()
+            else:
+                # If no selectable text, check for images/stickers
+                if target.locator('img').count() > 0:
+                    text = "[Sticker/Image]"
+                else:
+                    # Fallback to cleaning the whole container text
+                    text = target.inner_text().strip()
+                    lines = text.split('\n')
+                    if len(lines) > 1 and ':' in lines[-1]:
+                        text = '\n'.join(lines[:-1])
+                    
+                    # If it's still just a timestamp, it's likely a sticker/media
+                    if is_timestamp(text):
+                        text = "[Sticker]"
+            
             if text:
-                history.append(f"DΞV7: {text.strip()}")
+                history.append(f"{role}: {text.strip()}")
                 
     if not history:
         return None
