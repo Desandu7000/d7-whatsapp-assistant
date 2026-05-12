@@ -27,5 +27,6 @@ ALLOWED_CHATS = [
     "Sanuka",
     "Sanuli Louvre",
     "Rumesh Mama",
-    "Punchi"
+    "Punchi",
+    "Nilrundi Akka"
 ]
