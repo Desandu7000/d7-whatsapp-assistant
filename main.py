@@ -90,8 +90,8 @@ def main():
                     else:
                         last_message = last_line
                 
-                # Check for /clear command
-                if last_message.strip().lower() == "/clear":
+                # Check for /clear7 command
+                if last_message.strip().lower() == "/clear7":
                     print(f"Clear command received from {chat_name}. Wiping memory...")
                     clear_memory(chat_name)
                     confirmation = "[DΞV7]: Memory wiped. I've forgotten our past conversations for this chat."
