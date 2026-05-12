@@ -10,27 +10,44 @@ def sanitize_filename(name):
     return re.sub(r'[\\/*?:"<>|]', "", name).strip()
 
 def append_to_memory(chat_name, history, reply):
-    """Saves the conversation interaction to the chat's specific memory file."""
+    """Saves the last exchange as clean dialogue lines (no timestamps, no noise)."""
     os.makedirs('memory', exist_ok=True)
     safe_name = sanitize_filename(chat_name)
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    
-    with open(f'memory/{safe_name}.txt', 'a', encoding='utf-8') as f:
-        f.write(f"[{timestamp}] Context:\n{history}\n")
-        f.write(f"[{timestamp}] DΞV7: {reply}\n\n")
 
-def get_memory(chat_name, lines=50):
-    """Retrieves recent memory context for the chat."""
+    # Extract only the last incoming message from history to store as the user turn
+    last_user_line = ""
+    lines = history.strip().split('\n')
+    for line in reversed(lines):
+        line = line.strip()
+        # Skip blank lines and DΞV7's own lines
+        if line and not line.lower().startswith("dΞv7:") and not line.lower().startswith("dev7:"):
+            last_user_line = line
+            break
+
+    # Strip [DΞV7]: prefix from reply before storing
+    clean_reply = reply.strip()
+    for prefix in ["[DΞV7]: ", "[DΞV7]:", "DΞV7: ", "DΞV7:"]:
+        if clean_reply.startswith(prefix):
+            clean_reply = clean_reply[len(prefix):].strip()
+            break
+
+    with open(f'memory/{safe_name}.txt', 'a', encoding='utf-8') as f:
+        if last_user_line:
+            f.write(f"{last_user_line}\n")
+        f.write(f"DΞV7: {clean_reply}\n\n")
+
+def get_memory(chat_name, lines=30):
+    """Retrieves recent memory as clean dialogue lines."""
     safe_name = sanitize_filename(chat_name)
     filepath = f'memory/{safe_name}.txt'
-    
+
     if not os.path.exists(filepath):
         return ""
-        
+
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
             content = f.readlines()
-        return "".join(content[-lines:])
+        return "".join(content[-lines:]).strip()
     except Exception:
         return ""
 
