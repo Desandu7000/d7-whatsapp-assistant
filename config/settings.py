@@ -29,5 +29,7 @@ ALLOWED_CHATS = [
     "Rumesh Mama",
     "Punchi",
     "Nilrundi Akka",
-    "Pasindu Aiya CICRA"
+    "Pasindu Aiya CICRA",
+    "Sirimath",
+    "Santa Maria",
 ]
