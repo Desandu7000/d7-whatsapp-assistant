@@ -184,4 +184,5 @@ cython_debug/
 sessions/
 logs/
 memory/
+memory/archive/
 config/state.json

@@ -52,13 +52,18 @@ def get_memory(chat_name, lines=30):
         return ""
 
 def clear_memory(chat_name):
-    """Deletes the memory file for a specific chat."""
+    """Soft-deletes the memory file by archiving it (not permanently deleted)."""
     safe_name = sanitize_filename(chat_name)
     filepath = f'memory/{safe_name}.txt'
-    if os.path.exists(filepath):
-        os.remove(filepath)
-        return True
-    return False
+    if not os.path.exists(filepath):
+        return False
+    # Move to archive folder with a timestamp so it can be recovered
+    archive_dir = 'memory/archive'
+    os.makedirs(archive_dir, exist_ok=True)
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    archive_path = f'{archive_dir}/{safe_name}_{timestamp}.txt'
+    os.rename(filepath, archive_path)
+    return True
 
 def read_memory(chat_name):
     """Reads and returns the full memory file content for a specific chat."""
