@@ -107,7 +107,7 @@ def main():
                     if is_owner:
                         log(f"[MAIN] ✓ /clear7 AUTHORIZED! Wiping memory for {chat_name}...")
                         clear_memory(chat_name)
-                        confirmation = "[DΞV7]: *MEMORY WIPED SUCCESSFULLY!!*"
+                        confirmation = "[DΞV7]: *```MEMORY WIPED SUCCESSFULLY!!```*"
                         send_message(page, confirmation)
                         log(f"[MAIN] ✓ Memory cleared for {chat_name}")
                         time.sleep(0.3)
@@ -127,7 +127,7 @@ def main():
                         memory_content = read_memory(chat_name)
                         if memory_content:
                             trimmed = memory_content[-1000:]
-                            response = f"[DΞV7]: *MEMORY:*\n\n{trimmed}"
+                            response = f"[DΞV7]: *```MEMORY:```*\n\n{trimmed}"
                         else:
                             response = "[DΞV7]: I have no memory stored for this chat yet!!"
                         send_message(page, response)
