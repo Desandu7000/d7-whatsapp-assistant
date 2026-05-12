@@ -32,5 +32,6 @@ ALLOWED_CHATS = [
     "Pasindu Aiya CICRA",
     "Sirimath",
     "Santa Maria",
-    "Aruna Mama"
+    "Aruna Mama",
+    "Lithium"
 ]
