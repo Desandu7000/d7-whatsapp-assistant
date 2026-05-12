@@ -83,45 +83,56 @@ def main():
                 print(f"[MAIN] ✓ Messages extracted ({len(recent_history)} chars)")
                 print(f"[MAIN] Recent Conversation Context:\n{recent_history}")
                 
-                # Extract the last message text
+                # Extract the last message text and sender
                 last_message = ""
+                last_sender = ""
                 lines = recent_history.strip().split('\n')
                 if lines:
                     last_line = lines[-1]
                     if ":" in last_line:
+                        last_sender = last_line.split(":", 1)[0].strip()
                         last_message = last_line.split(":", 1)[1].strip()
                     else:
                         last_message = last_line
-                
-                print(f"[MAIN] Last message detected: '{last_message}'")
+
+                # Normalize sender — strip Unicode variants for comparison
+                is_owner = last_sender.strip() in ["DΞV7", "D7", "DEV7"]
+
+                print(f"[MAIN] Last message from '{last_sender}': '{last_message}'")
+                print(f"[MAIN] Is owner command: {is_owner}")
                 print(f"[MAIN] Checking for commands...")
                 
-                # Check for /clear7 command
+                # Check for /clear7 command (owner only)
                 if last_message.strip().lower() == "/clear7":
-                    print(f"Clear command received from {chat_name}. Wiping memory...")
-                    clear_memory(chat_name)
-                    confirmation = "[DΞV7]: Memory wiped!! I've forgotten our past conversations for this chat..."
-                    send_message(page, confirmation)
-                    log_activity(f"Memory cleared for {chat_name}")
-                    time.sleep(1)
-                    close_active_chat(page)
-                    continue
-
-                # Check for /memory7 command
-                if last_message.strip().lower() == "/memory7":
-                    print(f"Memory command received from {chat_name}. Reading memory...")
-                    memory_content = read_memory(chat_name)
-                    if memory_content:
-                        # Trim to last 1000 chars to avoid message size issues
-                        trimmed = memory_content[-1000:]
-                        response = f"[DΞV7]: Here's what I remember about this chat:\n\n{trimmed}"
+                    if is_owner:
+                        print(f"[MAIN] ✓ /clear7 AUTHORIZED! Wiping memory for {chat_name}...")
+                        clear_memory(chat_name)
+                        confirmation = "[DΞV7]: MEMORY WIPED SUCCESSFULLY!! I've forgotten our past conversations for this chat..."
+                        send_message(page, confirmation)
+                        log_activity(f"Memory cleared for {chat_name}")
+                        time.sleep(1)
+                        close_active_chat(page)
+                        continue
                     else:
-                        response = "[DΞV7]: I have no memory stored for this chat yet!!"
-                    send_message(page, response)
-                    log_activity(f"Memory displayed for {chat_name}")
-                    time.sleep(1)
-                    close_active_chat(page)
-                    continue
+                        print(f"[MAIN] ✗ /clear7 denied — sender '{last_sender}' is not the owner. Ignoring.")
+
+                # Check for /memory7 command (owner only)
+                if last_message.strip().lower() == "/memory7":
+                    if is_owner:
+                        print(f"[MAIN] ✓ /memory7 AUTHORIZED! Reading memory for {chat_name}...")
+                        memory_content = read_memory(chat_name)
+                        if memory_content:
+                            trimmed = memory_content[-1000:]
+                            response = f"[DΞV7]: Here's what I remember about this chat:\n\n{trimmed}"
+                        else:
+                            response = "[DΞV7]: I have no memory stored for this chat yet!!"
+                        send_message(page, response)
+                        log_activity(f"Memory displayed for {chat_name}")
+                        time.sleep(1)
+                        close_active_chat(page)
+                        continue
+                    else:
+                        print(f"[MAIN] ✗ /memory7 denied — sender '{last_sender}' is not the owner!! Ignoring...")
 
                 # Check if AI was mentioned or a greeting was used
                 # last_msg_lower = last_message.lower()
