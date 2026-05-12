@@ -103,7 +103,7 @@ def main():
                     if is_owner:
                         log(f"[MAIN] ✓ /clear7 AUTHORIZED! Wiping memory for {chat_name}...")
                         clear_memory(chat_name)
-                        confirmation = "[DΞV7]: MEMORY WIPED SUCCESSFULLY!! I've forgotten our past conversations for this chat..."
+                        confirmation = "[DΞV7]: MEMORY WIPED SUCCESSFULLY!!"
                         send_message(page, confirmation)
                         log(f"[MAIN] ✓ Memory cleared for {chat_name}")
                         time.sleep(1)
