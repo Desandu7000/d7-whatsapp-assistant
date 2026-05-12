@@ -31,15 +31,28 @@ def extract_whatsapp_text(element):
     try:
         return element.evaluate("""(node) => {
             let text = "";
-            const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null, false);
+            const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+                acceptNode: (n) => {
+                    if (n.nodeType === Node.ELEMENT_NODE) {
+                        // Skip the status/timestamp/read-receipt area
+                        const cls = (n.className || "").toString().toLowerCase();
+                        const id = (n.id || "").toString().toLowerCase();
+                        if (cls.includes('status') || cls.includes('meta') || cls.includes('time') || id.includes('status')) {
+                           return NodeFilter.FILTER_REJECT;
+                        }
+                        // Skip elements that look like UI icons
+                        if (n.getAttribute('data-icon')) return NodeFilter.FILTER_REJECT;
+                    }
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            }, false);
             let n;
             while (n = walk.nextNode()) {
                 if (n.nodeType === Node.TEXT_NODE) {
                     text += n.textContent;
                 } else if (n.nodeName === 'IMG') {
-                    // WhatsApp puts the emoji character in the alt attribute
                     const alt = n.getAttribute('alt');
-                    // Avoid adding alt text for stickers or large media icons here
+                    // Emojis are images with the emoji character in the alt attribute
                     const isEmoji = n.classList.contains('wa-emoji') || (alt && alt.length <= 4);
                     if (isEmoji && alt) text += alt;
                 } else if (n.nodeName === 'BR') {
@@ -156,9 +169,9 @@ def get_recent_messages(page, chat_name):
                 icon = (img.get_attribute("data-icon") or "").lower()
                 alt = (img.get_attribute("alt") or "").lower()
                 
-                is_emoji = "emoji" in cls
-                # Read receipts often use 'check' or 'dblcheck' in class or icon
-                is_ui_icon = "check" in icon or "check" in cls or "status" in cls or "check" in alt
+                # Emojis have alt text of 1-4 chars. UI icons have 'check' or 'status'.
+                is_emoji = "emoji" in cls or (alt and len(alt) <= 4)
+                is_ui_icon = "check" in icon or "check" in cls or "status" in cls or "time" in cls or "check" in alt
                 
                 if not is_emoji and not is_ui_icon:
                     has_real_img = True
