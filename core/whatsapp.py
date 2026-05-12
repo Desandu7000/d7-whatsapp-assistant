@@ -24,6 +24,33 @@ def is_timestamp(text):
     pattern = r'^\d{1,2}:\d{2}(\s?[APap][Mm])?$'
     return bool(re.match(pattern, text.strip()))
 
+def extract_whatsapp_text(element):
+    """
+    Extracts text from a WhatsApp message element, replacing emoji images with their alt text.
+    """
+    try:
+        return element.evaluate("""(node) => {
+            let text = "";
+            const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null, false);
+            let n;
+            while (n = walk.nextNode()) {
+                if (n.nodeType === Node.TEXT_NODE) {
+                    text += n.textContent;
+                } else if (n.nodeName === 'IMG') {
+                    // WhatsApp puts the emoji character in the alt attribute
+                    const alt = n.getAttribute('alt');
+                    // Avoid adding alt text for stickers or large media icons here
+                    const isEmoji = n.classList.contains('wa-emoji') || (alt && alt.length <= 4);
+                    if (isEmoji && alt) text += alt;
+                } else if (n.nodeName === 'BR') {
+                    text += "\\n";
+                }
+            }
+            return text;
+        }""")
+    except Exception:
+        return element.inner_text()
+
 def find_allowed_unread_chat(page, allowed_chats):
     """
     Finds an unread chat from the allowed list.
@@ -113,56 +140,69 @@ def get_recent_messages(page, chat_name):
             role = "DΞV7"
 
         if target:
-            # Get all text from the message container
-            raw_text = target.inner_text().strip()
+            # 1. Try to get text from the specific content area first to avoid UI text
+            text_el = target.locator('span.selectable-text').first
+            if text_el.count() > 0:
+                raw_text = extract_whatsapp_text(text_el).strip()
+            else:
+                raw_text = extract_whatsapp_text(target).strip()
             
-            # Media detection flags
-            has_img = target.locator('img').count() > 0
+            # 2. Detect images that are NOT emojis or UI icons (read receipts)
+            all_imgs = target.locator('img')
+            has_real_img = False
+            for j in range(all_imgs.count()):
+                img = all_imgs.nth(j)
+                cls = (img.get_attribute("class") or "").lower()
+                icon = (img.get_attribute("data-icon") or "").lower()
+                alt = (img.get_attribute("alt") or "").lower()
+                
+                is_emoji = "emoji" in cls
+                # Read receipts often use 'check' or 'dblcheck' in class or icon
+                is_ui_icon = "check" in icon or "check" in cls or "status" in cls or "check" in alt
+                
+                if not is_emoji and not is_ui_icon:
+                    has_real_img = True
+                    break
+
             has_audio = target.locator('[data-icon*="audio"], [data-icon*="ptt"]').count() > 0
             has_video = target.locator('[data-icon*="video"]').count() > 0
             
             text = ""
             
-            # 1. Handle Text Extraction and Cleaning
+            # 3. Handle Text Cleaning (only needed if we grabbed the whole container)
             if raw_text:
                 lines = raw_text.split('\n')
                 if len(lines) > 0 and is_timestamp(lines[-1]):
+                    # Check if the timestamp is part of the text or just the UI badge
                     if len(lines) == 1:
-                        text = "" # Only timestamp, we'll check media below
+                        text = "" # Just a timestamp badge
                     else:
                         text = "\n".join(lines[:-1]).strip()
                 else:
                     text = raw_text
 
-            # 2. Handle Media Labeling
+            # 4. Handle Media Labeling
             media_label = ""
             if has_audio:
                 media_label = "[Voice Note]"
             elif has_video:
                 media_label = "[Video]"
-            elif has_img:
-                # Try to see if it's just an emoji first
-                emoji_el = target.locator('img[alt]').first
-                is_pure_emoji = False
-                if emoji_el.count() > 0:
-                    # If it's an emoji class or has alt text and we have no other text
-                    alt = emoji_el.get_attribute("alt")
-                    if alt and (not text or alt == text):
-                        text = alt
-                        is_pure_emoji = True
-                
-                if not is_pure_emoji:
-                    # Differentiate Photo vs Sticker
-                    html = target.inner_html().lower()
-                    if "sticker" in html or "data-icon=\"sticker\"" in html:
-                        media_label = "[Sticker]"
-                    else:
-                        media_label = "[Photo]"
+            elif has_real_img:
+                # Differentiate Photo vs Sticker
+                html = target.inner_html().lower()
+                if "sticker" in html or "data-icon=\"sticker\"" in html:
+                    media_label = "[Sticker]"
+                else:
+                    media_label = "[Photo]"
             
-            # 3. Combine Media Label and Text
+            # 5. Combine Media Label and Text
             final_content = ""
             if media_label:
-                final_content = f"{media_label} {text}".strip()
+                # Only add the media label if it's a sticker or if text is short/absent
+                if media_label == "[Sticker]" or not text or len(text) < 5:
+                    final_content = f"{media_label} {text}".strip()
+                else:
+                    final_content = f"{media_label} {text}".strip()
             else:
                 final_content = text
             
