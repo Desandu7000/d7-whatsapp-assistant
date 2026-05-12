@@ -46,13 +46,17 @@ def main():
             unread_badge = find_allowed_unread_chat(page, allowed_chats)
 
             if unread_badge is None:
-                time.sleep(5)
+                time.sleep(2)
                 continue
 
             log("\n[MAIN] ✓ Unread chat found. Opening...")
             open_chat_from_badge(unread_badge)
 
-            time.sleep(3)
+            # Wait until messages are actually loaded instead of a blind sleep
+            try:
+                page.wait_for_selector('div[role="row"]', timeout=3000)
+            except Exception:
+                pass  # If it times out, we continue anyway
 
             # Verify the opened chat name
             chat_name_element = page.locator('header span[dir="auto"]').first
@@ -106,13 +110,13 @@ def main():
                         confirmation = "[DΞV7]: MEMORY WIPED SUCCESSFULLY!!"
                         send_message(page, confirmation)
                         log(f"[MAIN] ✓ Memory cleared for {chat_name}")
-                        time.sleep(1)
+                        time.sleep(0.3)
                         close_active_chat(page)
                         continue
                     else:
                         log(f"[MAIN] ✗ /clear7 denied — sender '{last_sender}' is not the owner.")
                         send_message(page, f"[DΞV7]: Nice try, {last_sender}. You're not authorized to run that command. Only D7 can do that!!")
-                        time.sleep(1)
+                        time.sleep(0.3)
                         close_active_chat(page)
                         continue
 
@@ -128,13 +132,13 @@ def main():
                             response = "[DΞV7]: I have no memory stored for this chat yet!!"
                         send_message(page, response)
                         log(f"[MAIN] ✓ Memory displayed for {chat_name}")
-                        time.sleep(1)
+                        time.sleep(0.3)
                         close_active_chat(page)
                         continue
                     else:
                         log(f"[MAIN] ✗ /memory7 denied — sender '{last_sender}' is not the owner.")
                         send_message(page, f"[DΞV7]: Nice try, {last_sender}. You're not authorized to run that command. Only D7 can do that!!")
-                        time.sleep(1)
+                        time.sleep(0.3)
                         close_active_chat(page)
                         continue
 

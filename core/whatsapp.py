@@ -14,7 +14,12 @@ def wait_for_whatsapp(page):
     """
     print("Waiting for WhatsApp to load...")
     page.goto(WHATSAPP_URL)
-    time.sleep(10)
+    # Wait for the chat list to appear instead of a blind sleep
+    try:
+        page.wait_for_selector('#pane-side', timeout=20000)
+        print("WhatsApp loaded successfully.")
+    except Exception:
+        print("WhatsApp load timeout — continuing anyway.")
 
 def strip_timestamps(text):
     """
@@ -245,6 +250,7 @@ def send_message(page, reply):
     input_box = page.locator('footer div[contenteditable="true"]').first
     input_box.click()
     input_box.fill(reply)
-    time.sleep(0.5)  # Wait a split second for React to register the text
+    input_box.press("End")  # Forces React to register the filled text
+    time.sleep(0.2)          # Minimal safety buffer before sending
     input_box.press("Enter")
     print("Message sent successfully!")
