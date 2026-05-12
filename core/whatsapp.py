@@ -113,27 +113,61 @@ def get_recent_messages(page, chat_name):
             role = "DΞV7"
 
         if target:
-            # Try to get the specific text element to avoid the timestamp
-            text_el = target.locator('span.selectable-text').first
-            if text_el.count() > 0:
-                text = text_el.inner_text().strip()
-            else:
-                # If no selectable text, check for images/stickers
-                if target.locator('img').count() > 0:
-                    text = "[Sticker/Image]"
-                else:
-                    # Fallback to cleaning the whole container text
-                    text = target.inner_text().strip()
-                    lines = text.split('\n')
-                    if len(lines) > 1 and ':' in lines[-1]:
-                        text = '\n'.join(lines[:-1])
-                    
-                    # If it's still just a timestamp, it's likely a sticker/media
-                    if is_timestamp(text):
-                        text = "[Sticker]"
+            # Get all text from the message container
+            raw_text = target.inner_text().strip()
             
-            if text:
-                history.append(f"{role}: {text.strip()}")
+            # Media detection flags
+            has_img = target.locator('img').count() > 0
+            has_audio = target.locator('[data-icon*="audio"], [data-icon*="ptt"]').count() > 0
+            has_video = target.locator('[data-icon*="video"]').count() > 0
+            
+            text = ""
+            
+            # 1. Handle Text Extraction and Cleaning
+            if raw_text:
+                lines = raw_text.split('\n')
+                if len(lines) > 0 and is_timestamp(lines[-1]):
+                    if len(lines) == 1:
+                        text = "" # Only timestamp, we'll check media below
+                    else:
+                        text = "\n".join(lines[:-1]).strip()
+                else:
+                    text = raw_text
+
+            # 2. Handle Media Labeling
+            media_label = ""
+            if has_audio:
+                media_label = "[Voice Note]"
+            elif has_video:
+                media_label = "[Video]"
+            elif has_img:
+                # Try to see if it's just an emoji first
+                emoji_el = target.locator('img[alt]').first
+                is_pure_emoji = False
+                if emoji_el.count() > 0:
+                    # If it's an emoji class or has alt text and we have no other text
+                    alt = emoji_el.get_attribute("alt")
+                    if alt and (not text or alt == text):
+                        text = alt
+                        is_pure_emoji = True
+                
+                if not is_pure_emoji:
+                    # Differentiate Photo vs Sticker
+                    html = target.inner_html().lower()
+                    if "sticker" in html or "data-icon=\"sticker\"" in html:
+                        media_label = "[Sticker]"
+                    else:
+                        media_label = "[Photo]"
+            
+            # 3. Combine Media Label and Text
+            final_content = ""
+            if media_label:
+                final_content = f"{media_label} {text}".strip()
+            else:
+                final_content = text
+            
+            if final_content:
+                history.append(f"{role}: {final_content}")
                 
     if not history:
         return None
