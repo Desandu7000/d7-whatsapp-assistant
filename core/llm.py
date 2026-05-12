@@ -37,6 +37,15 @@ def generate_reply(chat_name, history):
     except Exception as e:
         print(f"Error loading creator note: {e}")
 
+    # Load the Singlish dictionary
+    singlish_dict_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'prompts', 'singlish_dictionary.txt')
+    try:
+        with open(singlish_dict_path, 'r', encoding='utf-8') as f:
+            singlish_dict = f.read()
+            system_prompt += "\n\n--- SINGLISH CONTEXT ---\n" + singlish_dict
+    except Exception as e:
+        print(f"Error loading Singlish dictionary: {e}")
+
     user_prompt = f"You are currently chatting with: {chat_name}\n\n"
     
     past_memory = get_memory(chat_name, lines=15)
