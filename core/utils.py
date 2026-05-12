@@ -34,6 +34,15 @@ def get_memory(chat_name, lines=50):
     except Exception:
         return ""
 
+def clear_memory(chat_name):
+    """Deletes the memory file for a specific chat."""
+    safe_name = sanitize_filename(chat_name)
+    filepath = f'memory/{safe_name}.txt'
+    if os.path.exists(filepath):
+        os.remove(filepath)
+        return True
+    return False
+
 def log_activity(msg):
     """Logs general activity events."""
     os.makedirs('logs', exist_ok=True)

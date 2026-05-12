@@ -16,7 +16,7 @@ from core.whatsapp import (
     send_message
 )
 from core.llm import generate_reply
-from core.utils import append_to_memory, log_activity, log_error
+from core.utils import append_to_memory, log_activity, log_error, clear_memory
 
 def main():
     """
@@ -24,8 +24,6 @@ def main():
     Initializes the browser, logs into WhatsApp, and listens for new messages.
     """
     print("Starting DΞV7 WhatsApp Assistant...")
-    
-
     
     with sync_playwright() as p:
         # Launch browser with persistent context to keep login session
@@ -92,22 +90,20 @@ def main():
                     else:
                         last_message = last_line
                 
+                # Check for /clear command
+                if last_message.strip().lower() == "/clear":
+                    print(f"Clear command received from {chat_name}. Wiping memory...")
+                    clear_memory(chat_name)
+                    confirmation = "[DΞV7]: Memory wiped. I've forgotten our past conversations for this chat."
+                    send_message(page, confirmation)
+                    log_activity(f"Memory cleared for {chat_name}")
+                    time.sleep(1)
+                    close_active_chat(page)
+                    continue
+
                 # Check if AI was mentioned or a greeting was used
                 # last_msg_lower = last_message.lower()
-                # greetings = [
-                #     "bro", "hi", "hey", "hii", "broo", "heyy", 
-                #     "good morning", "good evening", "good afternoon", 
-                #     "gm", "gn", "good night",
-                #     "yo", "yooo", "sup", "wassup", "wsp", "bruh", "dude",
-                #     "ado", "adooo", "machan", "mchn", "mcn", "bn", "koheda", "kmda",
-                #     "heyyo", "hello", "hola", "wud", "wuddup",
-                #     "oi", "ay", "ayee", "what's up", "whats up", "yo g"
-                # ]
-                
-                # Check if the message starts with any of the greetings (as a whole word, handles punctuation)
-                # is_greeting = any(re.match(rf"^{re.escape(g)}(\b|[^\w])", last_msg_lower) for g in greetings)
-                # Check for assistant mentions
-                # is_mentioned = "dev7" in last_msg_lower or "dξv7" in last_msg_lower or "DΞV7" in last_message
+                # ... (rest of the commented out logic)
 
                 if True: # is_mentioned or is_greeting: (Bypassed for automatic mode)
                     # Generate AI reply

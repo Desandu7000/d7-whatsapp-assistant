@@ -39,7 +39,7 @@ def generate_reply(chat_name, history):
 
     user_prompt = f"You are currently chatting with: {chat_name}\n\n"
     
-    past_memory = get_memory(chat_name, lines=20)
+    past_memory = get_memory(chat_name, lines=15)
     if past_memory:
         user_prompt += f"--- Past Memory Context ---\n{past_memory}\n"
 
@@ -61,7 +61,9 @@ def generate_reply(chat_name, history):
         options={
             "temperature": 0.7,
             "top_p": 0.9,
-            "num_predict": 4096
+            "num_predict": 4096,
+            "repeat_penalty": 1.2,
+            "presence_penalty": 0.6
         },
         think=False
     )
