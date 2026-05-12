@@ -61,6 +61,11 @@ def log_activity(msg):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     with open('logs/activity.log', 'a', encoding='utf-8') as f:
         f.write(f"[{timestamp}] {msg}\n")
+
+def log(msg):
+    """Prints to terminal AND writes to the activity log simultaneously."""
+    print(msg)
+    log_activity(msg)
         
 def log_error(msg):
     """Logs errors specifically."""
