@@ -123,7 +123,7 @@ def main():
                         memory_content = read_memory(chat_name)
                         if memory_content:
                             trimmed = memory_content[-1000:]
-                            response = f"[DΞV7]: Here's what I remember about this chat:\n\n{trimmed}"
+                            response = f"[DΞV7]: MEMORY:\n\n{trimmed}"
                         else:
                             response = "[DΞV7]: I have no memory stored for this chat yet!!"
                         send_message(page, response)
