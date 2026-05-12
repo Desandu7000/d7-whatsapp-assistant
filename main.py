@@ -93,23 +93,23 @@ def main():
                         last_message = last_line
                 
                 # Check if AI was mentioned or a greeting was used
-                last_msg_lower = last_message.lower()
-                greetings = [
-                    "bro", "hi", "hey", "hii", "broo", "heyy", 
-                    "good morning", "good evening", "good afternoon", 
-                    "gm", "gn", "good night",
-                    "yo", "yooo", "sup", "wassup", "wsp", "bruh", "dude",
-                    "ado", "adooo", "machan", "mchn", "mcn", "bn", "koheda", "kmda",
-                    "heyyo", "hello", "hola", "wud", "wuddup",
-                    "oi", "ay", "ayee", "what's up", "whats up", "yo g"
-                ]
+                # last_msg_lower = last_message.lower()
+                # greetings = [
+                #     "bro", "hi", "hey", "hii", "broo", "heyy", 
+                #     "good morning", "good evening", "good afternoon", 
+                #     "gm", "gn", "good night",
+                #     "yo", "yooo", "sup", "wassup", "wsp", "bruh", "dude",
+                #     "ado", "adooo", "machan", "mchn", "mcn", "bn", "koheda", "kmda",
+                #     "heyyo", "hello", "hola", "wud", "wuddup",
+                #     "oi", "ay", "ayee", "what's up", "whats up", "yo g"
+                # ]
                 
                 # Check if the message starts with any of the greetings (as a whole word, handles punctuation)
-                is_greeting = any(re.match(rf"^{re.escape(g)}(\b|[^\w])", last_msg_lower) for g in greetings)
+                # is_greeting = any(re.match(rf"^{re.escape(g)}(\b|[^\w])", last_msg_lower) for g in greetings)
                 # Check for assistant mentions
-                is_mentioned = "dev7" in last_msg_lower or "dξv7" in last_msg_lower or "DΞV7" in last_message
+                # is_mentioned = "dev7" in last_msg_lower or "dξv7" in last_msg_lower or "DΞV7" in last_message
 
-                if is_mentioned or is_greeting:
+                if True: # is_mentioned or is_greeting: (Bypassed for automatic mode)
                     # Generate AI reply
                     reply = generate_reply(chat_name, recent_history)
                     print(f"AI Reply:\n{reply}\n")

@@ -26,8 +26,6 @@ ALLOWED_CHATS = [
     "Ran TS",
     "Sanuka",
     "Sanuli Louvre",
-    "C1CR4 INTELLIGENCE",
-    "Aradhana 2",
     "Rumesh Mama",
     "Punchi"
 ]
