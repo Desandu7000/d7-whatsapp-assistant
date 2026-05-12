@@ -94,7 +94,7 @@ def main():
                 if last_message.strip().lower() == "/clear7":
                     print(f"Clear command received from {chat_name}. Wiping memory...")
                     clear_memory(chat_name)
-                    confirmation = "[DΞV7]: Memory wiped. I've forgotten our past conversations for this chat."
+                    confirmation = "[DΞV7]: Memory wiped!! I've forgotten our past conversations for this chat..."
                     send_message(page, confirmation)
                     log_activity(f"Memory cleared for {chat_name}")
                     time.sleep(1)
