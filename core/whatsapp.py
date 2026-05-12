@@ -16,13 +16,14 @@ def wait_for_whatsapp(page):
     page.goto(WHATSAPP_URL)
     time.sleep(10)
 
-def is_timestamp(text):
+def strip_timestamps(text):
     """
-    Checks if a string is likely just a WhatsApp timestamp.
+    Removes one or more WhatsApp timestamps from the end of a string.
+    Handles concatenated timestamps like 'Message01:0701:07'.
     """
-    # Matches patterns like 10:05 PM, 22:05, 10:05 am, etc.
-    pattern = r'^\d{1,2}:\d{2}(\s?[APap][Mm])?$'
-    return bool(re.match(pattern, text.strip()))
+    # Matches patterns like 10:05 PM, 22:05, 10:0501:07 at the end of the string
+    pattern = r'(\d{1,2}:\d{2}(\s?[APap][Mm])?)+$'
+    return re.sub(pattern, "", text).strip()
 
 def extract_whatsapp_text(element):
     """
@@ -182,17 +183,9 @@ def get_recent_messages(page, chat_name):
             
             text = ""
             
-            # 3. Handle Text Cleaning (only needed if we grabbed the whole container)
+            # 3. Handle Text Cleaning
             if raw_text:
-                lines = raw_text.split('\n')
-                if len(lines) > 0 and is_timestamp(lines[-1]):
-                    # Check if the timestamp is part of the text or just the UI badge
-                    if len(lines) == 1:
-                        text = "" # Just a timestamp badge
-                    else:
-                        text = "\n".join(lines[:-1]).strip()
-                else:
-                    text = raw_text
+                text = strip_timestamps(raw_text)
 
             # 4. Handle Media Labeling
             media_label = ""
@@ -219,7 +212,9 @@ def get_recent_messages(page, chat_name):
             else:
                 final_content = text
             
+            # 6. Final double-check to remove any stubborn timestamps
             if final_content:
+                final_content = strip_timestamps(final_content)
                 history.append(f"{role}: {final_content}")
                 
     if not history:
