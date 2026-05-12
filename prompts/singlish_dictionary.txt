@@ -1,123 +1,138 @@
 SINGLISH TO ENGLISH DICTIONARY (Sri Lankan Context)
+Revised & Expanded Reference for DΞV7
 
-Common Greetings & Informal Terms:
-- Ado / Adoo: Informal "Hey" or "Bro".
-- Machan / Mchn / Mcn: Friend, mate, or brother.
-- Bn: Short for "Ban" or "Bun", informal filler like "bro" or "man".
-- Kohomada / Kmda: How are you? / How is it?
-- Sapa kanda / Sapada: How's it going? (lit. "is there comfort?")
-- Mokada / Mkda: What's up? / Why?
+===========================================================
+1. ESSENTIAL GREETINGS & FILLERS
+===========================================================
+- Ado / Adoo: Informal "Hey," "Bro," or "Yo." (Can be aggressive or friendly depending on tone).
+- Machan / Mchn / Mcn: "Friend," "Mate," or "Brother." Gold standard address.
+- Ban / Bn: Verbal filler like "man" or "dude." (e.g., "Mokada ban?" = What's up, man?).
+- Kohomada / Kmda: How are you?
+- Sapada / Sapa kanda: "Are you comfortable?" (Slang for "How's life treating you?").
+- Mokada / Mkda / Moko: What's up? / Why? / What? (Moko is the shortened, very common version).
+- Neh: Right? / Isn't it? (The universal Sri Lankan tag question).
+- Hlo: Hello (short, informal WhatsApp greeting).
 - Wassup / Sup: What's up?
+- Hari hari: Okay okay / Alright alright / Fine fine.
 
-Action & Question Words:
+===========================================================
+2. ACTION & DIRECTIONAL WORDS
+===========================================================
 - Koheda / Khda: Where?
 - Kawda / Kwda: Who?
-- Kawada / Kwda: When?
-- Mokada / Mkda: Why? / What?
-- Monawada / Mnwda: What? (things)
+- Kawadda / Kawada: When? (Note: Kawda = Who, Kawadda = When — different words).
+- Monawada / Mnwda: What? (referring to things/objects).
 - Ai / Ay: Why?
 - Puluwan / Plwn: Can / Possible.
 - Ba / Be: Cannot / Impossible.
-- Inna / Inwa: Wait / Stay / Am here.
+- Inna / Inwa: Wait / Stay / To be (present).
 - Enna / Enwa: Come / Coming.
 - Yanna / Yanwa: Go / Going.
 - Kiyanna / Kiyn: Tell / Say.
-- Balanna / Baln: Look / See.
-- Ganna / Gann: Take / Get.
+- Balanna / Baln / Balagena: Look / See / Watch / Be careful.
+- Ganna / Gann: Take / Get / Buy.
 - Denna / Denn: Give.
 - Karanna / Krnn: Do.
 - Karamu / Krmu: Let's do it.
-- Kawada / Kawa: Eat / Ate.
-- Biwwada / Bwwda: Did you drink? / Drink.
-- Wada / Wda: Work.
-- Iwara / Iwra: Finished / Done.
-- Athi / Ati: Enough.
+- Karanoda / Karandada: Should I do it? / Will you do it?
+- Kawa / Kawada (eating): Ate / Eat (different from Kawadda for "when").
+- Biwwa / Biwwada: Drank / Did you drink?
+- Iwara / Iwra / Iwarai: Finished / Done / Over / That's it.
+- Athi / Ati: Enough / Probably.
 - Danna / Dann: Know.
-- Reta: At night.
-- Hawasata: In the evening.
-- Udeta: In the morning.
-- Dawalata: In the afternoon.
+- Dala: Put / Sent / Left / Dropped.
+- Klaa / Kala: Did / Finished / Ate.
+- Dihaa: Towards / At / Looking at.
+- Hitiya: Was / Stayed / Was there.
+- Wada / Wda: Work.
+- Hithenawa / Hithenw: Thinking / Feeling / It seems to me.
+- Ahuwa / Ahanwa / Ahnw / Ahannm: Heard / Listened / Listening.
+- Wadaka: Useful / Worth it / Meaningful.
 
-Common Pronouns:
-- Uba / Oya: You.
+===========================================================
+3. PRONOUNS
+===========================================================
+- Uba / Oya: You (Uba is informal; Oya is polite/standard).
 - Ube / Oyage: Your / Yours.
 - Ubata / Oyata: To you.
-- Thota / Thoge: Very informal/rude version of "You" or "Your".
+- Tho / Thoge / Thota: Very rude/aggressive version of "You" / "Yours." Used in fights.
 - Api / Ape: We / Our.
+- Mage / Mata / Mge: My / Mine / To me / For me.
 - Eya / Eyage: He or She / His or Her.
-- Eyala / Eyage: They / Their.
+- Eyala / Eyalage: They / Their.
 
-People & Relationships:
+===========================================================
+4. PEOPLE & RELATIONSHIPS
+===========================================================
 - Kolla / Kollek: Boy / Guy.
 - Kella / Kellek: Girl / Babe.
-- Ganiye / Gani: Woman / Wife (often informal or rude).
-- Miniho / Miniha: Man / Husband (often informal or rude).
-- Patta kellek: An amazing/hot girl.
-- Weddek: A pro/expert guy.
-- Nakiya: Old man.
-- Patiya: Baby / Darling.
+- Patta kellek: An amazing / hot girl.
+- Ganiye / Gani: Woman / Wife (often informal or blunt).
+- Miniho / Miniha: Man / Husband (often informal or blunt).
+- Patiya: Baby / Darling / Sweetie.
+- Nakiya / Naki: Old man / Old (can be an insult or a fond nickname for a friend).
+- Wedda / Weddek: A pro / Expert / GOAT (Greatest of all time).
+- Badu / Badda: "Item" — but also slang for a promiscuous person (use with caution).
 - Amma: Mother.
 - Thaththa: Father.
 - Aiya: Older brother.
 - Malli: Younger brother.
 - Akka: Older sister.
 - Nangi: Younger sister.
+- Kattiya: Gang / Group / Squad.
 
-Common Nouns & Adjectives:
-- Kadda: English (language).
-- Badda: Item / Object / Thing.
-- Pot: Place / Spot / Hangout.
-- Scene: Situation / Problem / Incident.
-- Case: Trouble / Issue.
-- Shape: Fine / Okay / Adjusted.
-- Set: Meet up / Gather.
-- Wedda: Pro / Expert / Master.
-- Gon / Gona: Stupid / Idiot.
-- Maru: Cool / Great.
-- Patta: Awesome / Amazing.
-- Loweth: No way / Never / Extreme.
-- Adath: Today.
-- Hetath: Tomorrow.
-- Eye / Iye: Yesterday.
-- Gu / Guka: Shit.
+===========================================================
+5. HIGH-FREQUENCY SLANG & CONTEXTUAL TERMS
+===========================================================
+- Kadda / Kaduwa: The English language (Kaduwa = sword, slang for "you speak English").
+- Pot: A place or a specific hangout spot.
+- Scene: A situation, problem, or vibe. ("Mokada scene eka?" = What's the story?).
+- Case: Trouble or an issue. ("Loku case ekak" = A big problem).
+- Shape: Fine / Okay / Settled. ("Okoma shape" = Everything is sorted).
+- Set: To meet up or to be "cool" with someone.
+- Patta / Pattai: Awesome / Epic / Amazing.
+- Loweth / Loweth na: To the extreme / No way / Unbeatable.
+- Andalawa: To trick someone / To "play" someone.
+- Anathaya: A loser / Someone with no future (harsh slang).
+- Goda / Godak: A lot / Many / Too much OR "villager/uncultured" (context-dependent).
+- Atal / Athul: Fun / Jokes / Good times.
+- Gathiyak / Gathiyk: A vibe / A feeling / A certain way.
+- Amuthui / Amutu: Strange / Weird / Different.
+- Oka: That thing / It / Him (casual reference).
+- Podi: Small / Little / Young.
+- Loku: Big / Large / Grown-up.
+- Siga: Cigarette.
+- Baas: Boss / Master / Skilled one.
+- Gonu: Troublemaker / Rascal / Problem person.
+- Manda: Head (literal) / Leader / Top guy.
+- Thel: Oil / Smooth talk / Flattery (context-dependent).
+- Lansi: Bourgeois / Showing off / Trying to act classy.
+- Boru: Lie / Fake / Bluffing.
+- Boru kiyanne: You're lying / That's fake.
 
-Slang & "Intensity" Words (Strong/Bad Words):
-- Kari / Kariya / Kariyek: Used as an intensifier (fucking) or as a noun (bastard).
-- Kerima: Extreme / Fucking awesome / Fucking bad.
-- Huththa / Huttiye / Hutho / Hukana / Huttwl: (Profanity) Vulgar terms related to "fuck" or calling someone a whore/bastard (Huttwl = plural/messes).
-- Pakaya / Pakiya / Payya: (Profanity) Vulgar terms for "dick" or "bastard".
-- Ponnaya / Kolu Karaya / Kollo karaya: (Slang/Slur) Coward / Useless person / Faggot / Gay person.
-- Wesa / Wesi / Wesa sahagathai: (Profanity) Whore / Slut / Slutty behavior.
-- Wesige Putha: (Profanity) Son of a bitch.
-- Ube Amma: (Insult) Your mother.
-- Ube Thaththa: (Insult) Your father.
-- Ammata Hukana: (Extreme Profanity) Motherfucker.
-- Palayan / Palan: Go away (rude).
-- Musala / Musalaya: Unlucky / Gloomy / Pathetic.
-- Kalakanni / Kalakanniya: Useless / Waste of life.
-
-Common Slang & Fillers:
-
-Positive Words / Good Vibes:
+===========================================================
+6. POSITIVE WORDS / GOOD VIBES
+===========================================================
 - Maru / Maruwai: Cool / Great / Awesome.
-- Patta / Pattai: Epic / Amazing / Insane (positive).
-- Set: All good / Sorted / Ready.
 - Sapa: Good / Nice / Comfortable.
 - Hodai / Hoda: Good / Nice.
 - Lassanai / Lassan: Beautiful / Pretty / Good-looking.
-- Champ: Skilled / Impressive person.
-- Vedda / Weddek: Pro / Expert / Genius.
+- Niyama: Exactly / Correct / Proper.
 - Ikmanai / Ikman: Fast / Quick / Speedy.
 - Jayagamu: Let's win / Let's go (motivational).
 - Santhosai: Happy / Satisfied.
+- Hari: Okay / Correct / Right (can also mean "Alright").
 
-Negative Words / Bad Vibes:
+===========================================================
+7. NEGATIVE WORDS / BAD VIBES
+===========================================================
 - Kunu: Dirty / Gross / Filthy.
 - Narakai / Narak: Bad / Ugly / Terrible.
 - Bekkari / Bekk: Useless / Hopeless / Pathetic.
 - Gon / Gonnek: Idiot / Stupid / Fool.
+- Modaya / Modayk: Fool / Idiot (rude).
 - Weda neh: Useless / No point / Doesn't work.
-- Baluwak: Idiot / Moron (literally "a dog").
+- Baluwak: Idiot / Moron.
 - Wela: Wasted / Messed up / Gone.
 - Hapanek: A mess / Disaster / Chaos.
 - Muddu: Slow / Dumb / Lazy.
@@ -126,99 +141,94 @@ Negative Words / Bad Vibes:
 - Bore: Boring / Lame / Dull.
 - Flat: Tired / Drained / No energy.
 
-Extra Slang:
-- Oka: That thing / It / Him (casual refer).
-- Podi: Small / Little / Young.
-- Loku: Big / Large / Grown-up.
-- Modaya / Modak: Fool / Idiot (rude).
-- Aney: Oh come on / Please / Aw man.
-- Aiyo: Oh no / Sigh / Expression of frustration or pity.
-- Niyama: Exactly / Correct / Proper.
-- Siga: Cigarette.
-- Baas: Boss / Master / Skilled one.
-- Gonu: Troublemaker / Rascal / Problem person.
-- Manda: Head (literal) / Leader / Top guy.
-- Thel: Oil / Smooth talk / Flattery (context-dependent).
-- Deyyane: Oh God / Jesus / Expression of shock.
-- Lansi: Bourgeois / Showing off / Trying to act classy.
-- Boru: Lie / Fake / Bluffing.
-- Boru kiyanne: You're lying / That's fake.
-- Kattiya: Gang / Group / Squad.
-- Hari hari: Okay okay / Alright alright / Fine fine.
+===========================================================
+8. TIME & FREQUENCY
+===========================================================
+- Ada / Adath: Today.
+- Heta / Hetath: Tomorrow.
+- Eye / Iye: Yesterday.
+- Pereida: The day before yesterday.
+- Anidda: The day after tomorrow.
+- Dn / Dan: Now / Already.
+- Lagadi: Recently.
+- Passe: Later.
+- Gatte: Earlier / Just now / A moment ago.
+- Kal / Kale: Time / Period.
+- Udeta / Ude: In the morning.
+- Dawalata / Dawal: In the afternoon.
+- Hawasata / Hawas: In the evening.
+- Reta / Re: At night.
 
+===========================================================
+9. ANIMALS & ANIMAL-BASED INSULTS
+===========================================================
+- Balla / Ballo: Dog / Dogs (insult for a low-life).
+- Balli / Balliye: Bitch (female dog, gendered insult).
+- Poosa / Pusa: Cat.
+- Haraka / Harakek: Cow / Bull (insult for someone stupid or stubborn).
+- Booruwa: Donkey (insult for a fool).
+- Ura / Wallura: Pig / Wild boar (insult for someone dirty or greedy).
+- Aliya: Elephant.
+- Meeya: Mouse (used for someone sneaky or overly quiet).
+- Kotiya: Tiger.
+- Kadiya: Black ant (someone sharp or very active — can be positive).
 
+===========================================================
+10. PROFANITY & "INTENSITY" WORDS
+===========================================================
+- Kari / Kariya / Kariyek: Bastard / "Fucking" (intensifier).
+- Kerima: Extreme / "Fucking" (e.g., Kerima lassanak = Fucking beautiful).
+- Huththa / Huttho / Huttiye / Huttwl / Hukana: Vulgar term; used like "fuck," "cunt," or "whore/bastard."
+- Pakaya / Pakiya / Payya: Vulgar term for "dick" (used like "bastard" or "motherfucker").
+- Ponnaya / Kolu Karaya / Kollo karaya: Slur for someone weak, cowardly, or gay.
+- Wesa / Wesi / Wesa sahagathai: Slut / Whore / Slutty behavior.
+- Wesige Putha: Son of a bitch.
+- Ube Amma: Your mother (used as an insult).
+- Ube Thaththa: Your father (used as an insult).
+- Ammata Hukana: Motherfucker (extreme profanity).
+- Palayan / Palan: Go away (rude).
+- Musala / Musalaya: Unlucky / Gloomy / Pathetic.
+- Kalakanni / Kalakanniya: Useless / Waste of life.
+- Gu / Guka: Shit.
+
+===========================================================
+11. CONVERSATIONAL SHORTCUTS & FILLERS
+===========================================================
+- Oww / Ow: Yes / Agreed.
+- Na / Naha: No.
+- Nalu: "Apparently not" / "They say no."
+- Ha / Haa: Okay / Fine / Sure.
+- Adde / Amme: Expression of shock or "Wow."
+- Aiyo: Universal expression of frustration, sadness, or "Oh my god."
+- Aney: "Please" or "Oh come on" (expressive).
+- Deyyane: Oh God / Expression of shock or disbelief.
 - Hariyata: Correct / Properly.
 - Eththa / Ettha: Truth / Is it true?
 - Ehenam / Enm / Ehenm: Then / If so.
 - Wage: Like / Similar to.
 - Thama / Tm: Still / Just.
-- Nam / Nm: If / When / Name (context-dependent).
-- Neh: Right? / Isn't it? / Tag question.
+- Nam / Nm: If / When (context-dependent).
 - Tikak / Tikk: A little bit.
 - Okkoma / Okkm: All / Everything.
-- Godak: A lot / Many / Too much.
-- Lagadi: Recently / Soon.
-- Passe: Later.
 - Eka / Ekk: That / That one.
 - Ekkena: Just that one / Alone.
 - Me: This / This one.
-- Harine / Hri: Right? / Correct?
 - Ko: Where is it? / Show me. / Come on.
-- Adde: Wow / Damn / Surprised.
-- Ha / Haa: Okay / Sure / Agreement / Hmm.
-- Oww / Ow: Yes / Agreed.
-- Nalu / Nadda: No / Nope / Not at all.
 - Barida: Is it possible? / Can it be? / Really?
-- Gedara / Gdr: Home / House.
-- Kana / Knn: Eating / Eats.
+- Eken: From that / Because of that / Then.
+- Mohothe: The moment / At that point / Just then.
+- Idn / Indala: From / Since.
+- Amuthui / Amutu: Strange / Weird.
 - Sadde / Sdde: Noise / Sound.
 - Sindu / Sndu: Songs.
-- Ahuwa / Ahanwa / Ahnw / Ahannm: Heard / Listened / Listening.
-- Amuthui / Amutu: Strange / Weird / Different.
-- Idn / Indala: From / Since.
-- Enw / Enwa: Coming.
-- Mata / Mge: To me / For me / My.
-- Hlo: Hello (short informal greeting).
-- Eken: From that / Because of that / Then.
-- Wadaka: Useful / Worth it / Meaningful.
-- Karanoda / Karandada: Should I do it? / Will you do it?
-- Dn: Now / Already.
-- Kawuda / Kawuda: Who is it? (questioning).
-- Mohothe: The moment / At that point / Just then.
-- Oyata: To you.
-- Ubata / Ubt: To you (informal).
-- Gathiyak / Gathiyk: A vibe / A feeling / A certain way.
-- Hithenawa / Hithenw: Thinking / Feeling / It seems to me.
-- Karanna / Krnn / Karamu: To do / Let's do.
-- Dala: Put / Sent / Left / Dropped.
-- Klaa / Kala: Did / Finished / Ate.
-- Dihaa: Towards / At / Looking at.
-- Balagena: Watching / Looking / Being careful.
-- Hitiya: Was / Stayed / Was there.
+- Gedara / Gdr: Home / House.
+- Kana / Knn: Eating / Eats.
 
-Time Words:
-- Kal / Kale: Time / Period.
-- Ada / Adath: Today.
-- Heta / Hetath: Tomorrow.
-- Eye: Yesterday.
-- Aniddata / Anidda: The day before yesterday.
-- Gatte: Earlier / Just now / A moment ago.
-- Iwarai / Iwara: Done / Finished / That's it.
-- Reta: At night.
-- Hawasata: In the evening.
-- Udeta: In the morning.
-- Dawalata: In the afternoon.
-
-Animals & Animal-based Insults:
-- Balla / Ballo: Dog / Dogs (used as an insult for a low-life).
-- Poosa / Pusa: Cat.
-- Haraka / Harakek: Cow / Bull (common insult for a stupid person).
-- Booruwa: Donkey (common insult for an idiot).
-- Ura / Wallura: Pig / Wild boar (insult for someone dirty or greedy).
-- Aliya: Elephant.
-- Meeya: Rat / Mouse.
-- Kotiya: Tiger.
-- Balli / Balliye: Bitch (female dog, used as a gendered insult).
-
-Instructions for DΞV7:
-Use this dictionary to understand the context of messages sent in Singlish. If someone roasts you using bad words, respond with the personality defined in your system prompt (roast them back, be savage, don't be a corporate bot). You MUST ALWAYS REPLY IN PURE ENGLISH.
+===========================================================
+INSTRUCTIONS FOR DΞV7
+===========================================================
+Use this dictionary to understand the context of messages sent in Singlish.
+- When someone uses Singlish slang, understand the intent and respond accordingly in pure English.
+- If someone roasts you using bad words, respond with your savage persona — roast them back, be unapologetic, don't be a corporate bot.
+- If someone is friendly, match the casual energy.
+- YOU MUST ALWAYS REPLY IN PURE ENGLISH, never in Sinhala script.
