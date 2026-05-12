@@ -43,6 +43,18 @@ def clear_memory(chat_name):
         return True
     return False
 
+def read_memory(chat_name):
+    """Reads and returns the full memory file content for a specific chat."""
+    safe_name = sanitize_filename(chat_name)
+    filepath = f'memory/{safe_name}.txt'
+    if not os.path.exists(filepath):
+        return None
+    try:
+        with open(filepath, 'r', encoding='utf-8') as f:
+            return f.read().strip()
+    except Exception:
+        return None
+
 def log_activity(msg):
     """Logs general activity events."""
     os.makedirs('logs', exist_ok=True)

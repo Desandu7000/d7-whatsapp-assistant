@@ -16,7 +16,7 @@ from core.whatsapp import (
     send_message
 )
 from core.llm import generate_reply
-from core.utils import append_to_memory, log_activity, log_error, clear_memory
+from core.utils import append_to_memory, log_activity, log_error, clear_memory, read_memory
 
 def main():
     """
@@ -97,6 +97,22 @@ def main():
                     confirmation = "[DΞV7]: Memory wiped!! I've forgotten our past conversations for this chat..."
                     send_message(page, confirmation)
                     log_activity(f"Memory cleared for {chat_name}")
+                    time.sleep(1)
+                    close_active_chat(page)
+                    continue
+
+                # Check for /memory7 command
+                if last_message.strip().lower() == "/memory7":
+                    print(f"Memory command received from {chat_name}. Reading memory...")
+                    memory_content = read_memory(chat_name)
+                    if memory_content:
+                        # Trim to last 1000 chars to avoid message size issues
+                        trimmed = memory_content[-1000:]
+                        response = f"[DΞV7]: Here's what I remember about this chat:\n\n{trimmed}"
+                    else:
+                        response = "[DΞV7]: I have no memory stored for this chat yet!!"
+                    send_message(page, response)
+                    log_activity(f"Memory displayed for {chat_name}")
                     time.sleep(1)
                     close_active_chat(page)
                     continue
