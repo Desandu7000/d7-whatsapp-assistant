@@ -101,7 +101,7 @@ def generate_reply(chat_name, history):
         options={
             "temperature": 0.7,
             "top_p": 0.9,
-            "num_predict": 4096,
+            "num_predict": 512,
             "repeat_penalty": 1.2,
             "presence_penalty": 0.6
         },
@@ -112,16 +112,13 @@ def generate_reply(chat_name, history):
     log(f"[LLM] ✓ Response received ({len(content)} chars)")
 
     if content:
-        # Ensure the response starts with the [DΞV7]: prefix
-        if not content.startswith("[DΞV7]:"):
-            if content.startswith("DΞV7:"):
-                content = content.replace("DΞV7:", "[DΞV7]:", 1)
-                log(f"[LLM] Prefix corrected: DΞV7: -> [DΞV7]:")
-            else:
-                content = f"[DΞV7]: {content}"
-                log(f"[LLM] Prefix injected: [DΞV7]:")
-        else:
-            log(f"[LLM] ✓ Prefix already correct")
+        # Strip any prefix variant the model may have generated before enforcing the canonical one
+        # This prevents double-prefix bugs like [DΞV7]: [Dev7]: ...
+        import re
+        content = re.sub(r'^\[?[Dd][Ee][Vv]7\]?:\s*', '', content).strip()
+        content = re.sub(r'^[DΞV7]+:\s*', '', content).strip()
+        content = f"[DΞV7]: {content}"
+        log(f"[LLM] ✓ Prefix normalized to [DΞV7]:")
         log(f"[LLM] Final reply ready.")
         log(f"{'='*50}\n")
         return content
