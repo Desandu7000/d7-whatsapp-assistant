@@ -52,5 +52,7 @@ MENTION_TRIGGERS = [
     "dev7", 
     "D7", 
     "Desandu", 
-    "Desa" 
+    "Dessa",
+    "Desa",
+    "Desabandu"
 ]

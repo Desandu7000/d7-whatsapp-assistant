@@ -150,6 +150,34 @@ def main():
                             close_active_chat(page)
                             continue
 
+                    # Check for /pause7 t command (owner only)
+                    if last_message.strip().lower().startswith("/pause7"):
+                        if is_owner:
+                            parts = last_message.strip().split()
+                            if len(parts) == 2 and parts[1].isdigit():
+                                pause_mins = int(parts[1])
+                                pause_secs = pause_mins * 60
+                                log(f"[MAIN] ✓ /pause7 AUTHORIZED! Pausing for {pause_mins} minute(s)...")
+                                send_message(page, f"[DΞV7]: *```PAUSED FOR {pause_mins} MINUTE(S). BACK SOON.```*")
+                                time.sleep(0.3)
+                                close_active_chat(page)
+                                log(f"[MAIN] Sleeping for {pause_secs} seconds...")
+                                time.sleep(pause_secs)
+                                log(f"[MAIN] ✓ Pause complete. Resuming polling loop.")
+                                continue
+                            else:
+                                log(f"[MAIN] ✗ /pause7 syntax invalid. Usage: /pause7 <minutes>")
+                                send_message(page, "[DΞV7]: Wrong format. Use: /pause7 10 (where 10 is the number of minutes)")
+                                time.sleep(0.3)
+                                close_active_chat(page)
+                                continue
+                        else:
+                            log(f"[MAIN] ✗ /pause7 denied — sender '{last_sender}' is not the owner.")
+                            send_message(page, f"[DΞV7]: Nice try, {last_sender}. You're not authorized to run that command. Only D7 can do that!!")
+                            time.sleep(0.3)
+                            close_active_chat(page)
+                            continue
+
                     # Trigger words are required in all chats — private and group
                     is_mentioned = any(trigger.lower() in last_message.lower() for trigger in MENTION_TRIGGERS)
 
