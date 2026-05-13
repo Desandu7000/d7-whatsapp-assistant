@@ -140,8 +140,8 @@ def get_recent_messages(page, chat_name):
         return None
         
     history = []
-    # Get up to the last 7 messages for context
-    start = max(0, count - 7)
+    # Get up to the last 3 messages for context (permanent memory is 5x = 15 lines)
+    start = max(0, count - 3)
     
     for i in range(start, count):
         row = rows.nth(i)
