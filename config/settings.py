@@ -5,6 +5,7 @@ Configuration settings for the WhatsApp AI Assistant.
 WHATSAPP_URL = "https://web.whatsapp.com"
 LLM_MODEL = 'qwen3.5:4b'
 SESSIONS_DIR = "sessions/"
+DOWNLOADS_DIR = "downloads/"
 
 ALLOWED_CHATS = [
     "My Number",
