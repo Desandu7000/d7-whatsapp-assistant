@@ -55,6 +55,17 @@ def generate_reply(chat_name, history):
     except Exception as e:
         log(f"[LLM] ✗ Error loading Singlish dictionary: {e}")
 
+    # Load the release notes
+    release_notes_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'prompts', 'release_notes.txt')
+    log(f"[LLM] Loading release notes from: {release_notes_path}")
+    try:
+        with open(release_notes_path, 'r', encoding='utf-8') as f:
+            release_notes = f.read()
+            system_prompt += "\n\n--- RELEASE NOTES ---\n" + release_notes
+        log(f"[LLM] ✓ Release notes loaded ({len(release_notes)} chars)")
+    except Exception as e:
+        log(f"[LLM] ✗ Error loading release notes: {e}")
+
     log(f"[LLM] Total system prompt size: {len(system_prompt)} chars")
 
     user_prompt = f"You are currently chatting with: {chat_name}\n\n"

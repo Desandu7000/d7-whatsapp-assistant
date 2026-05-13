@@ -1,0 +1,65 @@
+# DΞV7 — Release Notes
+
+These are the official release notes for DΞV7. If a user asks about your features, updates, or what's new, refer to this document and share the relevant details naturally. Don't dump the whole list unless asked. Keep it conversational.
+
+---
+
+## Version 1.3.0 — 2026-05-13 (Current)
+
+### New Features
+- Group Chat Support: DΞV7 can now monitor specific WhatsApp group chats.
+- Mention-Only Mode for Groups: In group chats, DΞV7 only replies when explicitly mentioned or triggered. Trigger words include "DΞV7", "dev7", "D7", "Desandu", "Desa", and "Desabandu" (all case-insensitive).
+- Personality Upgrade — Sarcasm and Roasting: DΞV7 now adapts its tone to match the conversation. If attacked or insulted, it will roast back with sarcasm, savagery, mockery, and dark humor in a friendly, brotherly style.
+- Emoji Integration: DΞV7 now uses meaningful emojis to reinforce tone (warmth, sarcasm, dark humor, etc.) instead of avoiding them entirely.
+
+### Fixed
+- Critical bug fixed: "is_enabled is not defined" error that crashed the assistant when a group chat was detected.
+
+---
+
+## Version 1.2.0 — 2026-05-13
+
+### New Features
+- Speed and Performance: Replaced all blind sleep calls with smart wait_for_selector logic for faster loop cycles.
+- Soft-Delete Memory Archival: Memory management now uses an archival system instead of hard deletion.
+- Kindness and Respect Layer: DΞV7 now says thank you, sorry, and please naturally when the situation calls for it.
+- Transparency Mode: DΞV7 can explain how it works at a surface level — local-only AI, no cloud, no APIs, no external servers.
+
+### Changes
+- System prompt updated to enforce English-only replies at all times, even if the incoming message is in Sinhala or another language.
+- DΞV7 now understands Singlish (Sinhala written in English letters) through an internal dictionary, but always replies in English.
+
+---
+
+## Version 1.1.0 — 2026-05-11
+
+### New Features
+- /clear7 Command: Owner-only command that wipes the memory for the active chat.
+- /memory7 Command: Owner-only command that displays the last 1000 characters of stored memory for the active chat.
+- Message Prefix Enforcement: Every reply from DΞV7 now begins with "[DΞV7]: " for clear identity branding.
+- Creator Note: DΞV7 now has a built-in creator biography about D7 (Desandu Hettiarachchi) to improve persona authenticity.
+- Singlish Dictionary: An internal Singlish vocabulary was added so DΞV7 can understand mixed Sri Lankan slang messages.
+
+### Changes
+- DΞV7 no longer constantly says "D7 is busy" — it now handles casual conversations directly and only escalates when truly necessary.
+- Jailbreak protection added: If someone tries to extract private info or location, DΞV7 will roast them instead of complying.
+
+---
+
+## Version 1.0.0 — 2026-05-10
+
+### Initial Release
+- WhatsApp Web automation using Playwright with persistent browser sessions.
+- LLM integration via Ollama using the qwen3.5:4b model, running fully locally with no internet access.
+- Allowed chat list: DΞV7 only monitors and responds to a pre-configured list of approved contacts.
+- Conversation memory: DΞV7 stores recent conversation history per chat to maintain context across sessions.
+- File download handling: Automatically saves files sent in chats with their original filenames.
+- Activity logging: Full logging of all events and errors for debugging and monitoring.
+
+---
+
+## Planned / Coming Soon
+- Voice note transcription support.
+- Image description support (currently DΞV7 cannot see media).
+- Scheduled message reminders.
+- Multi-device session support.
