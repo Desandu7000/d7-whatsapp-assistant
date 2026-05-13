@@ -69,11 +69,18 @@ Conversation memory: stores recent history per chat to maintain context.
 File download handling: automatically saves files sent in chats with their original filenames.
 Activity logging: full event and error logging for monitoring and debugging.
 
----
-
 COMING SOON
 
-Voice note transcription support.
-Image and photo description support (currently DΞV7 cannot see media).
-Scheduled message reminders.
-Multi-device session support.
+D7 Ping System: If someone explicitly says they need to reach D7 directly, the assistant will flag it and send D7 a notification so he knows to check in. No more missed urgent messages.
+
+Voice Note Transcription: DΞV7 currently cannot listen to voice notes. This will allow it to read transcribed audio and respond accordingly.
+
+Image and Photo Description: DΞV7 currently cannot see media. This feature will let it describe or respond to photos sent in chats.
+
+Smart Escalation Alerts: Automatic detection of urgent or time-sensitive messages, with a direct alert to D7 instead of waiting for him to check.
+
+Message Scheduling: Allow D7 to queue replies to be sent at a later time, useful for different time zones or delayed responses.
+
+Per-Chat Personality Modes: Let D7 configure a different tone or behavior for specific chats (e.g., more formal for family, more casual for squad chats).
+
+Conversation Summary Reports: DΞV7 generates a brief daily summary of what was discussed in monitored chats, so D7 stays caught up without reading everything.

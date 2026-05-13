@@ -150,12 +150,11 @@ def main():
                             close_active_chat(page)
                             continue
 
-                    # No command detected — proceed with AI reply check
-                    is_group = chat_name in GROUP_CHATS
+                    # Trigger words are required in all chats — private and group
                     is_mentioned = any(trigger.lower() in last_message.lower() for trigger in MENTION_TRIGGERS)
-                    
-                    if not is_group or is_mentioned:
-                        log(f"[MAIN] Triggering AI reply (is_group={is_group}, is_mentioned={is_mentioned})")
+
+                    if is_mentioned:
+                        log(f"[MAIN] Trigger detected. Generating AI reply for '{chat_name}'...")
                         # Generate AI reply
                         reply = generate_reply(chat_name, recent_history)
                         log(f"[MAIN] ✓ AI reply generated")
@@ -172,7 +171,7 @@ def main():
                         log(f"[MAIN] ✓ Reply sent to {chat_name}")
                         time.sleep(1)
                     else:
-                        log(f"[MAIN] No trigger found in group '{chat_name}': '{last_message}'. Skipping.")
+                        log(f"[MAIN] No trigger word found in '{chat_name}': '{last_message}'. Skipping.")
                 else:
                     log("[MAIN] ✗ No messages found in chat.")
 

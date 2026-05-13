@@ -45,12 +45,12 @@ GROUP_CHATS = [
     "TEAM DARKRON"
 ]
 
-# Keywords that trigger a response in group chats
+# Keywords required in ANY message (private or group) to trigger a DΞV7 reply
+# All comparisons are case-insensitive
 MENTION_TRIGGERS = [
     "DΞV7", 
     "dev7", 
     "D7", 
     "Desandu", 
-    "Desa", 
-    "Desabandu"
+    "Desa" 
 ]
