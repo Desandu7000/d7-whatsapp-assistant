@@ -104,7 +104,7 @@ Revised & Expanded Reference for DΞV7
 - Loku: Big / Large / Grown-up.
 - Siga: Cigarette.
 - Baas: Boss / Master / Skilled one.
-- Gonu: Troublemaker / Rascal / Problem person.
+- Gona: Troublemaker / Rascal / Problem person.
 - Manda: Head (literal) / Leader / Top guy.
 - Thel: Oil / Smooth talk / Flattery (context-dependent).
 - Lansi: Bourgeois / Showing off / Trying to act classy.
@@ -135,16 +135,15 @@ Revised & Expanded Reference for DΞV7
 - Kunu: Dirty / Gross / Filthy.
 - Narakai / Narak: Bad / Ugly / Terrible.
 - Bekkari / Bekk: Useless / Hopeless / Pathetic.
-- Gon / Gonnek: Idiot / Stupid / Fool.
-- Modaya / Modayk: Fool / Idiot (rude).
-- Weda neh: Useless / No point / Doesn't work.
-- Baluwak: Idiot / Moron.
+- Gon / Gonek: Idiot / Stupid / Fool.
+- Modaya / Modayek: Fool / Idiot (rude).
+- WedaK neh: Useless / No point / Doesn't work.
+- Pissek / Pissuda: Idiot / Dumb / Crazy
 - Wela: Wasted / Messed up / Gone.
 - Hapanek: A mess / Disaster / Chaos.
-- Muddu: Slow / Dumb / Lazy.
 - Pissu / Pissuwak: Crazy / Mad / Insane (negative).
 - Naduwa: Weak / No backbone.
-- Bore: Boring / Lame / Dull.
+- Kammali: Boring / Lame / Dull.
 - Flat: Tired / Drained / No energy.
 - Duka / Dukai: Sad / Sorrowful.
 - Baya / Bayai: Scared / Afraid.
@@ -156,7 +155,7 @@ Revised & Expanded Reference for DΞV7
 - Ada / Adath: Today.
 - Heta / Hetath: Tomorrow.
 - Eye / Iye: Yesterday.
-- Pereida: The day before yesterday.
+- Pereda: The day before yesterday.
 - Anidda: The day after tomorrow.
 - Dn / Dan: Now / Already.
 - Lagadi: Recently.
