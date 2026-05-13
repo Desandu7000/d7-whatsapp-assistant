@@ -40,6 +40,14 @@ def main():
 
         page = browser.pages[0] if browser.pages else browser.new_page()
 
+        # Handle downloads to keep original filenames
+        def handle_download(download):
+            save_path = os.path.join(DOWNLOADS_DIR, download.suggested_filename)
+            download.save_as(save_path)
+            log(f"[MAIN] ✓ File downloaded: {download.suggested_filename}")
+
+        page.on("download", handle_download)
+
         # Navigate to WhatsApp and wait for the user to scan the QR code (or auto-login)
         wait_for_whatsapp(page)
 

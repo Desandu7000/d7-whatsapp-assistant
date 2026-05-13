@@ -34,5 +34,6 @@ ALLOWED_CHATS = [
     "Sirimath",
     "Santa Maria",
     "Aruna Mama",
-    "Lithium"
+    "Lithium",
+    "Disitha Malli"
 ]
