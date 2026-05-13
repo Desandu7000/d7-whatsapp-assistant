@@ -82,11 +82,6 @@ def main():
                     close_active_chat(page)
                     continue
                     
-                if not is_enabled:
-                    log(f"[MAIN] ✗ DΞV7 is DISABLED. Ignoring message from {chat_name}.")
-                    close_active_chat(page)
-                    continue
-
                 log(f"[MAIN] ✓ Chat '{chat_name}' is allowed. Extracting messages...")
 
                 # Extract conversation history
