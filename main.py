@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 import os
-from config.settings import SESSIONS_DIR, ALLOWED_CHATS, DOWNLOADS_DIR
+from config.settings import SESSIONS_DIR, ALLOWED_CHATS, DOWNLOADS_DIR, GROUP_CHATS, MENTION_TRIGGERS
 
 from core.whatsapp import (
     wait_for_whatsapp,
@@ -54,11 +54,9 @@ def main():
         log("[MAIN] Listening for new messages from allowed chats...")
         try:
             while True:
-                allowed_chats = ALLOWED_CHATS
-                is_enabled = True
-
-                # Look for an unread badge from our allowed list
-                unread_badge = find_allowed_unread_chat(page, allowed_chats)
+                # Look for an unread badge from our allowed list (DM or Groups)
+                all_monitored_chats = ALLOWED_CHATS + GROUP_CHATS
+                unread_badge = find_allowed_unread_chat(page, all_monitored_chats)
 
                 if unread_badge is None:
                     time.sleep(2)
@@ -79,8 +77,8 @@ def main():
                 
                 log(f"[MAIN] Chat opened: '{chat_name}'")
 
-                if chat_name not in allowed_chats:
-                    log(f"[MAIN] ✗ Wrong chat opened ({chat_name}). Not in allowed list. Skipping.")
+                if chat_name not in all_monitored_chats:
+                    log(f"[MAIN] ✗ Wrong chat opened ({chat_name}). Not in allowed lists. Skipping.")
                     close_active_chat(page)
                     continue
                     
@@ -157,9 +155,12 @@ def main():
                             close_active_chat(page)
                             continue
 
-                    # No command detected — proceed with AI reply
-                    if True: # Automatic mode — reply to all messages
-                        log(f"[MAIN] No command detected. Triggering AI reply generation...")
+                    # No command detected — proceed with AI reply check
+                    is_group = chat_name in GROUP_CHATS
+                    is_mentioned = any(trigger.lower() in last_message.lower() for trigger in MENTION_TRIGGERS)
+                    
+                    if not is_group or is_mentioned:
+                        log(f"[MAIN] Triggering AI reply (is_group={is_group}, is_mentioned={is_mentioned})")
                         # Generate AI reply
                         reply = generate_reply(chat_name, recent_history)
                         log(f"[MAIN] ✓ AI reply generated")
@@ -176,7 +177,7 @@ def main():
                         log(f"[MAIN] ✓ Reply sent to {chat_name}")
                         time.sleep(1)
                     else:
-                        log(f"[MAIN] No trigger found in: '{last_message}'. Skipping.")
+                        log(f"[MAIN] No trigger found in group '{chat_name}': '{last_message}'. Skipping.")
                 else:
                     log("[MAIN] ✗ No messages found in chat.")
 

@@ -37,3 +37,20 @@ ALLOWED_CHATS = [
     "Lithium",
     "Disitha Malli"
 ]
+
+# List of group chats where the assistant should only reply if mentioned
+GROUP_CHATS = [
+    "Aradhana Kids", 
+    "C1CR4 INTELLIGENCE",
+    "TEAM DARKRON"
+]
+
+# Keywords that trigger a response in group chats
+MENTION_TRIGGERS = [
+    "DΞV7", 
+    "dev7", 
+    "D7", 
+    "Desandu", 
+    "Desa", 
+    "Desabandu"
+]
