@@ -1,0 +1,225 @@
+/**
+ * WhatsApp connection module using Baileys (WhatsApp Web Socket protocol).
+ * 
+ * Replaces the old Playwright-based browser automation entirely.
+ * No DOM scraping, no unread badge scanning, no chat opening/closing.
+ * 
+ * Architecture:
+ *   - Uses @whiskeysockets/baileys for direct WA Web protocol
+ *   - Multi-file auth state persisted in sessions/auth/
+ *   - QR code displayed in terminal on first run
+ *   - Auto-reconnects on disconnect (unless logged out)
+ */
+
+import makeWASocket, {
+    useMultiFileAuthState,
+    DisconnectReason,
+    fetchLatestBaileysVersion,
+} from '@whiskeysockets/baileys';
+import { Boom } from '@hapi/boom';
+import pino from 'pino';
+import fs from 'fs';
+import settings from '../config/settings.js';
+import * as log from './logger.js';
+import qrcode from 'qrcode-terminal';
+
+// Suppress verbose Baileys internal logs
+const baileysLogger = pino({ level: 'silent' });
+
+/** @type {import('@whiskeysockets/baileys').WASocket | null} */
+let sock = null;
+
+/** Stores the bot's own JID once connected */
+let botJid = null;
+
+/**
+ * Initializes the Baileys WhatsApp connection.
+ * 
+ * @param {Function} onMessage - Callback invoked on each new incoming message
+ *   Signature: onMessage(msg, sock) where msg is the raw Baileys message object
+ * @returns {Promise<import('@whiskeysockets/baileys').WASocket>}
+ */
+export async function connectWhatsApp(onMessage) {
+    // Ensure auth directory exists
+    fs.mkdirSync(settings.SESSIONS_DIR, { recursive: true });
+
+    const { state, saveCreds } = await useMultiFileAuthState(settings.SESSIONS_DIR);
+    const { version } = await fetchLatestBaileysVersion();
+
+    log.system(`Baileys version: ${version.join('.')}`);
+    log.system('Connecting to WhatsApp...');
+
+    sock = makeWASocket({
+        version,
+        auth: state,
+        logger: baileysLogger,
+        browser: ['DΞV7 Assistant', 'Chrome', '120.0.0'],
+        generateHighQualityLinkPreview: false,
+        syncFullHistory: false,
+    });
+
+    // ─── Connection State Handler ─────────────────────────────────
+    sock.ev.on('connection.update', (update) => {
+        const { connection, lastDisconnect, qr } = update;
+
+        if (qr) {
+            log.system('QR code displayed in terminal. Scan with WhatsApp to authenticate.');
+            qrcode.generate(qr, { small: true });
+        }
+
+        if (connection === 'open') {
+            botJid = sock.user?.id || null;
+            log.system(`Connected as: ${botJid}`);
+            log.system('Listening for messages...');
+        }
+
+        if (connection === 'close') {
+            const statusCode = (lastDisconnect?.error instanceof Boom)
+                ? lastDisconnect.error.output?.statusCode
+                : null;
+
+            if (statusCode === DisconnectReason.loggedOut) {
+                log.error('Logged out from WhatsApp. Delete sessions/auth/ and re-scan QR.');
+            } else {
+                log.warn(`Connection closed (code: ${statusCode}). Reconnecting in 5s...`);
+                setTimeout(() => connectWhatsApp(onMessage), 5000);
+            }
+        }
+    });
+
+    // ─── Credential Persistence ───────────────────────────────────
+    sock.ev.on('creds.update', saveCreds);
+
+    // ─── Message Event Handler ────────────────────────────────────
+    sock.ev.on('messages.upsert', async ({ messages, type }) => {
+        // Only process real-time notifications, not history sync
+        if (type !== 'notify') return;
+
+        for (const msg of messages) {
+            try {
+                await onMessage(msg, sock);
+            } catch (e) {
+                log.error(`Message handler error: ${e.message}`);
+            }
+        }
+    });
+
+    return sock;
+}
+
+/**
+ * Extracts the text content from any Baileys message type.
+ * Returns empty string for unsupported/media-only messages.
+ */
+export function extractMessageText(msg) {
+    const m = msg.message;
+    if (!m) return '';
+
+    return (
+        m.conversation ||
+        m.extendedTextMessage?.text ||
+        m.imageMessage?.caption ||
+        m.videoMessage?.caption ||
+        m.documentMessage?.caption ||
+        ''
+    );
+}
+
+/**
+ * Detects the media type in a message (if any).
+ * Returns a label string or null.
+ */
+export function detectMediaType(msg) {
+    const m = msg.message;
+    if (!m) return null;
+
+    if (m.audioMessage || m.pttMessage) return '[Voice Note]';
+    if (m.videoMessage) return '[Video]';
+    if (m.stickerMessage) return '[Sticker]';
+    if (m.imageMessage) return '[Photo]';
+    if (m.documentMessage) return '[Document]';
+
+    return null;
+}
+
+/**
+ * Extracts quoted message text (if replying to a message).
+ */
+export function extractQuotedText(msg) {
+    const ctx = msg.message?.extendedTextMessage?.contextInfo;
+    if (!ctx?.quotedMessage) return null;
+
+    const q = ctx.quotedMessage;
+    return (
+        q.conversation ||
+        q.extendedTextMessage?.text ||
+        q.imageMessage?.caption ||
+        null
+    );
+}
+
+/**
+ * Returns the sender's JID from a message.
+ * In groups, this is the participant. In DMs, it's the remoteJid.
+ */
+export function getSenderJid(msg) {
+    const chatJid = msg.key.remoteJid;
+    if (chatJid?.endsWith('@g.us')) {
+        return msg.key.participant || '';
+    }
+    return chatJid || '';
+}
+
+/**
+ * Resolves a human-readable display name for a JID.
+ * Priority: CONTACT_NAMES config > pushName > phone number
+ */
+export function getDisplayName(msg) {
+    const jid = getSenderJid(msg);
+    if (settings.CONTACT_NAMES[jid]) return settings.CONTACT_NAMES[jid];
+    if (msg.pushName) return msg.pushName;
+    return jid.split('@')[0];
+}
+
+/**
+ * Sends a text message to a chat.
+ */
+export async function sendMessage(jid, text) {
+    if (!sock) throw new Error('WhatsApp not connected');
+    await sock.sendMessage(jid, { text });
+}
+
+/**
+ * Simulates typing presence before sending a reply.
+ * @param {string} jid - Chat JID
+ * @param {number} durationMs - How long to show "typing..." (ms)
+ */
+export async function simulateTyping(jid, durationMs) {
+    if (!sock) return;
+    try {
+        await sock.sendPresenceUpdate('composing', jid);
+        await new Promise(resolve => setTimeout(resolve, durationMs));
+        await sock.sendPresenceUpdate('paused', jid);
+    } catch {
+        // Non-critical, ignore presence errors
+    }
+}
+
+/**
+ * Marks a message as read.
+ */
+export async function markAsRead(msg) {
+    if (!sock) return;
+    try {
+        await sock.readMessages([msg.key]);
+    } catch {
+        // Non-critical
+    }
+}
+
+/**
+ * Returns the bot's own JID (available after connection).
+ */
+export function getBotJid() {
+    return botJid;
+}
