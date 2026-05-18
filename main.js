@@ -183,7 +183,8 @@ async function handleMessage(msg, sock) {
     // /mem7 on|off — Toggle temp memory
     if (trimmedText.startsWith('/mem7 ')) {
         const mode = trimmedText.split(' ')[1];
-        if (isOwner) {
+        const canUse = isOwner || (isMod && !isGroup);
+        if (canUse) {
             if (mode === 'on') {
                 isTempMemEnabled = true;
                 log.cmd(`/mem7 on authorized`);
@@ -196,15 +197,19 @@ async function handleMessage(msg, sock) {
             }
         } else {
             log.cmd(`/mem7 denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. Only D7 can do that!!`);
+            if (isGroup && isMod) {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: 🛡️ VIP commands can only be used in Direct Messages, ${senderName}!`);
+            } else {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access in DMs to run this command. 🛡️`);
+            }
         }
         return;
     }
 
     // /pause7 <minutes> — Pause the bot
     if (trimmedText.startsWith('/pause7')) {
-        // await wa.markAsRead(msg); // Disabled read receipts
-        if (isOwner) {
+        const canUse = isOwner || (isMod && !isGroup);
+        if (canUse) {
             const parts = text.trim().split(/\s+/);
             if (parts.length === 2 && /^\d+$/.test(parts[1])) {
                 const mins = parseInt(parts[1], 10);
@@ -222,8 +227,12 @@ async function handleMessage(msg, sock) {
                 await wa.sendMessage(chatJid, '[DΞV7-V2]: Wrong format. Use: /pause7 10 (where 10 is minutes)');
             }
         } else {
-            log.cmd(`/pause7 denied for ${senderName} (not owner)`);
-            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You're not authorized to run that command. Only D7 can do that!!`);
+            log.cmd(`/pause7 denied for ${senderName}`);
+            if (isGroup && isMod) {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: 🛡️ VIP commands can only be used in Direct Messages, ${senderName}!`);
+            } else {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access in DMs to run this command. 🛡️`);
+            }
         }
         return;
     }
