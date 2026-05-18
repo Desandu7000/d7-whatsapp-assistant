@@ -22,18 +22,18 @@ export async function performWebSearch(query) {
 
         const $ = cheerio.load(response.data);
         const results = [];
-        
+
         const titles = [];
         const snippets = [];
-        
+
         $('.result-title').each((i, el) => titles.push($(el).text().trim()));
         $('.result-snippet').each((i, el) => snippets.push($(el).text().trim()));
 
         for (let i = 0; i < 3; i++) {
             if (snippets[i]) {
-                results.push({ 
-                    title: titles[i] || 'Unknown Title', 
-                    snippet: snippets[i] 
+                results.push({
+                    title: titles[i] || 'Unknown Title',
+                    snippet: snippets[i]
                 });
             }
         }

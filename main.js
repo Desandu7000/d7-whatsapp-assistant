@@ -18,6 +18,7 @@ import * as log from './core/logger.js';
 import * as wa from './core/whatsapp.js';
 import { generateReply } from './core/llm.js';
 import { performWebSearch } from './core/search.js';
+import axios from 'axios';
 
 // ─── State ────────────────────────────────────────────────────────────
 
@@ -240,6 +241,8 @@ async function handleMessage(msg, sock) {
     if (trimmedText === '/diag7') {
         if (isMod) {
             log.cmd(`/diag7 used by ${senderName}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: ⏳ _Running full system diagnostics..._`);
+            
             const memoryUsage = process.memoryUsage();
             const uptime = process.uptime();
             const formatMemory = (bytes) => (bytes / 1024 / 1024).toFixed(2) + ' MB';
@@ -250,13 +253,38 @@ async function handleMessage(msg, sock) {
                 return `${h}h ${m}m ${s}s`;
             };
 
-            const diagMsg = `🛠️ *DΞV7-V2 DIAGNOSTICS* 🛠️\n\n` +
-                            `*Uptime:* ${formatUptime(uptime)}\n` +
-                            `*RAM Usage:* ${formatMemory(memoryUsage.rss)}\n` +
-                            `*Active AI Pipelines:* ${activeTriggers.size}\n` +
-                            `*Temp Memory Buffer:* ${isTempMemEnabled ? 'ON' : 'OFF'}\n` +
-                            `*LM Studio URL:* ${settings.LM_STUDIO_URL}\n` +
-                            `*AI Model:* ${settings.LM_STUDIO_MODEL}`;
+            // Check LLM Connectivity
+            let llmStatus = '🔴 OFFLINE / UNREACHABLE';
+            let activeModel = settings.LM_STUDIO_MODEL;
+            let pingMs = 0;
+            
+            try {
+                const startTime = Date.now();
+                const baseUrl = settings.LM_STUDIO_URL.replace('/chat/completions', '/models');
+                const res = await axios.get(baseUrl, { timeout: 3000 });
+                pingMs = Date.now() - startTime;
+                
+                if (res.data && res.data.data && res.data.data.length > 0) {
+                    llmStatus = `🟢 ONLINE (${pingMs}ms ping)`;
+                    activeModel = res.data.data[0].id;
+                } else {
+                    llmStatus = '🟡 ONLINE (No models loaded!)';
+                }
+            } catch (e) {
+                llmStatus = `🔴 OFFLINE (${e.message})`;
+            }
+
+            const diagMsg = `🛠️ *DΞV7-V2 ADVANCED DIAGNOSTICS* 🛠️\n\n` +
+                            `*Core System:*\n` +
+                            `├ Uptime: ${formatUptime(uptime)}\n` +
+                            `├ RAM Usage: ${formatMemory(memoryUsage.rss)}\n` +
+                            `├ Temp Memory Buffer: ${isTempMemEnabled ? 'ON' : 'OFF'}\n` +
+                            `└ Active AI Pipelines: ${activeTriggers.size}/4\n\n` +
+                            `*LLM Engine (LM Studio):*\n` +
+                            `├ Status: ${llmStatus}\n` +
+                            `├ Host: ${settings.LM_STUDIO_URL}\n` +
+                            `└ Loaded Model: ${activeModel}`;
+            
             await wa.sendMessage(chatJid, diagMsg);
         } else {
             log.cmd(`/diag7 denied for ${senderName}`);
