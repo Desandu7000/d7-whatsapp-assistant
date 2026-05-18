@@ -44,6 +44,7 @@ DΞV7 reads and replies instantly, but intentionally leaves read receipts off. I
 *🛡️ VIP Commands (For Authorized QA Moderators):*
 • `/diag7` — Pulls live internal diagnostics (RAM usage, LLM pipeline status, system uptime, and model settings).
 • `/rawsearch7 <query>` — Bypasses the AI entirely and dumps raw Google scraping logs for testing the scraper.
+• `/vip7 <on|off>` — Toggles your active VIP status! Use `/vip7 off` to simulate a normal user to test AI replies, and `/vip7 on` to regain your full powers.
 
 ━━━━━━━━━━━━━━━━━━
 

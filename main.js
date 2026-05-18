@@ -34,6 +34,7 @@ let isTempMemEnabled = true;
 /** Firewall Map: tracks pending LLM generations per chat to prevent Bad MAC errors */
 const activeTriggers = new Map();
 const firewallNotified = new Set();
+const disabledVips = new Set(); // Stores JIDs of VIPs who temporarily disabled their VIP privileges
 
 // ─── Message Buffer ───────────────────────────────────────────────────
 
@@ -96,7 +97,8 @@ async function handleMessage(msg, sock) {
     const isGroup = chatJid.endsWith('@g.us');
     const senderJid = isFromMe ? (wa.getBotJid() || settings.OWNER_JID) : wa.getSenderJid(msg);
     const isOwner = isFromMe || senderJid === settings.OWNER_JID;
-    const isMod = isOwner || (settings.MODERATOR_JIDS && settings.MODERATOR_JIDS.includes(senderJid));
+    const isHostVip = isOwner || (settings.MODERATOR_JIDS && settings.MODERATOR_JIDS.includes(senderJid));
+    const isMod = isHostVip && !disabledVips.has(senderJid);
     let senderName = isFromMe ? 'Me' : wa.getDisplayName(msg);
     if (isOwner) {
         senderName = 'Desandu (Creator)';
@@ -320,6 +322,34 @@ async function handleMessage(msg, sock) {
         return;
     }
 
+    // /vip7 <on|off> — Toggle VIP status for testing
+    if (trimmedText.startsWith('/vip7')) {
+        const parts = trimmedText.split(/\s+/);
+        if (isHostVip) {
+            if (parts.length === 2) {
+                const mode = parts[1];
+                if (mode === 'off') {
+                    disabledVips.add(senderJid);
+                    log.cmd(`/vip7 off used by ${senderName}. VIP status disabled.`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: 🎭 *VIP STATUS DISABLED.* You are now acting as a NORMAL user for QA testing!`);
+                } else if (mode === 'on') {
+                    disabledVips.delete(senderJid);
+                    log.cmd(`/vip7 on used by ${senderName}. VIP status enabled.`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: 👑 *VIP STATUS ENABLED.* Welcome back, Moderator!`);
+                } else {
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: Invalid argument. Use: */vip7 on* or */vip7 off*`);
+                }
+            } else {
+                const isActive = !disabledVips.has(senderJid);
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Your current VIP status is: ${isActive ? '👑 *ACTIVE (VIP)*' : '🎭 *INACTIVE (Normal User)*'}.\n\nUse: */vip7 off* to act as a normal user, or */vip7 on* to regain VIP access.`);
+            }
+        } else {
+            log.cmd(`/vip7 denied for ${senderName}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. Only whitelisted moderators can use the VIP toggle command.`);
+        }
+        return;
+    }
+
     // ─── Trigger Detection ────────────────────────────────────────
     const messageToCheck = displayContent.toLowerCase();
 
@@ -339,12 +369,12 @@ async function handleMessage(msg, sock) {
         const capitalizedNick = usedNick.charAt(0).toUpperCase() + usedNick.slice(1);
 
         const reply = `⚠️ *[DΞV7-V2 ASSISTANT]*\n\n` +
-                      `Hey! *${capitalizedNick}* is currently busy or away from his phone right now. 🤫\n\n` +
-                      `But don't worry! I am his AI assistant, and you have two ways to proceed:\n\n` +
-                      `🤖 *Option 1: Chat with the AI*\n` +
-                      `Just mention *'DΞV7'* or *'dev7'* anywhere in your message, and I'll reply to you instantly!\n\n` +
-                      `🚨 *Option 2: Contact Him Directly*\n` +
-                      `Type */contact7 <your message>* to forward an urgent, high-priority alert directly to his personal device!`;
+            `Hey! *${capitalizedNick}* is currently busy or away from his phone right now. 🤫\n\n` +
+            `But don't worry! I am his AI assistant, and you have two ways to proceed:\n\n` +
+            `🤖 *Option 1: Chat with the AI*\n` +
+            `Just mention *'DΞV7'* or *'dev7'* anywhere in your message, and I'll reply to you instantly!\n\n` +
+            `🚨 *Option 2: Contact Him Directly*\n` +
+            `Type */contact7 <your message>* to forward an urgent, high-priority alert directly to his personal device!`;
 
         await wa.sendMessage(chatJid, reply);
 
