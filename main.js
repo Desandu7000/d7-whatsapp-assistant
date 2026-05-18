@@ -242,7 +242,7 @@ async function handleMessage(msg, sock) {
         if (isMod) {
             log.cmd(`/diag7 used by ${senderName}`);
             await wa.sendMessage(chatJid, `[DΞV7-V2]: ⏳ _Running full system diagnostics..._`);
-            
+
             const memoryUsage = process.memoryUsage();
             const uptime = process.uptime();
             const formatMemory = (bytes) => (bytes / 1024 / 1024).toFixed(2) + ' MB';
@@ -257,13 +257,13 @@ async function handleMessage(msg, sock) {
             let llmStatus = '🔴 OFFLINE / UNREACHABLE';
             let activeModel = settings.LM_STUDIO_MODEL;
             let pingMs = 0;
-            
+
             try {
                 const startTime = Date.now();
                 const baseUrl = settings.LM_STUDIO_URL.replace('/chat/completions', '/models');
                 const res = await axios.get(baseUrl, { timeout: 3000 });
                 pingMs = Date.now() - startTime;
-                
+
                 if (res.data && res.data.data && res.data.data.length > 0) {
                     llmStatus = `🟢 ONLINE (${pingMs}ms ping)`;
                     activeModel = res.data.data[0].id;
@@ -275,16 +275,16 @@ async function handleMessage(msg, sock) {
             }
 
             const diagMsg = `🛠️ *DΞV7-V2 ADVANCED DIAGNOSTICS* 🛠️\n\n` +
-                            `*Core System:*\n` +
-                            `├ Uptime: ${formatUptime(uptime)}\n` +
-                            `├ RAM Usage: ${formatMemory(memoryUsage.rss)}\n` +
-                            `├ Temp Memory Buffer: ${isTempMemEnabled ? 'ON' : 'OFF'}\n` +
-                            `└ Active AI Pipelines: ${activeTriggers.size}/4\n\n` +
-                            `*LLM Engine (LM Studio):*\n` +
-                            `├ Status: ${llmStatus}\n` +
-                            `├ Host: ${settings.LM_STUDIO_URL}\n` +
-                            `└ Loaded Model: ${activeModel}`;
-            
+                `*Core System:*\n` +
+                `├ Uptime: ${formatUptime(uptime)}\n` +
+                `├ RAM Usage: ${formatMemory(memoryUsage.rss)}\n` +
+                `├ Temp Memory Buffer: ${isTempMemEnabled ? 'ON' : 'OFF'}\n` +
+                `└ Active AI Pipelines: ${activeTriggers.size}/4\n\n` +
+                `*LLM Engine (LM Studio):*\n` +
+                `├ Status: ${llmStatus}\n` +
+                `├ Host: ${settings.LM_STUDIO_URL}\n` +
+                `└ Loaded Model: ${activeModel}`;
+
             await wa.sendMessage(chatJid, diagMsg);
         } else {
             log.cmd(`/diag7 denied for ${senderName}`);
@@ -306,7 +306,7 @@ async function handleMessage(msg, sock) {
 
             log.cmd(`/rawsearch7 used by ${senderName} for: ${query}`);
             await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔎 *QA MODE: Bypassing AI and scraping Google directly for "${query}"...*`);
-            
+
             try {
                 const searchResults = await performWebSearch(query);
                 await wa.sendMessage(chatJid, searchResults);
@@ -397,7 +397,7 @@ async function handleMessage(msg, sock) {
         if (searchMatch) {
             const query = searchMatch[1].trim();
             log.system(`LLM requested web search for: ${query}`);
-            
+
             // Inform user we are searching
             await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔍 _Searching the web for: ${query}..._`);
             await wa.simulateTyping(chatJid, 2000);
