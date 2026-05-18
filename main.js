@@ -345,7 +345,12 @@ async function handleMessage(msg, sock) {
 
     // /vip7 <on|off> — Toggle VIP status for testing
     if (trimmedText.startsWith('/vip7')) {
-        const canUse = isOwner || (isHostVip && !isGroup);
+        if (isOwner) {
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: Bro, you are the owner, you don't need this! 👑`);
+            return;
+        }
+
+        const canUse = isHostVip && !isGroup;
         if (canUse) {
             const parts = trimmedText.split(/\s+/);
             if (parts.length === 2) {

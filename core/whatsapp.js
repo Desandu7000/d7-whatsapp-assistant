@@ -238,8 +238,9 @@ export async function markAsRead(msg) {
 }
 
 /**
- * Returns the bot's own JID (available after connection).
+ * Returns the bot's own JID (available after connection), normalized (no device ID).
  */
 export function getBotJid() {
-    return botJid;
+    if (!botJid) return null;
+    return botJid.replace(/:\d+@/, '@');
 }
