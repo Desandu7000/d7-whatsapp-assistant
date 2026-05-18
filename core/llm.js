@@ -17,19 +17,31 @@ import settings from '../config/settings.js';
 import * as log from './logger.js';
 
 /**
- * Generates an AI reply using LM Studio's OpenAI-compatible API.
- * 
- * @param {string} contactName  - Display name of the contact
- * @param {string} recentHistory - Formatted recent conversation lines
- * @returns {string} The generated reply with [DΞV7]: prefix
+ * Generates a reply from the local LM Studio server.
+ * @param {string} contactName - Name of the person messaging
+ * @param {string} recentHistory - Formatted string of recent messages
+ * @param {string|null} searchData - Optional internet search results to feed to the model
+ * @returns {Promise<string>}
  */
-export async function generateReply(contactName, recentHistory) {
+export async function generateReply(contactName, recentHistory, searchData = null) {
+    if (!settings.LM_STUDIO_URL) {
+        log.error('LM_STUDIO_URL is not set in settings.js');
+        return '[DΞV7-V2]: I am offline. LM Studio URL is missing.';
+    }
+
     log.system(`Generating reply for: ${contactName}`);
 
     // Build user prompt with memory context
     let userPrompt = `You are currently chatting with: ${contactName}\n\n`;
 
     userPrompt += `--- Recent Conversation ---\n${recentHistory}\n\n`;
+
+    if (searchData) {
+        userPrompt += `--- INTERNET SEARCH RESULTS ---\n${searchData}\n\nUse this live information to answer the user's latest message.\n\n`;
+    } else {
+        userPrompt += `If you need up-to-date information, live internet data, or if you don't know the answer, you MUST search the web. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;
+    }
+
     userPrompt += `Now, respond naturally to ${contactName}'s last message as DΞV7. Use ONLY English or Singlish, never Sinhala.`;
 
     log.debug(`User prompt: ${userPrompt.length} chars`);

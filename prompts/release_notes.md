@@ -5,6 +5,9 @@ _Version 2.0.0 (Current) — Powered by Baileys + LM Studio_
 
 *🔥 MAJOR SYSTEM UPGRADES*
 
+*• Autonomous Web Search (Experimental v2.1 Feature)*
+DΞV7 is now connected to the internet! If you ask him about the news, current events, or time-sensitive things like "today" or "tomorrow", he will autonomously recognize he needs more data, pause the conversation to search the web in real-time, and then return with the live answer!
+
 *• Node.js & Baileys Architecture*
 Fully migrated away from heavy browser automation (Playwright/Selenium) to a direct, event-driven socket connection. Zero browser overhead, ultra-low RAM usage, and instant message ingestion.
 

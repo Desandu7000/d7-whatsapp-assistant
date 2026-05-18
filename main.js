@@ -17,6 +17,7 @@ import settings from './config/settings.js';
 import * as log from './core/logger.js';
 import * as wa from './core/whatsapp.js';
 import { generateReply } from './core/llm.js';
+import { performWebSearch } from './core/search.js';
 
 // ─── State ────────────────────────────────────────────────────────────
 
@@ -288,14 +289,39 @@ async function handleMessage(msg, sock) {
         // await wa.markAsRead(msg); // Disabled read receipts
 
         // Build context from rolling buffer
-        const recentHistory = getBufferAsHistory(chatJid);
+        let recentHistory = getBufferAsHistory(chatJid);
+
+        // Enforce search for time-sensitive words
+        const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
+        if (timeRegex.test(messageToCheck)) {
+            recentHistory += `\n\n[SYSTEM NOTE: The user's message contains time-sensitive words. You MUST search the web to get the latest internet data by replying with exactly [SEARCH: query].]`;
+            log.debug(`Time-sensitive words detected. Forcing web search instruction.`);
+        }
 
         // Simulate human-like delay with typing indicator
         const delay = randomDelay();
         await wa.simulateTyping(chatJid, delay);
 
         // Generate LLM reply
-        const reply = await generateReply(senderName, recentHistory);
+        let reply = await generateReply(senderName, recentHistory);
+
+        // Check if the LLM wants to search the web
+        const searchMatch = reply.match(/\[SEARCH:\s*(.+?)\]/i);
+        if (searchMatch) {
+            const query = searchMatch[1].trim();
+            log.system(`LLM requested web search for: ${query}`);
+            
+            // Inform user we are searching
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔍 _Searching the web for: ${query}..._`);
+            await wa.simulateTyping(chatJid, 2000);
+
+            // Execute search
+            const searchResults = await performWebSearch(query);
+
+            // Generate final reply using search data
+            log.system(`Sending search data back to LLM...`);
+            reply = await generateReply(senderName, recentHistory, searchResults);
+        }
 
         // Send the reply
         await wa.sendMessage(chatJid, reply);
