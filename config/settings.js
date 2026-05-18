@@ -24,7 +24,7 @@ export default {
     // ─── Owner Configuration ──────────────────────────────────────────
     // The owner's WhatsApp JID — only this number can run admin commands
     // Format: countrycode + number + @s.whatsapp.net
-    OWNER_JID: '94XXXXXXXXX@s.whatsapp.net',
+    OWNER_JID: '94777978731@s.whatsapp.net',
 
     // ─── VIP / Moderator Configuration ────────────────────────────────
     // Add JIDs here to give them access to VIP QA/Testing commands

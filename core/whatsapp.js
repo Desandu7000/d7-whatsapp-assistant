@@ -159,15 +159,21 @@ export function extractQuotedText(msg) {
 }
 
 /**
- * Returns the sender's JID from a message.
+ * Returns the normalized sender's JID from a message (strips device IDs).
  * In groups, this is the participant. In DMs, it's the remoteJid.
  */
 export function getSenderJid(msg) {
     const chatJid = msg.key.remoteJid;
+    let rawJid = '';
+    
     if (chatJid?.endsWith('@g.us')) {
-        return msg.key.participant || '';
+        rawJid = msg.key.participant || '';
+    } else {
+        rawJid = chatJid || '';
     }
-    return chatJid || '';
+    
+    // Normalize JID (strip device ID: e.g. 94777978731:35@s.whatsapp.net -> 94777978731@s.whatsapp.net)
+    return rawJid.replace(/:\d+@/, '@');
 }
 
 /**
