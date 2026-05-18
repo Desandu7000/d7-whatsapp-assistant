@@ -227,7 +227,13 @@ async function handleMessage(msg, sock) {
         log.cmd(`/contact7 used by ${senderName} in ${chatJid}`);
 
         // Forward to owner
-        const ownerMessage = `🚨 *DIRECT CONTACT ALERT* 🚨\nFrom: ${senderName}\nChat: ${isGroup ? 'Group' : 'DM'} (${chatJid})\n\n*Message:*\n${contactMsg}`;
+        let chatContext = 'Direct Message';
+        if (isGroup) {
+            const groupName = await wa.getGroupName(chatJid);
+            chatContext = `Group: ${groupName}`;
+        }
+        
+        const ownerMessage = `🚨 *DIRECT CONTACT ALERT* 🚨\nFrom: ${senderName}\nChat: ${chatContext}\n\n*Message:*\n${contactMsg}`;
         await wa.sendMessage(settings.OWNER_JID, ownerMessage);
 
         // Reply to user

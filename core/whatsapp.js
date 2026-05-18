@@ -188,6 +188,20 @@ export function getDisplayName(msg) {
 }
 
 /**
+ * Gets the group subject (name) if it is a group chat.
+ * Falls back to the JID if the name cannot be fetched.
+ */
+export async function getGroupName(jid) {
+    if (!sock || !jid.endsWith('@g.us')) return jid;
+    try {
+        const metadata = await sock.groupMetadata(jid);
+        return metadata.subject || jid;
+    } catch {
+        return jid;
+    }
+}
+
+/**
  * Sends a text message to a chat.
  */
 export async function sendMessage(jid, text) {
