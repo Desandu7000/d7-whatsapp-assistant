@@ -159,7 +159,7 @@ export function extractQuotedText(msg) {
 }
 
 /**
- * Returns the normalized sender's JID from a message (strips device IDs).
+ * Returns the normalized sender's JID from a message (strips device IDs and fixes legacy domains).
  * In groups, this is the participant. In DMs, it's the remoteJid.
  */
 export function getSenderJid(msg) {
@@ -172,8 +172,19 @@ export function getSenderJid(msg) {
         rawJid = chatJid || '';
     }
 
-    // Normalize JID (strip device ID: e.g. 94777978731:35@s.whatsapp.net -> 94777978731@s.whatsapp.net)
-    return rawJid.replace(/:\d+@/, '@');
+    if (!rawJid) return '';
+
+    // Split into number and domain
+    const parts = rawJid.split('@');
+    if (parts.length !== 2) return rawJid;
+
+    // Strip device ID (e.g., 94777978731:35 -> 94777978731)
+    const number = parts[0].split(':')[0];
+
+    // Normalize legacy WhatsApp domain (@c.us -> @s.whatsapp.net)
+    const domain = parts[1] === 'c.us' ? 's.whatsapp.net' : parts[1];
+
+    return `${number}@${domain}`;
 }
 
 /**
@@ -242,5 +253,11 @@ export async function markAsRead(msg) {
  */
 export function getBotJid() {
     if (!botJid) return null;
-    return botJid.replace(/:\d+@/, '@');
+    const parts = botJid.split('@');
+    if (parts.length !== 2) return botJid;
+
+    const number = parts[0].split(':')[0];
+    const domain = parts[1] === 'c.us' ? 's.whatsapp.net' : parts[1];
+
+    return `${number}@${domain}`;
 }
