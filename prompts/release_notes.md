@@ -9,7 +9,7 @@ _Version 2.0.0 (Current) — Powered by Baileys + LM Studio_
 Fully migrated away from heavy browser automation (Playwright/Selenium) to a direct, event-driven socket connection. Zero browser overhead, ultra-low RAM usage, and instant message ingestion.
 
 *• LM Studio Local LLM Engine*
-Swapped out Ollama for LM Studio integration, allowing high-performance execution of model *qwen3.5-4b-uncensored-hauhaucs-aggressive*.
+Swapped out Ollama for LM Studio integration, allowing high-performance execution of model *qwen3.5-4b-uncensored*.
 
 *• Context & Token Optimization*
 Removed heavy prompt loading overhead from the API payload. The system prompt is now managed directly inside LM Studio, preventing context overflows (400 Bad Request errors) and unlocking lightning-fast response times.
