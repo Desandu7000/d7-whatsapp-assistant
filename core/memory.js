@@ -51,7 +51,7 @@ export function appendToMemory(contactName, lastUserMessage, reply) {
 
     let content = '';
     if (lastUserMessage) {
-        content += `${lastUserMessage}\n`;
+        content += `${contactName}: ${lastUserMessage}\n`;
     }
     content += `DΞV7-V2: ${cleanReply}\n\n`;
 
