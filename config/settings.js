@@ -62,7 +62,8 @@ export default {
     // ─── Reply Behavior ───────────────────────────────────────────────
     REPLY_DELAY_MIN: 1000,       // Min delay before reply (ms)
     REPLY_DELAY_MAX: 3000,       // Max delay before reply (ms)
-    MESSAGE_BUFFER_SIZE: 3,      // Recent messages kept in-memory per chat
+    MESSAGE_BUFFER_SIZE: 7,      // Recent messages kept in-memory per chat
+    FIREWALL_LIMIT: 7,           // Maximum concurrent active pipeline requests per chat
 
     // ─── LLM Generation Parameters ───────────────────────────────────
     LLM_TEMPERATURE: 0.5,

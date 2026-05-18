@@ -36,6 +36,39 @@ const activeTriggers = new Map();
 const firewallNotified = new Set();
 const disabledVips = new Set(); // Stores JIDs of VIPs who temporarily disabled their VIP privileges
 
+// ─── Sequential Task Queue for AI Generation ──────────────────────────
+class TaskQueue {
+    constructor() {
+        this.queue = [];
+        this.processing = false;
+    }
+
+    push(task) {
+        return new Promise((resolve, reject) => {
+            this.queue.push({ task, resolve, reject });
+            this.processNext();
+        });
+    }
+
+    async processNext() {
+        if (this.processing || this.queue.length === 0) return;
+        this.processing = true;
+
+        const { task, resolve, reject } = this.queue.shift();
+        try {
+            const result = await task();
+            resolve(result);
+        } catch (error) {
+            reject(error);
+        } finally {
+            this.processing = false;
+            this.processNext();
+        }
+    }
+}
+
+const messageQueue = new TaskQueue();
+
 // ─── Message Buffer ───────────────────────────────────────────────────
 
 function addToBuffer(chatJid, sender, text) {
@@ -310,7 +343,7 @@ async function handleMessage(msg, sock) {
                 `├ Uptime: ${formatUptime(uptime)}\n` +
                 `├ RAM Usage: ${formatMemory(memoryUsage.rss)}\n` +
                 `├ Temp Memory Buffer: ${isTempMemEnabled ? 'ON' : 'OFF'}\n` +
-                `└ Active AI Pipelines: ${activeTriggers.size}/4\n\n` +
+                `└ Active AI Pipelines: ${activeTriggers.size}/${settings.FIREWALL_LIMIT || 7}\n\n` +
                 `*LLM Engine (LM Studio):*\n` +
                 `├ Status: ${llmStatus}\n` +
                 `├ Host: ${settings.LM_STUDIO_URL}\n` +
@@ -449,7 +482,7 @@ async function handleMessage(msg, sock) {
 
     // Firewall / Rate Limit Check
     const pendingCount = activeTriggers.get(chatJid) || 0;
-    if (pendingCount >= 4) {
+    if (pendingCount >= (settings.FIREWALL_LIMIT || 7)) {
         if (!firewallNotified.has(chatJid)) {
             log.system(`Firewall activated for ${chatJid}. Too many concurrent requests.`);
             await wa.sendMessage(chatJid, `[DΞV7-V2]: ⚠️ *FIREWALL INITIATED.* Too many incoming mentions at once. I am currently processing earlier messages. Please wait until I reply before mentioning me again!!`);
@@ -460,63 +493,68 @@ async function handleMessage(msg, sock) {
 
     activeTriggers.set(chatJid, pendingCount + 1);
 
-    try {
-        log.system(`Trigger detected from ${senderName}. Generating reply... (${pendingCount + 1} active)`);
+    // Queue the AI generation task sequentially
+    messageQueue.push(async () => {
+        try {
+            log.system(`Trigger detected from ${senderName}. Generating reply... (${pendingCount + 1} active)`);
 
-        // Mark as read before generating reply
-        // await wa.markAsRead(msg); // Disabled read receipts
+            // Mark as read before generating reply
+            // await wa.markAsRead(msg); // Disabled read receipts
 
-        // Build context from rolling buffer
-        let recentHistory = getBufferAsHistory(chatJid);
+            // Build context from rolling buffer
+            let recentHistory = getBufferAsHistory(chatJid);
 
-        // Enforce search for time-sensitive words
-        const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
-        if (timeRegex.test(messageToCheck)) {
-            recentHistory += `\n\n[SYSTEM NOTE: The user's message contains time-sensitive words. You MUST search the web to get the latest internet data by replying with exactly [SEARCH: query].]`;
-            log.debug(`Time-sensitive words detected. Forcing web search instruction.`);
-        }
+            // Enforce search for time-sensitive words
+            const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
+            if (timeRegex.test(messageToCheck)) {
+                recentHistory += `\n\n[SYSTEM NOTE: The user's message contains time-sensitive words. You MUST search the web to get the latest internet data by replying with exactly [SEARCH: query].]`;
+                log.debug(`Time-sensitive words detected. Forcing web search instruction.`);
+            }
 
-        // Simulate human-like delay with typing indicator
-        const delay = randomDelay();
-        await wa.simulateTyping(chatJid, delay);
+            // Simulate human-like delay with typing indicator
+            const delay = randomDelay();
+            await wa.simulateTyping(chatJid, delay);
 
-        // Generate LLM reply
-        let reply = await generateReply(senderName, recentHistory);
+            // Generate LLM reply
+            let reply = await generateReply(senderName, recentHistory);
 
-        // Check if the LLM wants to search the web
-        const searchMatch = reply.match(/\[SEARCH:\s*(.+?)\]/i);
-        if (searchMatch) {
-            const query = searchMatch[1].trim();
-            log.system(`LLM requested web search for: ${query}`);
+            // Check if the LLM wants to search the web
+            const searchMatch = reply.match(/\[SEARCH:\s*(.+?)\]/i);
+            if (searchMatch) {
+                const query = searchMatch[1].trim();
+                log.system(`LLM requested web search for: ${query}`);
 
-            // Inform user we are searching
-            await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔍 _Searching the web for: ${query}..._`);
-            await wa.simulateTyping(chatJid, 2000);
+                // Inform user we are searching
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔍 _Searching the web for: ${query}..._`);
+                await wa.simulateTyping(chatJid, 2000);
 
-            // Execute search
-            const searchResults = await performWebSearch(query);
+                // Execute search
+                const searchResults = await performWebSearch(query);
 
-            // Generate final reply using search data
-            log.system(`Sending search data back to LLM...`);
-            reply = await generateReply(senderName, recentHistory, searchResults);
-        }
+                // Generate final reply using search data
+                log.system(`Sending search data back to LLM...`);
+                reply = await generateReply(senderName, recentHistory, searchResults);
+            }
 
-        // Send the reply
-        await wa.sendMessage(chatJid, reply);
-        log.system(`Reply sent to ${senderName}`);
+            // Send the reply
+            await wa.sendMessage(chatJid, reply);
+            log.system(`Reply sent to ${senderName}`);
 
-        // Add bot's own reply to the buffer for context
-        addToBuffer(chatJid, 'DΞV7-V2', reply);
-    } finally {
-        const afterCount = activeTriggers.get(chatJid) || 0;
-        if (afterCount > 0) {
-            const newCount = afterCount - 1;
-            activeTriggers.set(chatJid, newCount);
-            if (newCount === 0) {
-                firewallNotified.delete(chatJid);
+            // Add bot's own reply to the buffer for context
+            addToBuffer(chatJid, 'DΞV7-V2', reply);
+        } catch (e) {
+            log.error(`Error in sequential message queue: ${e.message}`);
+        } finally {
+            const afterCount = activeTriggers.get(chatJid) || 0;
+            if (afterCount > 0) {
+                const newCount = afterCount - 1;
+                activeTriggers.set(chatJid, newCount);
+                if (newCount === 0) {
+                    firewallNotified.delete(chatJid);
+                }
             }
         }
-    }
+    });
 }
 
 // ─── Bootstrap ────────────────────────────────────────────────────────
