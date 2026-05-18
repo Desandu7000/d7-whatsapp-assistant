@@ -1,4 +1,4 @@
-import { search } from 'duck-duck-scrape';
+import { search, SafeSearchType } from 'duck-duck-scrape';
 import * as log from './logger.js';
 
 /**
@@ -10,7 +10,7 @@ export async function performWebSearch(query) {
     try {
         log.system(`Executing web search for: "${query}"`);
         const searchResults = await search(query, {
-            safeSearch: 'off'
+            safeSearch: SafeSearchType.OFF
         });
 
         if (!searchResults.results || searchResults.results.length === 0) {
@@ -19,7 +19,7 @@ export async function performWebSearch(query) {
 
         // Take top 3 results
         const topResults = searchResults.results.slice(0, 3);
-        
+
         let formatted = `[INTERNET SEARCH RESULTS FOR: "${query}"]\n\n`;
         topResults.forEach((res, i) => {
             formatted += `Result ${i + 1}:\nTitle: ${res.title}\nDescription: ${res.description}\n\n`;
