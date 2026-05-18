@@ -17,8 +17,11 @@ Removed heavy prompt loading overhead from the API payload. The system prompt is
 *• Owner Intercept System*
 If anyone mentions *D7*, *Desandu*, *Dessa*, *Desa*, or *Desabandu*, DΞV7 immediately intercepts to state that the owner is currently busy. No LLM response lag, instant auto-replies!
 
-*• Rolling Buffer & Anti-Loop*
-Implemented a rolling memory buffer to feed accurate conversation context to the AI, coupled with refined anti-loop protections to allow logging of owner manual commands without infinite self-replying.
+*• Focused Temporary Memory*
+Persistent memory logging has been completely removed to prevent hallucination loops. DΞV7 now solely relies on a tight, 3-message rolling buffer for laser-focused immediate context without getting confused by old chats.
+
+*• Creator Recognition*
+DΞV7 now accurately identifies D7 across all groups and private chats, explicitly tagging his inputs as "Desandu (Creator)" to maintain maximum loyalty and prevent identity mix-ups.
 
 *• Ghost Mode (No Blue Ticks!)*
 DΞV7 reads and replies instantly, but intentionally leaves read receipts off. If you see grey ticks even after a reply, D7 isn't ignoring you, his ghost assistant is just holding the fort!
@@ -29,11 +32,11 @@ DΞV7 reads and replies instantly, but intentionally leaves read receipts off. I
 
 *📢 Public Commands (Accessible to Anyone):*
 • `/updates7` — Displays these beautiful, formatted release notes to keep everyone in the loop!
+• `/contact7 <message>` — Need to reach D7 urgently? Use this command to forward a priority message directly to his personal alerts!
 
 *👑 Owner-Only Commands (Authorized for D7 Only):*
-• `/pause7 <minutes>` — Temporarily pauses the bot's AI auto-replies (e.g., `/pause7 10` for a 10-minute pause) so the owner can take over manually.
-• `/clear7` — Completely wipes the stored AI memory context for the active chat session.
-• `/memory7` — Inspects the last 1000 characters of persistent filesystem memory stored for the current chat.
+• `/pause7 <minutes>` — Temporarily pauses the bot's AI auto-replies (e.g., `/pause7 10` for a 10-minute pause) so the owner can take over manually. DΞV7 will tell you exactly when it's resuming!
+• `/mem7 on` / `/mem7 off` — Toggles the temporary message buffer on or off if you need DΞV7 to completely ignore recent conversation history.
 
 ━━━━━━━━━━━━━━━━━━
 

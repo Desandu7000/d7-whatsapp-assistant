@@ -14,7 +14,6 @@
 
 import axios from 'axios';
 import settings from '../config/settings.js';
-import { getMemory } from './memory.js';
 import * as log from './logger.js';
 
 /**
@@ -29,12 +28,6 @@ export async function generateReply(contactName, recentHistory) {
 
     // Build user prompt with memory context
     let userPrompt = `You are currently chatting with: ${contactName}\n\n`;
-
-    const pastMemory = getMemory(contactName, settings.MEMORY_LINES);
-    if (pastMemory) {
-        userPrompt += `--- Past Memory Context ---\n${pastMemory}\n\n`;
-        log.debug(`Past memory loaded (${pastMemory.length} chars)`);
-    }
 
     userPrompt += `--- Recent Conversation ---\n${recentHistory}\n\n`;
     userPrompt += `Now, respond naturally to ${contactName}'s last message as DΞV7. Use ONLY English or Singlish, never Sinhala.`;
@@ -62,7 +55,7 @@ export async function generateReply(contactName, recentHistory) {
 
         if (!content) {
             log.warn('Empty response from LM Studio');
-            return '[DΞV7-V2]: ...';
+            return '[DΞV7-V2]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
         }
 
         // Strip any prefix variant the model may have hallucinated
@@ -82,6 +75,6 @@ export async function generateReply(contactName, recentHistory) {
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[DΞV7-V2]: ...';
+        return '[DΞV7-V2]: ⚠️ _Neural link severed... My brain is currently offline. Tell D7 to check the LM Studio server!_';
     }
 }
