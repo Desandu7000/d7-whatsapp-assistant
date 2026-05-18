@@ -252,7 +252,8 @@ async function handleMessage(msg, sock) {
 
     // /diag7 — Returns system diagnostics for QA testing
     if (trimmedText === '/diag7') {
-        if (isMod) {
+        const canUse = isOwner || (isMod && !isGroup);
+        if (canUse) {
             log.cmd(`/diag7 used by ${senderName}`);
             await wa.sendMessage(chatJid, `[DΞV7-V2]: ⏳ _Running full system diagnostics..._`);
 
@@ -301,14 +302,19 @@ async function handleMessage(msg, sock) {
             await wa.sendMessage(chatJid, diagMsg);
         } else {
             log.cmd(`/diag7 denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access to run diagnostics. 🛡️`);
+            if (isGroup && isMod) {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: 🛡️ VIP commands can only be used in Direct Messages, ${senderName}!`);
+            } else {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access in DMs to run diagnostics. 🛡️`);
+            }
         }
         return;
     }
 
     // /rawsearch7 <query> — QA command to test Google Scraper bypassing LLM
     if (trimmedText.startsWith('/rawsearch7')) {
-        if (isMod) {
+        const canUse = isOwner || (isMod && !isGroup);
+        if (canUse) {
             const commandMatch = text.match(/^\/rawsearch7\s*(.*)$/i);
             const query = commandMatch ? commandMatch[1].trim() : '';
 
@@ -328,15 +334,20 @@ async function handleMessage(msg, sock) {
             }
         } else {
             log.cmd(`/rawsearch7 denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access to run raw searches. 🛡️`);
+            if (isGroup && isMod) {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: 🛡️ VIP commands can only be used in Direct Messages, ${senderName}!`);
+            } else {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access in DMs to run raw searches. 🛡️`);
+            }
         }
         return;
     }
 
     // /vip7 <on|off> — Toggle VIP status for testing
     if (trimmedText.startsWith('/vip7')) {
-        const parts = trimmedText.split(/\s+/);
-        if (isHostVip) {
+        const canUse = isOwner || (isHostVip && !isGroup);
+        if (canUse) {
+            const parts = trimmedText.split(/\s+/);
             if (parts.length === 2) {
                 const mode = parts[1];
                 if (mode === 'off') {
@@ -356,7 +367,11 @@ async function handleMessage(msg, sock) {
             }
         } else {
             log.cmd(`/vip7 denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. Only whitelisted moderators can use the VIP toggle command.`);
+            if (isGroup && isHostVip) {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: 🛡️ VIP commands can only be used in Direct Messages, ${senderName}!`);
+            } else {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. Only whitelisted moderators can use the VIP toggle command in DMs.`);
+            }
         }
         return;
     }
