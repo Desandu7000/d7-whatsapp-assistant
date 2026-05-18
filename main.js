@@ -137,12 +137,6 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    // ─── Pause Check ─────────────────────────────────────────────
-    if (isPaused) {
-        log.debug(`Skipped: Bot is paused`);
-        return;
-    }
-
     // Add to rolling buffer for context
     addToBuffer(chatJid, senderName, displayContent);
 
@@ -232,7 +226,7 @@ async function handleMessage(msg, sock) {
             const groupName = await wa.getGroupName(chatJid);
             chatContext = `Group: ${groupName}`;
         }
-        
+
         const ownerMessage = `🚨 *DIRECT CONTACT ALERT* 🚨\nFrom: ${senderName}\nChat: ${chatContext}\n\n*Message:*\n${contactMsg}`;
         await wa.sendMessage(settings.OWNER_JID, ownerMessage);
 
@@ -344,7 +338,14 @@ async function handleMessage(msg, sock) {
         const usedNick = ownerNicknames.find(nick => messageToCheck.includes(nick));
         const capitalizedNick = usedNick.charAt(0).toUpperCase() + usedNick.slice(1);
 
-        const reply = `[DΞV7-V2]: ${capitalizedNick} is currently busy. I am his AI assistant. To speak with me, simply mention 'DΞV7' or 'dev7' in your message!! To leave a direct message for him, use '/contact7 <your message>'.`;
+        const reply = `⚠️ *[DΞV7-V2 ASSISTANT]*\n\n` +
+                      `Hey! *${capitalizedNick}* is currently busy or away from his phone right now. 🤫\n\n` +
+                      `But don't worry! I am his AI assistant, and you have two ways to proceed:\n\n` +
+                      `🤖 *Option 1: Chat with the AI*\n` +
+                      `Just mention *'DΞV7'* or *'dev7'* anywhere in your message, and I'll reply to you instantly!\n\n` +
+                      `🚨 *Option 2: Contact Him Directly*\n` +
+                      `Type */contact7 <your message>* to forward an urgent, high-priority alert directly to his personal device!`;
+
         await wa.sendMessage(chatJid, reply);
 
         addToBuffer(chatJid, 'DΞV7-V2', reply);
@@ -361,6 +362,12 @@ async function handleMessage(msg, sock) {
     }
 
     // ─── AI Reply Pipeline ────────────────────────────────────────
+
+    // Pause Check - Only pause AI response generation
+    if (isPaused) {
+        log.debug(`Skipped AI generation: Bot is paused`);
+        return;
+    }
 
     // Firewall / Rate Limit Check
     const pendingCount = activeTriggers.get(chatJid) || 0;
