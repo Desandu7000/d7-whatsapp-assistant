@@ -22,9 +22,11 @@ export default {
     LOGS_DIR: './logs',
 
     // ─── Owner Configuration ──────────────────────────────────────────
-    // The owner's WhatsApp JID — only this number can run admin commands
-    // Format: countrycode + number + @s.whatsapp.net
+    // The owner's primary WhatsApp JID (used to receive /contact7 alerts)
     OWNER_JID: '94777978731@s.whatsapp.net',
+    
+    // Any secondary JIDs or @lid identifiers that the owner uses
+    OWNER_ALIASES: ['122063490650342@lid'],
 
     // ─── VIP / Moderator Configuration ────────────────────────────────
     // Add JIDs here to give them access to VIP QA/Testing commands

@@ -107,7 +107,15 @@ async function handleMessage(msg, sock) {
     const chatJid = msg.key.remoteJid;
     const isGroup = chatJid.endsWith('@g.us');
     const senderJid = isFromMe ? (wa.getBotJid() || settings.OWNER_JID) : wa.getSenderJid(msg);
-    const isOwner = isFromMe || senderJid === settings.OWNER_JID;
+    const isOwner = isFromMe ||
+        senderJid === settings.OWNER_JID ||
+        (settings.OWNER_ALIASES && settings.OWNER_ALIASES.includes(senderJid));
+
+    // DEBUG LOG:
+    if (text.startsWith('/')) {
+        log.system(`[AUTH DEBUG] isFromMe: ${isFromMe} | senderJid: ${senderJid} | OWNER_JID: ${settings.OWNER_JID} | isOwner: ${isOwner}`);
+    }
+
     const isHostVip = isOwner || (settings.MODERATOR_JIDS && settings.MODERATOR_JIDS.includes(senderJid));
     const isMod = isHostVip && !disabledVips.has(senderJid);
     let senderName = isFromMe ? 'Me' : wa.getDisplayName(msg);
