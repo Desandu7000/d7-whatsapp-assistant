@@ -95,6 +95,7 @@ async function handleMessage(msg, sock) {
     const isGroup = chatJid.endsWith('@g.us');
     const senderJid = isFromMe ? (wa.getBotJid() || settings.OWNER_JID) : wa.getSenderJid(msg);
     const isOwner = isFromMe || senderJid === settings.OWNER_JID;
+    const isMod = isOwner || (settings.MODERATOR_JIDS && settings.MODERATOR_JIDS.includes(senderJid));
     let senderName = isFromMe ? 'Me' : wa.getDisplayName(msg);
     if (isOwner) {
         senderName = 'Desandu (Creator)';
@@ -230,6 +231,64 @@ async function handleMessage(msg, sock) {
 
         // Reply to user
         await wa.sendMessage(chatJid, `[DΞV7-V2]: Your message has been forwarded directly to Desandu's personal alerts!`);
+        return;
+    }
+
+    // ─── VIP / QA Commands (Moderator Access) ─────────────────────
+
+    // /diag7 — Returns system diagnostics for QA testing
+    if (trimmedText === '/diag7') {
+        if (isMod) {
+            log.cmd(`/diag7 used by ${senderName}`);
+            const memoryUsage = process.memoryUsage();
+            const uptime = process.uptime();
+            const formatMemory = (bytes) => (bytes / 1024 / 1024).toFixed(2) + ' MB';
+            const formatUptime = (seconds) => {
+                const h = Math.floor(seconds / 3600);
+                const m = Math.floor((seconds % 3600) / 60);
+                const s = Math.floor(seconds % 60);
+                return `${h}h ${m}m ${s}s`;
+            };
+
+            const diagMsg = `🛠️ *DΞV7-V2 DIAGNOSTICS* 🛠️\n\n` +
+                            `*Uptime:* ${formatUptime(uptime)}\n` +
+                            `*RAM Usage:* ${formatMemory(memoryUsage.rss)}\n` +
+                            `*Active AI Pipelines:* ${activeTriggers.size}\n` +
+                            `*Temp Memory Buffer:* ${isTempMemEnabled ? 'ON' : 'OFF'}\n` +
+                            `*LM Studio URL:* ${settings.LM_STUDIO_URL}\n` +
+                            `*AI Model:* ${settings.LM_STUDIO_MODEL}`;
+            await wa.sendMessage(chatJid, diagMsg);
+        } else {
+            log.cmd(`/diag7 denied for ${senderName}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access to run diagnostics. 🛡️`);
+        }
+        return;
+    }
+
+    // /rawsearch7 <query> — QA command to test Google Scraper bypassing LLM
+    if (trimmedText.startsWith('/rawsearch7')) {
+        if (isMod) {
+            const commandMatch = text.match(/^\/rawsearch7\s*(.*)$/i);
+            const query = commandMatch ? commandMatch[1].trim() : '';
+
+            if (!query) {
+                await wa.sendMessage(chatJid, '[DΞV7-V2]: Please include a search query. Example: /rawsearch7 weather in colombo');
+                return;
+            }
+
+            log.cmd(`/rawsearch7 used by ${senderName} for: ${query}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔎 *QA MODE: Bypassing AI and scraping Google directly for "${query}"...*`);
+            
+            try {
+                const searchResults = await performWebSearch(query);
+                await wa.sendMessage(chatJid, searchResults);
+            } catch (e) {
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Scraper crashed: ${e.message}`);
+            }
+        } else {
+            log.cmd(`/rawsearch7 denied for ${senderName}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access to run raw searches. 🛡️`);
+        }
         return;
     }
 

@@ -41,6 +41,10 @@ DΞV7 reads and replies instantly, but intentionally leaves read receipts off. I
 • `/pause7 <minutes>` — Temporarily pauses the bot's AI auto-replies (e.g., `/pause7 10` for a 10-minute pause) so the owner can take over manually. DΞV7 will tell you exactly when it's resuming!
 • `/mem7 on` / `/mem7 off` — Toggles the temporary message buffer on or off if you need DΞV7 to completely ignore recent conversation history.
 
+*🛡️ VIP Commands (For Authorized QA Moderators):*
+• `/diag7` — Pulls live internal diagnostics (RAM usage, LLM pipeline status, system uptime, and model settings).
+• `/rawsearch7 <query>` — Bypasses the AI entirely and dumps raw Google scraping logs for testing the scraper.
+
 ━━━━━━━━━━━━━━━━━━
 
 *⚡ PREVIOUS MAJOR FEATURES INHERITED*

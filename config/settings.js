@@ -26,6 +26,10 @@ export default {
     // Format: countrycode + number + @s.whatsapp.net
     OWNER_JID: '94XXXXXXXXX@s.whatsapp.net',
 
+    // ─── VIP / Moderator Configuration ────────────────────────────────
+    // Add JIDs here to give them access to VIP QA/Testing commands
+    MODERATOR_JIDS: [],
+
     // ─── Allowed Private Chats ────────────────────────────────────────
     // Only messages from these JIDs will be processed in DMs
     // Leave empty to allow ALL private chats (not recommended)
