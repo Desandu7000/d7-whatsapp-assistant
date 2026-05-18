@@ -138,7 +138,7 @@ async function handleMessage(msg, sock) {
 
     // /updates7 — Send release notes
     if (trimmedText === '/updates7') {
-        await wa.markAsRead(msg);
+        // await wa.markAsRead(msg); // Disabled read receipts
         log.cmd(`/updates7 triggered by ${senderName}`);
         try {
             const releasePath = path.resolve('./prompts/release_notes.md');
@@ -154,7 +154,7 @@ async function handleMessage(msg, sock) {
 
     // /clear7 — Wipe memory for this chat
     if (trimmedText === '/clear7') {
-        await wa.markAsRead(msg);
+        // await wa.markAsRead(msg); // Disabled read receipts
         if (isOwner) {
             log.cmd(`/clear7 authorized by owner for chat: ${chatJid}`);
             clearMemory(senderName);
@@ -168,7 +168,7 @@ async function handleMessage(msg, sock) {
 
     // /memory7 — Show stored memory for this chat
     if (trimmedText === '/memory7') {
-        await wa.markAsRead(msg);
+        // await wa.markAsRead(msg); // Disabled read receipts
         if (isOwner) {
             log.cmd(`/memory7 authorized by owner for chat: ${chatJid}`);
             const memory = readMemory(senderName);
@@ -187,7 +187,7 @@ async function handleMessage(msg, sock) {
 
     // /pause7 <minutes> — Pause the bot
     if (trimmedText.startsWith('/pause7')) {
-        await wa.markAsRead(msg);
+        // await wa.markAsRead(msg); // Disabled read receipts
         if (isOwner) {
             const parts = text.trim().split(/\s+/);
             if (parts.length === 2 && /^\d+$/.test(parts[1])) {
@@ -222,7 +222,7 @@ async function handleMessage(msg, sock) {
 
     if (calledOwner && !calledBot && !isFromMe) {
         log.system(`Owner nickname mentioned by ${senderName}. Intercepting.`);
-        await wa.markAsRead(msg);
+        // await wa.markAsRead(msg); // Disabled read receipts
         await wa.simulateTyping(chatJid, 1500);
 
         const usedNick = ownerNicknames.find(nick => messageToCheck.includes(nick));
@@ -249,7 +249,7 @@ async function handleMessage(msg, sock) {
     log.system(`Trigger detected from ${senderName}. Generating reply...`);
 
     // Mark as read before generating reply
-    await wa.markAsRead(msg);
+    // await wa.markAsRead(msg); // Disabled read receipts
 
     // Build context from rolling buffer
     const recentHistory = getBufferAsHistory(chatJid);

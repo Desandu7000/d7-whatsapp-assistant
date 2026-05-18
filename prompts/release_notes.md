@@ -20,6 +20,9 @@ If anyone mentions *D7*, *Desandu*, *Dessa*, *Desa*, or *Desabandu*, DΞV7 immed
 *• Rolling Buffer & Anti-Loop*
 Implemented a rolling memory buffer to feed accurate conversation context to the AI, coupled with refined anti-loop protections to allow logging of owner manual commands without infinite self-replying.
 
+*• Ghost Mode (No Blue Ticks!)*
+DΞV7 reads and replies instantly, but intentionally leaves read receipts off. If you see grey ticks even after a reply, D7 isn't ignoring you, his ghost assistant is just holding the fort!
+
 ━━━━━━━━━━━━━━━━━━
 
 *💬 DΞV7 INTERACTIVE COMMANDS*
