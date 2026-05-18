@@ -31,8 +31,13 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
     log.system(`Generating reply for: ${contactName}`);
 
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Colombo' });
+    const dateString = now.toLocaleDateString('en-US', { timeZone: 'Asia/Colombo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
     // Build user prompt with memory context
-    let userPrompt = `You are currently chatting with: ${contactName}\n\n`;
+    let userPrompt = `[SYSTEM CLOCK: The current local time in Sri Lanka is ${timeString} on ${dateString}. Do NOT search the web for the current time or date.]\n\n`;
+    userPrompt += `You are currently chatting with: ${contactName}\n\n`;
 
     userPrompt += `--- Recent Conversation ---\n${recentHistory}\n\n`;
 
