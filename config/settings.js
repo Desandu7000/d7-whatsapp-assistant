@@ -28,7 +28,7 @@ export default {
 
     // ─── VIP / Moderator Configuration ────────────────────────────────
     // Add JIDs here to give them access to VIP QA/Testing commands
-    MODERATOR_JIDS: [],
+    MODERATOR_JIDS: ['63363736420511@lid'],
 
     // ─── Allowed Private Chats ────────────────────────────────────────
     // Only messages from these JIDs will be processed in DMs

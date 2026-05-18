@@ -118,7 +118,7 @@ async function handleMessage(msg, sock) {
 
     // ─── Log Incoming Message ─────────────────────────────────────
     const chatLabel = isGroup ? `[GROUP: ${chatJid}]` : `[DM]`;
-    log.chat(`${senderName} ${chatLabel}`, displayContent);
+    log.chat(`${senderName} (${senderJid}) ${chatLabel}`, displayContent);
     if (quotedText) {
         log.debug(`  ↳ Replying to: "${quotedText.slice(0, 80)}..."`);
     }

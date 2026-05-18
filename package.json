@@ -11,7 +11,8 @@
   "dependencies": {
     "@hapi/boom": "^10.0.1",
     "@whiskeysockets/baileys": "^6.7.16",
-    "axios": "^1.7.9",
+    "axios": "^1.16.1",
+    "cheerio": "^1.2.0",
     "duck-duck-scrape": "^2.2.7",
     "googlethis": "^1.8.0",
     "pino": "^9.6.0",
