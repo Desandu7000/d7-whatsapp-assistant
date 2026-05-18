@@ -11,27 +11,32 @@ export async function performWebSearch(query) {
     try {
         log.system(`Executing custom robust web search for: "${query}"`);
 
-        const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-        const response = await axios.get(url, {
+        const url = `https://lite.duckduckgo.com/lite/`;
+        const response = await axios.post(url, `q=${encodeURIComponent(query)}`, {
             headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-                'Accept-Language': 'en-US,en;q=0.5'
-            }
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
+            },
+            timeout: 8000 // Prevent hanging!
         });
 
         const $ = cheerio.load(response.data);
         const results = [];
+        
+        const titles = [];
+        const snippets = [];
+        
+        $('.result-title').each((i, el) => titles.push($(el).text().trim()));
+        $('.result-snippet').each((i, el) => snippets.push($(el).text().trim()));
 
-        $('.result').each((i, el) => {
-            if (i < 3) {
-                const title = $(el).find('.result__title').text().trim();
-                const snippet = $(el).find('.result__snippet').text().trim();
-                if (title && snippet) {
-                    results.push({ title, snippet });
-                }
+        for (let i = 0; i < 3; i++) {
+            if (snippets[i]) {
+                results.push({ 
+                    title: titles[i] || 'Unknown Title', 
+                    snippet: snippets[i] 
+                });
             }
-        });
+        }
 
         if (results.length === 0) {
             return `No internet search results found for "${query}".`;
