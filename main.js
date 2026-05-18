@@ -76,7 +76,7 @@ async function handleMessage(msg, sock) {
 
     const isFromMe = msg.key.fromMe;
     let text = wa.extractMessageText(msg);
-    
+
     // 1.5 Ignore old messages sent while the bot was offline (catch-up prevention)
     const msgTimestamp = Number(msg.messageTimestamp || 0);
     if (msgTimestamp > 0) {
