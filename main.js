@@ -22,6 +22,8 @@ import axios from 'axios';
 
 // ─── State ────────────────────────────────────────────────────────────
 
+const bootTimeMs = Date.now();
+
 /** Pause state for /pause7 command */
 let isPaused = false;
 let pauseTimeout = null;
@@ -105,12 +107,28 @@ async function handleMessage(msg, sock) {
     let text = wa.extractMessageText(msg);
 
     // 1.5 Ignore old messages sent while the bot was offline (catch-up prevention)
-    const msgTimestamp = Number(msg.messageTimestamp || 0);
-    if (msgTimestamp > 0) {
+    const rawTimestamp = msg.messageTimestamp;
+    let secondsTimestamp = 0;
+    if (rawTimestamp) {
+        if (typeof rawTimestamp === 'object' && rawTimestamp.low !== undefined) {
+            secondsTimestamp = rawTimestamp.low;
+        } else {
+            secondsTimestamp = Number(rawTimestamp);
+        }
+    }
+
+    if (secondsTimestamp > 0) {
         const now = Math.floor(Date.now() / 1000);
-        const age = now - msgTimestamp;
-        if (age > 60) { // Ignore messages older than 60 seconds
+        const age = now - secondsTimestamp;
+        if (age > 60) { // Ignore messages older than 60 seconds (1 minute)
             log.debug(`Skipped offline catch-up message (age: ${age}s)`);
+            return;
+        }
+    } else {
+        // Fallback: If timestamp is missing/invalid but bot just started up, ignore it
+        const uptimeSeconds = (Date.now() - bootTimeMs) / 1000;
+        if (uptimeSeconds < 10) {
+            log.debug(`Skipped message during initial boot catch-up (uptime: ${uptimeSeconds}s)`);
             return;
         }
     }
@@ -432,46 +450,71 @@ async function handleMessage(msg, sock) {
 
     // /mode7 <type> — Change bot personality mode for this specific chat
     if (trimmedText.startsWith('/mode7')) {
-        const canUse = isOwner || (isMod && !isGroup);
-        if (canUse) {
-            const parts = trimmedText.split(/\s+/);
-            if (parts.length === 2) {
-                const requestedMode = parts[1].toLowerCase();
-                const validModes = ['default', 'professional', 'philosopher', 'nsfw', 'reset'];
+        const parts = trimmedText.split(/\s+/);
+        if (parts.length === 2) {
+            const requestedMode = parts[1].toLowerCase();
+            const validModes = ['default', 'professional', 'philosopher', 'nsfw', 'reset'];
 
-                if (!validModes.includes(requestedMode)) {
-                    await wa.sendMessage(chatJid, `[DΞV7-V3]: Invalid mode. Pick one of these: ${validModes.join(', ')}`);
-                    return;
-                }
+            if (!validModes.includes(requestedMode)) {
+                await wa.sendMessage(chatJid, `[DΞV7-V3]: Invalid mode. Pick one of these: ${validModes.join(', ')}`);
+                return;
+            }
 
-                if (requestedMode === 'reset' || requestedMode === 'default') {
-                    chatModes.delete(chatJid);
-                    log.cmd(`/mode7 reset used by ${senderName} in ${chatJid}`);
-                    await wa.sendMessage(chatJid, `[DΞV7-V3]: 🔄 *MODE SWITCH WARNING: DEFAULT MODE*\n\n• *Pros:* Rapid latency, classic personality, standard response parameters.\n• *Cons:* No deep thinking logs, basic web search capability.\n\n_Operational parameters updated to Default._`);
-                } else if (requestedMode === 'professional') {
-                    chatModes.set(chatJid, requestedMode);
-                    log.cmd(`/mode7 professional used by ${senderName} in ${chatJid}`);
-                    await wa.sendMessage(chatJid, `[DΞV7-V3]: 💼 *MODE SWITCH WARNING: PROFESSIONAL MODE*\n\n• *Pros:* Multi-step analytical logic, always-on web queries, maximum accuracy.\n• *Cons:* Noticeable latency, humor disabled, large token consumption.\n\n_Operational parameters updated to Professional._`);
-                } else if (requestedMode === 'philosopher') {
-                    chatModes.set(chatJid, requestedMode);
-                    log.cmd(`/mode7 philosopher used by ${senderName} in ${chatJid}`);
-                    await wa.sendMessage(chatJid, `[DΞV7-V3]: 🧠 *MODE SWITCH WARNING: PHILOSOPHER MODE*\n\n• *Pros:* Extended reasoning cycles, introspective, deep psychological context parsing.\n• *Cons:* Slow response time, philosophical tangents.\n\n_Operational parameters updated to Philosopher._`);
-                } else if (requestedMode === 'nsfw') {
-                    chatModes.set(chatJid, requestedMode);
-                    log.cmd(`/mode7 nsfw used by ${senderName} in ${chatJid}`);
-                    await wa.sendMessage(chatJid, `[DΞV7-V3]: 🔞 *MODE SWITCH WARNING: NSFW MODE (VIP ACCESS)*\n\n• *Pros:* Completely uncensored, zero safety restrictions, brutal roasting, raw humor.\n• *Cons:* High toxicity, explicit content. Use with caution.\n\n_Operational parameters updated to NSFW._`);
-                }
+            // Access check logic:
+            // - Owner can change any mode anywhere.
+            // - VIP mods can change any mode in DMs.
+            // - Normal users can change to professional, philosopher, default/reset in DMs.
+            let isAllowed = false;
+            let denialReason = '';
+
+            if (isOwner) {
+                isAllowed = true;
+            } else if (isGroup) {
+                isAllowed = false;
+                denialReason = `[DΞV7-V3]: 🛡️ Operational modes can only be changed in my DMs! Take it to my DMs, ${senderName}.`;
             } else {
-                const currentMode = chatModes.get(chatJid) || 'default';
-                await wa.sendMessage(chatJid, `[DΞV7-V3]: Current active mode for this chat is: **${currentMode.toUpperCase()}**\n\nTo change, use: /mode7 [professional|philosopher|nsfw|reset]`);
+                // In DMs
+                if (requestedMode === 'nsfw') {
+                    if (isMod) {
+                        isAllowed = true;
+                    } else {
+                        isAllowed = false;
+                        denialReason = `[DΞV7-V3]: Access Denied. NSFW mode is exclusive to VIP Mods and my Creator. 🛡️`;
+                    }
+                } else {
+                    isAllowed = true;
+                }
+            }
+
+            if (!isAllowed) {
+                log.cmd(`/mode7 denied for ${senderName} (requested: ${requestedMode})`);
+                await wa.sendMessage(chatJid, denialReason);
+                return;
+            }
+
+            // Wipe short-term memory buffer on mode change to prevent carry-over context
+            clearShortTerm(chatJid);
+
+            if (requestedMode === 'reset' || requestedMode === 'default') {
+                chatModes.delete(chatJid);
+                log.cmd(`/mode7 reset used by ${senderName} in ${chatJid}`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3]: 🔄 *MODE SWITCH: DEFAULT MODE*\n\n• *Pros:* Rapid latency, classic personality, standard response parameters.\n• *Cons:* No deep thinking logs, basic web search capability.\n\n_Operational parameters updated to Default._`);
+            } else if (requestedMode === 'professional') {
+                chatModes.set(chatJid, requestedMode);
+                log.cmd(`/mode7 professional used by ${senderName} in ${chatJid}`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3]: 💼 *MODE SWITCH: PROFESSIONAL MODE*\n\n• *Pros:* Multi-step analytical logic, always-on web queries, maximum accuracy.\n• *Cons:* Noticeable latency, humor disabled, large token consumption.\n\n_Operational parameters updated to Professional._`);
+            } else if (requestedMode === 'philosopher') {
+                chatModes.set(chatJid, requestedMode);
+                log.cmd(`/mode7 philosopher used by ${senderName} in ${chatJid}`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3]: 🧠 *MODE SWITCH: PHILOSOPHER MODE*\n\n• *Pros:* Extended reasoning cycles, introspective, deep psychological context parsing.\n• *Cons:* Slow response time, philosophical tangents.\n\n_Operational parameters updated to Philosopher._`);
+            } else if (requestedMode === 'nsfw') {
+                chatModes.set(chatJid, requestedMode);
+                log.cmd(`/mode7 nsfw used by ${senderName} in ${chatJid}`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3]: 🔞 *MODE SWITCH: NSFW MODE (VIP ACCESS)*\n\n• *Pros:* Completely uncensored, zero safety restrictions, brutal roasting, raw humor.\n• *Cons:* High toxicity, explicit content. Use with caution.\n\n_Operational parameters updated to NSFW._`);
             }
         } else {
-            log.cmd(`/mode7 denied for ${senderName}`);
-            if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3]: 🛡️ Whoa, don't switch my operational modes in group chats! Take it to my DMs, ${senderName}.`);
-            } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V3]: Access Denied. Operational mode switches are restricted to VIP moderators. 🛡️`);
-            }
+            const currentMode = chatModes.get(chatJid) || 'default';
+            await wa.sendMessage(chatJid, `[DΞV7-V3]: Current active mode for this chat is: **${currentMode.toUpperCase()}**\n\nTo change, use: /mode7 [professional|philosopher|nsfw|reset]`);
         }
         return;
     }
@@ -546,20 +589,24 @@ async function handleMessage(msg, sock) {
         try {
             log.system(`Trigger detected from ${senderName}. Generating reply... (${pendingCount + 1} active)`);
 
-            // Send "Thinking..." indicator based on mode or search intent
+            // Send status indicator based on mode or search intent
             const activeMode = chatModes.get(chatJid) || 'default';
             const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
             const searchRegex = /\b(search the web|search for|google|look up|find out|search internet|search)\b/i;
             const isSearch = timeRegex.test(messageToCheck) || searchRegex.test(messageToCheck) || activeMode === 'professional';
 
-            let thinkMsg = 'Thinking...';
+            let thinkMsg = null;
             if (isSearch) {
                 thinkMsg = 'Digging through the web...';
             } else if (activeMode === 'philosopher') {
                 thinkMsg = 'Analyzing this properly...';
+            } else if (activeMode === 'professional') {
+                thinkMsg = 'Thinking...';
             }
 
-            await wa.sendMessage(chatJid, `_` + thinkMsg + `_`);
+            if (thinkMsg) {
+                await wa.sendMessage(chatJid, `_` + thinkMsg + `_`);
+            }
 
             // Simulate human-like delay with typing indicator
             const delay = randomDelay();
@@ -605,11 +652,11 @@ async function main() {
     console.log('  ██║  ██║██╔══╝  ╚██╗ ██╔╝   ██╔╝ ');
     console.log('  ██████╔╝███████╗ ╚████╔╝    ██║  ');
     console.log('  ╚═════╝ ╚══════╝  ╚═══╝     ╚═╝  ');
-    console.log('  WhatsApp AI Assistant v2.0');
+    console.log('  WhatsApp AI Assistant v3.0');
     console.log('  Baileys + LM Studio + Filesystem Memory');
     console.log('');
 
-    log.system('Starting DΞV7 WhatsApp Assistant v2.0...');
+    log.system('Starting DΞV7 WhatsApp Assistant v3.0...');
     log.system(`LM Studio endpoint: ${settings.LM_STUDIO_URL}`);
     log.system(`Monitored chats: ${settings.ALLOWED_CHATS.length} DMs, ${settings.GROUP_CHATS.length} groups`);
     log.system(`Triggers: ${settings.MENTION_TRIGGERS.join(', ')}`);

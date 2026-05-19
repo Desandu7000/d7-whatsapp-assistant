@@ -48,8 +48,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         return '';
     };
 
-    // 1. Load Core & Mode
-    systemPrompt += loadPrompt(`modes/${chatMode}_mode.txt`);
+    // 1. Load Core Prompts
     systemPrompt += loadPrompt('core/core_identity.txt');
     systemPrompt += loadPrompt('core/core_behavior.txt');
     systemPrompt += loadPrompt('core/creator_context.txt');
@@ -95,6 +94,9 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         systemPrompt += loadPrompt('technical/assignments_rules.txt');
         log.debug(`[PromptBuilder] Assignments Rules loaded`);
     }
+
+    // 3. Load Active Mode Specific Prompt last, so it overrides core styling
+    systemPrompt += loadPrompt(`modes/${chatMode}_mode.txt`);
 
     const now = new Date();
     const timeString = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Colombo' });

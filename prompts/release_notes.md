@@ -29,12 +29,13 @@ The `/diag7` command has been expanded to provide real-time updates on process m
 *📢 Public Commands (Accessible to Anyone):*
 • `/updates7` — Displays these beautiful, formatted release notes to keep everyone in the loop!
 • `/contact7 <message>` — Forward a priority message directly to D7's personal alerts!
+• `/mode7 [professional|philosopher|reset]` — Switches bot operational mode for the active chat. (Note: `nsfw` mode remains exclusive to VIP Mods & Creator).
 
 *👑 VIP & QA Commands (For D7 and Whitelisted VIP QA Moderators):*
 _Note: VIP Mods can only run these in Direct Messages._
 • `/clear7` — Wipes short-term buffer, long-term memory, and summaries for the active chat/group.
 • `/qa7 <memory|search|reasoning|lock|latency>` — Runs structured diagnostics tests to verify runtime health.
-• `/mode7 [professional|philosopher|nsfw|reset]` — Switches bot operational mode, warning about pros and cons. (NSFW mode is now whitelisted for VIP mods too!).
+• `/mode7 nsfw` — Switches bot to NSFW mode (exclusive to VIP mods and D7).
 • `/pause7 <minutes>` — Temporarily pauses AI auto-replies.
 • `/mem7 on` / `/mem7 off` — Toggles the temporary message buffer on or off.
 • `/rawsearch7 <query>` — Bypasses the AI and dumps raw Google scraping logs.
