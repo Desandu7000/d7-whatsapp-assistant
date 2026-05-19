@@ -107,7 +107,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     userPrompt += `--- Recent Conversation ---\n${recentHistory}\n\n`;
 
     if (searchData) {
-        userPrompt += `--- INTERNET SEARCH RESULTS ---\n${searchData}\n\nUse this live information to answer the user's latest message.\n\n`;
+        userPrompt += `--- INTERNET SEARCH RESULTS ---\n${searchData}\n\nUse this live information to answer the user's latest message. You MUST cite the source URLs provided in the results. Cite them cleanly at the end of your response under a "References:" or "Sources:" header, or inline. Do not invent any URLs; only use the exact "Source URL" values provided in the search results above.\n\n`;
     } else {
         if (chatMode === 'professional') {
             userPrompt += `[PROFESSIONAL MODE]: You MUST search the web for EVERY response to ensure absolute accuracy and up-to-date data. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;

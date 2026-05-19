@@ -59,6 +59,36 @@ export function releaseLock(chatJid) {
   log.lock('release', chatJid);
 }
 
+function isSearchQueryConversational(queryText) {
+  // Strip search keywords
+  const cleaned = queryText
+    .toLowerCase()
+    .replace(/\b(search the web|search for|google|look up|find out|search internet|search)\b/g, '')
+    .replace(/[^\w\s]/g, '') // remove punctuation
+    .trim();
+
+  if (cleaned.length < 2) return true;
+
+  const words = cleaned.split(/\s+/);
+  const GENERIC_WORDS = new Set([
+    'it', 'that', 'this', 'these', 'those',
+    'more', 'again', 'yes', 'no', 'ok', 'okay', 'please', 'pls', 'thanks', 'thank',
+    'them', 'him', 'her', 'us', 'me', 'you', 'i', 'we', 'they',
+    'something', 'anything', 'stuff', 'thing', 'things',
+    'about', 'for', 'the', 'a', 'an', 'and', 'or', 'but', 'so', 'then',
+    'is', 'are', 'was', 'were', 'am', 'be', 'been', 'being',
+    'do', 'does', 'did', 'done', 'doing',
+    'can', 'could', 'would', 'should', 'will', 'shall', 'have', 'has', 'had',
+    'what', 'why', 'how', 'who', 'where', 'when', 'which',
+    'find', 'google', 'look', 'lookup', 'query', 'get', 'show', 'tell', 'ask', 'info',
+    'detail', 'details', 'information', 'now', 'today', 'yesterday', 'tomorrow', 'recently',
+    'bit', 'some', 'lot', 'lots', 'few'
+  ]);
+
+  // If every word in the query is in the generic words list, it is conversational
+  return words.every(word => GENERIC_WORDS.has(word));
+}
+
 /** Intent Analysis */
 export function analyzeIntent(messageText, chatMode) {
   const textLower = messageText.toLowerCase().trim();
@@ -97,7 +127,10 @@ export function analyzeIntent(messageText, chatMode) {
   const searchRegex = /\b(search the web|search for|google|look up|find out|search internet|search)\b/i;
   
   if (chatMode === 'professional' || timeRegex.test(textLower) || searchRegex.test(textLower)) {
-    return { type: 'SEARCH', query: messageText };
+    // Only pre-search if the query is a concrete query, not just a conversational continuation
+    if (!isSearchQueryConversational(textLower)) {
+      return { type: 'SEARCH', query: messageText };
+    }
   }
 
   return { type: 'CHAT' };

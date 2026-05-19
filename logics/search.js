@@ -23,28 +23,39 @@ export async function performWebSearch(query) {
         const $ = cheerio.load(response.data);
         const results = [];
 
-        const titles = [];
-        const snippets = [];
+        $('.result-link').each((i, el) => {
+            const title = $(el).text().trim();
+            let href = $(el).attr('href');
+            
+            const parentRow = $(el).closest('tr');
+            const snippetRow = parentRow.next('tr');
+            const snippet = snippetRow.find('.result-snippet').text().trim();
 
-        $('.result-title').each((i, el) => titles.push($(el).text().trim()));
-        $('.result-snippet').each((i, el) => snippets.push($(el).text().trim()));
-
-        for (let i = 0; i < 3; i++) {
-            if (snippets[i]) {
+            if (href && href.includes('uddg=')) {
+                const match = href.match(/uddg=([^&]+)/);
+                if (match) {
+                    try {
+                        href = decodeURIComponent(match[1]);
+                    } catch (e) {}
+                }
+            }
+            
+            if (title && snippet) {
                 results.push({
-                    title: titles[i] || 'Unknown Title',
-                    snippet: snippets[i]
+                    title,
+                    link: href || '',
+                    snippet
                 });
             }
-        }
+        });
 
         if (results.length === 0) {
             return `No internet search results found for "${query}".`;
         }
 
         let formatted = `[INTERNET SEARCH RESULTS FOR: "${query}"]\n\n`;
-        results.forEach((res, i) => {
-            formatted += `Result ${i + 1}:\nTitle: ${res.title}\nDescription: ${res.snippet}\n\n`;
+        results.slice(0, 3).forEach((res, i) => {
+            formatted += `Result ${i + 1}:\nTitle: ${res.title}\nDescription: ${res.snippet}\nSource URL: ${res.link}\n\n`;
         });
 
         log.debug(`Web search completed successfully.`);
