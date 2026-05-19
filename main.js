@@ -98,6 +98,9 @@ async function handleMessage(msg, sock) {
     // 1. Ignore empty or protocol messages
     if (!msg.message) return;
 
+    // Ignore messages sent by this bot process itself
+    if (wa.isSentByMe(msg.key.id)) return;
+
     const isFromMe = msg.key.fromMe;
     let text = wa.extractMessageText(msg);
 
@@ -183,9 +186,11 @@ async function handleMessage(msg, sock) {
     const allMonitored = [...settings.ALLOWED_CHATS, ...settings.GROUP_CHATS];
 
     // If ALLOWED_CHATS is empty, allow all private chats (discovery mode)
+    // Always allow the owner to interact with the bot in any chat
     const isAllowed = allMonitored.length === 0
         || allMonitored.includes(chatJid)
-        || allMonitored.includes(senderJid);
+        || allMonitored.includes(senderJid)
+        || isOwner;
 
     if (!isAllowed) {
         log.debug(`Skipped: ${senderName} (${chatJid}) not in allowed lists`);
@@ -273,7 +278,7 @@ async function handleMessage(msg, sock) {
 
     // /contact7 <message> — Forward a message directly to the owner
     if (trimmedText.startsWith('/contact7')) {
-        const commandMatch = text.match(/^\/contact7\s*(.*)$/i);
+        const commandMatch = text.match(/^\/contact7\s*([\s\S]*)$/i);
         const contactMsg = commandMatch ? commandMatch[1].trim() : '';
 
         if (!contactMsg) {
@@ -358,7 +363,7 @@ async function handleMessage(msg, sock) {
     if (trimmedText.startsWith('/rawsearch7')) {
         const canUse = isOwner || (isMod && !isGroup);
         if (canUse) {
-            const commandMatch = text.match(/^\/rawsearch7\s*(.*)$/i);
+            const commandMatch = text.match(/^\/rawsearch7\s*([\s\S]*)$/i);
             const query = commandMatch ? commandMatch[1].trim() : '';
 
             if (!query) {
