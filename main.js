@@ -600,9 +600,8 @@ async function handleMessage(msg, sock) {
                 await wa.sendMessage(chatJid, `_` + thinkMsg + `_`);
             }
 
-            // Simulate human-like delay with typing indicator
-            const delay = randomDelay();
-            await wa.simulateTyping(chatJid, delay);
+            // Send composing presence to indicate the bot is processing
+            await wa.sendComposing(chatJid);
 
             // Generate reply using the Central Tool Router (orchestrator)
             const reply = await routeMessage(msg, chatJid, senderName, displayContent, isOwner, isMod, isGroup, activeMode);
