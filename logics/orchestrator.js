@@ -59,36 +59,6 @@ export function releaseLock(chatJid) {
   log.lock('release', chatJid);
 }
 
-function isSearchQueryConversational(queryText) {
-  // Strip search keywords
-  const cleaned = queryText
-    .toLowerCase()
-    .replace(/\b(search the web|search for|google|look up|find out|search internet|search)\b/g, '')
-    .replace(/[^\w\s]/g, '') // remove punctuation
-    .trim();
-
-  if (cleaned.length < 2) return true;
-
-  const words = cleaned.split(/\s+/);
-  const GENERIC_WORDS = new Set([
-    'it', 'that', 'this', 'these', 'those',
-    'more', 'again', 'yes', 'no', 'ok', 'okay', 'please', 'pls', 'thanks', 'thank',
-    'them', 'him', 'her', 'us', 'me', 'you', 'i', 'we', 'they',
-    'something', 'anything', 'stuff', 'thing', 'things',
-    'about', 'for', 'the', 'a', 'an', 'and', 'or', 'but', 'so', 'then',
-    'is', 'are', 'was', 'were', 'am', 'be', 'been', 'being',
-    'do', 'does', 'did', 'done', 'doing',
-    'can', 'could', 'would', 'should', 'will', 'shall', 'have', 'has', 'had',
-    'what', 'why', 'how', 'who', 'where', 'when', 'which',
-    'find', 'google', 'look', 'lookup', 'query', 'get', 'show', 'tell', 'ask', 'info',
-    'detail', 'details', 'information', 'now', 'today', 'yesterday', 'tomorrow', 'recently',
-    'bit', 'some', 'lot', 'lots', 'few'
-  ]);
-
-  // If every word in the query is in the generic words list, it is conversational
-  return words.every(word => GENERIC_WORDS.has(word));
-}
-
 /** Intent Analysis */
 export function analyzeIntent(messageText, chatMode) {
   const textLower = messageText.toLowerCase().trim();
@@ -118,17 +88,6 @@ export function analyzeIntent(messageText, chatMode) {
     const match = messageText.match(pattern);
     if (match) {
       return { type: 'SAVE_MEMORY', payload: match[1].trim() };
-    }
-  }
-
-  // Web Search intent: time-sensitive keywords, search requests, or professional mode
-  const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
-  const searchRegex = /\b(search the web|search for|google|look up|find out|search internet|search)\b/i;
-
-  if (chatMode === 'professional' || timeRegex.test(textLower) || searchRegex.test(textLower)) {
-    // Only pre-search if the query is a concrete query, not just a conversational continuation
-    if (!isSearchQueryConversational(textLower)) {
-      return { type: 'SEARCH', query: messageText };
     }
   }
 
@@ -418,27 +377,8 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
   const enrichedHistory = `${memoryContext}${shortTermHistory}`;
 
-  // 2. Perform web search if needed
+  // 2. Generate initial response (or autonomous search request)
   let searchResults = null;
-  if (intent.type === 'SEARCH') {
-    const query = displayContent.replace(/\b(search the web|search for|google|look up|find out|search internet|search)\b/gi, '').trim() || displayContent;
-    log.info(`[Router] Intent analysis triggers web search tool for query: ${query}`);
-    diagnosticsState.webSearchLogs.push(`${Date.now()}: Search for "${query}"`);
-
-    // Notify chat of search start
-    try {
-      await wa.sendMessage(chatJid, `🔍 _DΞV7 Search Engine: Querying the web for "${query}"..._`);
-    } catch (e) {
-      log.error(`Failed to send search status update: ${e.message}`);
-    }
-
-    // Web searches are logged and timed
-    const searchStart = Date.now();
-    searchResults = await performWebSearch(query);
-    log.info(`[Router] Web search tool completed in ${Date.now() - searchStart}ms`);
-  }
-
-  // 3. Generate response
   let rawReply = await generateReply(senderName, enrichedHistory, searchResults, chatMode, displayContent, false);
 
   // Strip SEARCH instructions if any remains
@@ -447,6 +387,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     if (searchMatch) {
       const subQuery = searchMatch[1].trim();
       log.info(`[Router] LLM requested sub-search during generation: ${subQuery}`);
+      diagnosticsState.webSearchLogs.push(`${Date.now()}: Autonomous Search for "${subQuery}"`);
 
       // Notify chat of model-requested sub-search start
       try {

@@ -5,8 +5,8 @@ _Version 3.0.0 (Current) — Powered by Baileys + LM Studio + Central Orchestrat
 
 *🔥 MAJOR SYSTEM UPGRADES*
 
-*• Central Orchestrated Tool Routing*
-DΞV7 is now driven by a centralized intent analyzer. It classifies incoming messages to decide whether to save facts, execute real-time web searches, run developer diagnostics, or handle standard conversational queries.
+*• Agentic Web Search & Tool Routing*
+DΞV7 is now driven by a centralized intent analyzer and autonomous tools. Hardcoded web-search has been completely removed in favor of Agentic Context-Aware Search—the LLM reads the full conversation history and decides on its own exactly what search query to execute (e.g. converting "search about this more" into an exact contextual query) for perfect accuracy.
 
 *• Dual-Stage Memory System*
 - *Short-Term Rolling Buffer:* A 5-message rolling history per chat. Trigger terms are automatically stripped to prevent self-referential generation loops.
