@@ -37,6 +37,7 @@ Roast triggers and style rules have been heavily optimized to detect and counter
 *👑 VIP & QA Commands (For D7 and Whitelisted VIP QA Moderators):*
 _Note: VIP Mods can only run these in Direct Messages._
 • `/clear7` — Wipes short-term buffer, long-term memory, and summaries for the active chat/group.
+• `/diag7` — Displays real-time diagnostic indicators (RAM usage, queue status, latency, active locks).
 • `/qa7 <memory|search|reasoning|lock|latency>` — Runs structured diagnostics tests to verify runtime health.
 • `/mode7 nsfw` — Switches bot to NSFW mode (exclusive to VIP mods and D7).
 • `/pause7 <minutes>` — Temporarily pauses AI auto-replies.
