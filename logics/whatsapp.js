@@ -265,6 +265,32 @@ export async function simulateTyping(jid, durationMs) {
 }
 
 /**
+ * Turns on the typing indicator indefinitely (non-blocking).
+ * @param {string} jid - Chat JID
+ */
+export async function sendComposing(jid) {
+    if (!sock) return;
+    try {
+        await sock.sendPresenceUpdate('composing', jid);
+    } catch {
+        // Non-critical
+    }
+}
+
+/**
+ * Turns off the typing indicator.
+ * @param {string} jid - Chat JID
+ */
+export async function sendPaused(jid) {
+    if (!sock) return;
+    try {
+        await sock.sendPresenceUpdate('paused', jid);
+    } catch {
+        // Non-critical
+    }
+}
+
+/**
  * Marks a message as read.
  */
 export async function markAsRead(msg) {
