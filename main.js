@@ -35,6 +35,7 @@ let isTempMemEnabled = true;
 const activeTriggers = new Map();
 const firewallNotified = new Set();
 const disabledVips = new Set(); // Stores JIDs of VIPs who temporarily disabled their VIP privileges
+const chatModes = new Map(); // Stores active mode per chat (isolated)
 
 // ─── Sequential Task Queue for AI Generation ──────────────────────────
 class TaskQueue {
@@ -128,13 +129,17 @@ async function handleMessage(msg, sock) {
     // 3. Ignore status broadcasts
     if (msg.key.remoteJid === 'status@broadcast') return;
 
-    // 4. Ignore protocol/system messages (reactions, receipts, etc.)
+    // 4. Ignore protocol/system messages and automated business replies
     const msgType = Object.keys(msg.message)[0];
     const ignoredTypes = [
         'protocolMessage', 'reactionMessage', 'senderKeyDistributionMessage',
-        'messageContextInfo', 'ephemeralMessage',
+        'messageContextInfo', 'ephemeralMessage', 'bcallMessage',
+        'templateButtonReplyMessage', 'listResponseMessage', 'autoReplyMessage'
     ];
     if (ignoredTypes.includes(msgType)) return;
+
+    // 5. Ignore automated business away messages
+    if (msg.message?.extendedTextMessage?.contextInfo?.isForwarded === false && msg.message?.extendedTextMessage?.text?.toLowerCase().includes('away message')) return;
 
     // ─── Extract Message Metadata ─────────────────────────────────
     const chatJid = msg.key.remoteJid;
@@ -431,6 +436,48 @@ async function handleMessage(msg, sock) {
         return;
     }
 
+    // /mode7 <type> — Change bot personality mode for this specific chat
+    if (trimmedText.startsWith('/mode7')) {
+        const canUse = isOwner || isMod; // Allow Owner or Mods in any chat
+        if (canUse) {
+            const parts = trimmedText.split(/\s+/);
+            if (parts.length === 2) {
+                const requestedMode = parts[1].toLowerCase();
+                const validModes = ['default', 'professional', 'philosopher', 'nsfw', 'reset'];
+
+                if (!validModes.includes(requestedMode)) {
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: Invalid mode. Available modes: ${validModes.join(', ')}`);
+                    return;
+                }
+
+                if (requestedMode === 'reset' || requestedMode === 'default') {
+                    chatModes.delete(chatJid);
+                    log.cmd(`/mode7 reset used by ${senderName} in ${chatJid}`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔄 Mode reset to *DEFAULT*.\n\nPros: Fast replies, standard personality, balanced.\nCons: No deep reasoning, limited web search.`);
+                } else if (requestedMode === 'professional') {
+                    chatModes.set(chatJid, requestedMode);
+                    log.cmd(`/mode7 professional used by ${senderName} in ${chatJid}`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: 💼 Mode changed to *PROFESSIONAL*.\n\nPros: Deep analytical reasoning, highly accurate, always-on web search.\nCons: Slower response times, zero humor, high token usage.`);
+                } else if (requestedMode === 'philosopher') {
+                    chatModes.set(chatJid, requestedMode);
+                    log.cmd(`/mode7 philosopher used by ${senderName} in ${chatJid}`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: 🧠 Mode changed to *PHILOSOPHER*.\n\nPros: Introspective, deep psychological reasoning, thoughtful answers.\nCons: Slower response times, higher token usage.`);
+                } else if (requestedMode === 'nsfw') {
+                    chatModes.set(chatJid, requestedMode);
+                    log.cmd(`/mode7 nsfw used by ${senderName} in ${chatJid}`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V2]: 🔞 Mode changed to *NSFW*.\n\nPros: Completely uncensored, zero safety filters, brutal roasting.\nCons: Explicit content, highly unpredictable. Proceed with caution.`);
+                }
+            } else {
+                const currentMode = chatModes.get(chatJid) || 'default';
+                await wa.sendMessage(chatJid, `[DΞV7-V2]: Current active mode for this chat is: **${currentMode.toUpperCase()}**\n\nTo change, use: /mode7 [professional|philosopher|nsfw|reset]`);
+            }
+        } else {
+            log.cmd(`/mode7 denied for ${senderName}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V2]: Nice try, ${senderName}. You need VIP Moderator access to switch my operational modes. 🛡️`);
+        }
+        return;
+    }
+
     // ─── Trigger Detection ────────────────────────────────────────
     const messageToCheck = displayContent.toLowerCase();
 
@@ -512,12 +559,21 @@ async function handleMessage(msg, sock) {
                 log.debug(`Search trigger detected. Forcing web search instruction.`);
             }
 
+            // Send "Thinking..." indicator if mode requires it or search is imminent
+            const activeMode = chatModes.get(chatJid) || 'default';
+            const requiresThinking = activeMode === 'professional' || activeMode === 'philosopher' || timeRegex.test(messageToCheck) || searchRegex.test(messageToCheck);
+            
+            if (requiresThinking) {
+                const thinkingMsg = await wa.sendMessage(chatJid, `_Thinking..._`); // Lightweight indicator
+                // We don't delete it currently as Baileys deletion can be tricky, it will just flow naturally.
+            }
+
             // Simulate human-like delay with typing indicator
             const delay = randomDelay();
             await wa.simulateTyping(chatJid, delay);
 
             // Generate LLM reply
-            let reply = await generateReply(senderName, recentHistory);
+            let reply = await generateReply(senderName, recentHistory, null, activeMode, messageToCheck, mediaType !== null);
 
             // Check if the LLM wants to search the web
             const searchMatch = reply.match(/\[SEARCH:\s*(.+?)\]/i);
@@ -534,7 +590,7 @@ async function handleMessage(msg, sock) {
 
                 // Generate final reply using search data
                 log.system(`Sending search data back to LLM...`);
-                reply = await generateReply(senderName, recentHistory, searchResults);
+                reply = await generateReply(senderName, recentHistory, searchResults, activeMode, messageToCheck, mediaType !== null);
             }
 
             // Send the reply

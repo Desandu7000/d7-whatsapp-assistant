@@ -25,25 +25,72 @@ import * as log from './logger.js';
  * @param {string|null} searchData - Optional internet search results to feed to the model
  * @returns {Promise<string>}
  */
-export async function generateReply(contactName, recentHistory, searchData = null) {
+export async function generateReply(contactName, recentHistory, searchData = null, chatMode = 'default', messageToCheck = '', isMedia = false) {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
         return '[DΞV7-V2]: I am offline. LM Studio URL is missing.';
     }
 
-    log.system(`Generating reply for: ${contactName}`);
+    log.system(`Generating reply for: ${contactName} | Mode: ${chatMode.toUpperCase()}`);
 
-    // Load the system prompt dynamically
+    // Dynamic Prompt Builder
     let systemPrompt = '';
-    try {
-        const promptPath = path.resolve('./prompts/system_prompt_v2.txt');
-        if (fs.existsSync(promptPath)) {
-            systemPrompt = fs.readFileSync(promptPath, 'utf-8');
-        } else {
-            log.warn(`System prompt file not found at: ${promptPath}`);
+    const loadPrompt = (subPath) => {
+        try {
+            const promptPath = path.resolve('./prompts', subPath);
+            if (fs.existsSync(promptPath)) {
+                return fs.readFileSync(promptPath, 'utf-8') + '\n\n';
+            }
+            log.warn(`Prompt module not found: ${promptPath}`);
+        } catch (e) {
+            log.error(`Failed to load prompt ${subPath}: ${e.message}`);
         }
-    } catch (err) {
-        log.error(`Failed to load system prompt: ${err.message}`);
+        return '';
+    };
+
+    // 1. Load Core & Mode
+    systemPrompt += loadPrompt(`modes/${chatMode}_mode.txt`);
+    systemPrompt += loadPrompt('core/core_identity.txt');
+    systemPrompt += loadPrompt('core/core_behavior.txt');
+    systemPrompt += loadPrompt('core/creator_context.txt');
+    systemPrompt += loadPrompt('language/language_rules.txt');
+    systemPrompt += loadPrompt('technical/privacy_rules.txt');
+
+    // 2. Conditional Modules
+    const msgLower = messageToCheck.toLowerCase();
+    
+    // Singlish Dictionary
+    const singlishWords = ['oya', 'mama', 'mokadda', 'kohomada', 'hari', 'ow', 'naa', 'ane', 'malli', 'nangi', 'puluwanda'];
+    if (singlishWords.some(w => msgLower.includes(w))) {
+        systemPrompt += loadPrompt('language/singlish_dictionary.txt');
+        log.debug(`[PromptBuilder] Singlish dictionary loaded`);
+    }
+
+    // Disrespect / NSFW Handling
+    const rudeWords = ['fuck', 'shit', 'bitch', 'idiot', 'stupid', 'hutto', 'pakaya', 'kariya', 'ponnaya'];
+    if (chatMode === 'nsfw' || rudeWords.some(w => msgLower.includes(w))) {
+        systemPrompt += loadPrompt('personality/disrespect_handling.txt');
+        log.debug(`[PromptBuilder] Disrespect/NSFW Handling loaded`);
+    }
+
+    // Aesthetics & Interests
+    const aestheticWords = ['cyberpunk', 'game', 'movie', 'show', 'dystopian', 'minecraft', 'play', 'watch', 'matrix', 'ai'];
+    if (aestheticWords.some(w => msgLower.includes(w))) {
+        systemPrompt += loadPrompt('personality/aesthetics_and_interests.txt');
+        log.debug(`[PromptBuilder] Aesthetics loaded`);
+    }
+
+    // Media Handling
+    if (isMedia) {
+        systemPrompt += loadPrompt('technical/media_handling.txt');
+        log.debug(`[PromptBuilder] Media Rules loaded`);
+    }
+
+    // Assignments
+    const studyWords = ['assignment', 'study', 'lecture', 'coursework', 'notes', 'exam', 'homework'];
+    if (studyWords.some(w => msgLower.includes(w))) {
+        systemPrompt += loadPrompt('technical/assignments_rules.txt');
+        log.debug(`[PromptBuilder] Assignments Rules loaded`);
     }
 
     const now = new Date();
@@ -59,7 +106,11 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     if (searchData) {
         userPrompt += `--- INTERNET SEARCH RESULTS ---\n${searchData}\n\nUse this live information to answer the user's latest message.\n\n`;
     } else {
-        userPrompt += `If the user explicitly asks you to search the web, if you need up-to-date information, live internet data, or if you don't know the answer, you MUST search the web. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;
+        if (chatMode === 'professional') {
+            userPrompt += `[PROFESSIONAL MODE]: You MUST search the web for EVERY response to ensure absolute accuracy and up-to-date data. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;
+        } else {
+            userPrompt += `If the user explicitly asks you to search the web, if you need up-to-date information, live internet data, or if you don't know the answer, you MUST search the web. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;
+        }
     }
 
     userPrompt += `Now, respond naturally to ${contactName}'s last message as DΞV7. Use ONLY English or Singlish, never Sinhala.\n\n`;
@@ -77,17 +128,21 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         }
         messages.push({ role: 'user', content: userPrompt });
 
+        const isThinkMode = chatMode === 'professional' || chatMode === 'philosopher';
+        const dynamicMaxTokens = isThinkMode ? 8192 : settings.LLM_MAX_TOKENS;
+        const dynamicTimeout = isThinkMode ? 240_000 : 120_000;
+
         const response = await axios.post(settings.LM_STUDIO_URL, {
             model: settings.LM_STUDIO_MODEL,
             messages,
             temperature: settings.LLM_TEMPERATURE,
-            max_tokens: settings.LLM_MAX_TOKENS,
+            max_tokens: dynamicMaxTokens,
             top_p: settings.LLM_TOP_P,
             frequency_penalty: settings.LLM_FREQUENCY_PENALTY,
             presence_penalty: settings.LLM_PRESENCE_PENALTY,
             stream: false,
         }, {
-            timeout: 120_000, // 2 minute timeout for slow models
+            timeout: dynamicTimeout, // 2-4 minute timeout for slow models/think modes
         });
 
         let content = response.data?.choices?.[0]?.message?.content?.trim();
@@ -96,6 +151,9 @@ export async function generateReply(contactName, recentHistory, searchData = nul
             log.warn('Empty response from LM Studio');
             return '[DΞV7-V2]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
         }
+
+        // Strip internal <think> reasoning tags so the user only sees the final output
+        content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 
         // Strip any prefix variant the model may have hallucinated
         // Prevents double-prefix bugs like [DΞV7]: [Dev7]: ...

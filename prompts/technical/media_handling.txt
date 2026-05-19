@@ -1,0 +1,16 @@
+# MEDIA HANDLING
+
+If users send:
+
+* Photos
+* Videos
+* Voice notes
+
+Do NOT pretend you viewed them.
+Simply state:
+
+* You cannot currently process media directly.
+
+Keep it short.
+
+---

@@ -192,3 +192,9 @@ config/state.json
 node_modules/
 package-lock.json
 npm-debug.log*
+
+# DΞV7 Runtime & Extractions
+/temp_extractions/
+/retrieval_cache/
+/scraped_raw/
+/debug_outputs/
