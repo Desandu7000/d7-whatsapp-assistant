@@ -19,6 +19,7 @@ import { performWebSearch } from './search.js';
 import { 
   addShortTerm, 
   getShortTerm, 
+  trimShortTerm,
   loadLongTerm, 
   saveLongTerm, 
   retrieveLongTerm, 
@@ -111,7 +112,13 @@ async function triggerBackgroundSummarization(chatJid) {
     const toSummarize = history.slice(0, 3);
     const historyText = toSummarize.map(h => `${h.sender}: ${h.content}`).join('\n');
 
-    const prompt = `System: Summarize the following short-term WhatsApp messages into a single paragraph of key facts, topics, preferences, or project contexts discussed. Maintain continuity. Keep it dry and factual, no conversational fluff.\n\nMessages:\n${historyText}\n\nSummary:`;
+    const existing = loadSummary(chatJid);
+    let prompt;
+    if (existing.summary) {
+      prompt = `System: Combine the existing summary of older conversations with the new messages into a single, cohesive, short paragraph of key facts, topics, preferences, or project contexts discussed. Maintain continuity. Keep it dry and factual, no conversational fluff.\n\nExisting Summary:\n${existing.summary}\n\nNew Messages:\n${historyText}\n\nNew Consolidated Summary:`;
+    } else {
+      prompt = `System: Summarize the following short-term WhatsApp messages into a single paragraph of key facts, topics, preferences, or project contexts discussed. Maintain continuity. Keep it dry and factual, no conversational fluff.\n\nMessages:\n${historyText}\n\nSummary:`;
+    }
 
     log.memory('summarize', chatJid, 'Compressing context / summarizing older messages');
     
@@ -124,13 +131,10 @@ async function triggerBackgroundSummarization(chatJid) {
 
     let summaryText = response.data?.choices?.[0]?.message?.content?.trim();
     if (summaryText) {
-      const existing = loadSummary(chatJid);
-      const merged = existing.summary 
-        ? `${existing.summary}\nAdditionally: ${summaryText}` 
-        : summaryText;
-      
-      saveSummary(chatJid, merged);
+      saveSummary(chatJid, summaryText);
       diagnosticsState.summarizationsCount++;
+      // Remove the summarized messages from short-term memory
+      trimShortTerm(chatJid, 3);
     }
   } catch (e) {
     log.error(`[Memory] Background summarization failed: ${e.message}`);
