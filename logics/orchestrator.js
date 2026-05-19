@@ -17,17 +17,17 @@ import * as log from './logger.js';
 import { generateReply } from './llm.js';
 import { performWebSearch } from './search.js';
 import * as wa from './whatsapp.js';
-import { 
-  addShortTerm, 
-  getShortTerm, 
+import {
+  addShortTerm,
+  getShortTerm,
   trimShortTerm,
-  loadLongTerm, 
-  saveLongTerm, 
-  retrieveLongTerm, 
-  loadSummary, 
-  saveSummary, 
-  clearAllMemory, 
-  cleanTextForMemory 
+  loadLongTerm,
+  saveLongTerm,
+  retrieveLongTerm,
+  loadSummary,
+  saveSummary,
+  clearAllMemory,
+  cleanTextForMemory
 } from '../memory/memory.js';
 
 // Global diagnostics tracking
@@ -125,7 +125,7 @@ export function analyzeIntent(messageText, chatMode) {
   // Web Search intent: time-sensitive keywords, search requests, or professional mode
   const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
   const searchRegex = /\b(search the web|search for|google|look up|find out|search internet|search)\b/i;
-  
+
   if (chatMode === 'professional' || timeRegex.test(textLower) || searchRegex.test(textLower)) {
     // Only pre-search if the query is a concrete query, not just a conversational continuation
     if (!isSearchQueryConversational(textLower)) {
@@ -155,7 +155,7 @@ async function triggerBackgroundSummarization(chatJid) {
     }
 
     log.memory('summarize', chatJid, 'Compressing context / summarizing older messages');
-    
+
     const response = await axios.post(settings.LM_STUDIO_URL, {
       model: settings.LM_STUDIO_MODEL,
       messages: [{ role: 'user', content: prompt }],
@@ -203,37 +203,42 @@ export function performSelfCheck(replyText, chatMode) {
 export function runSystemDiagnostics(chatJid, chatMode) {
   const memoryUsage = process.memoryUsage();
   const uptime = process.uptime();
+
+  const days = Math.floor(uptime / (3600 * 24));
+  const hours = Math.floor((uptime % (3600 * 24)) / 3600);
+  const minutes = Math.floor((uptime % 3600) / 60);
+  const seconds = Math.floor(uptime % 60);
+  const uptimeStr = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+
   const shortTerm = getShortTerm(chatJid);
   const longTerm = loadLongTerm(chatJid);
   const summary = loadSummary(chatJid);
-  
+
   const estShortTermTokens = Math.round(JSON.stringify(shortTerm).length / 4);
   const estLongTermTokens = Math.round(JSON.stringify(longTerm).length / 4);
   const estSummaryTokens = Math.round((summary.summary || '').length / 4);
-  
-  return `[DΞV7-V3] *ADVANCED SYSTEM DIAGNOSTICS*\n\n` +
-    `• *Active Mode:* ${chatMode.toUpperCase()}\n` +
-    `• *Lock Status:* ${isLocked(chatJid) ? '🔒 LOCKED (Reasoning Active)' : '🔓 UNLOCKED (Idle)'}\n` +
-    `• *Uptime:* ${Math.round(uptime)}s\n` +
-    `• *RAM RSS:* ${(memoryUsage.rss / 1024 / 1024).toFixed(2)} MB\n` +
-    `• *Timing Breakdown:* Last Reply Latency: ${diagnosticsState.lastResponseTime}ms\n` +
-    `• *Memory Diagnostics:*\n` +
-    `  - Short-Term Buffer: ${shortTerm.length} msg (Est. ${estShortTermTokens} tokens)\n` +
-    `  - Long-Term Memory: ${Object.keys(longTerm).length} keys (Est. ${estLongTermTokens} tokens)\n` +
-    `  - Summarized State: ${summary.summary ? 'ACTIVE' : 'NONE'} (Est. ${estSummaryTokens} tokens)\n` +
-    `• *Tool Routing Visibility:*\n` +
-    `  - Intent Pipeline: Message -> Intent Analysis -> Tool Decision -> Execution -> Self-Check -> Out\n` +
-    `  - Web Search: READY\n` +
-    `  - Retrieval System: ACTIVE (Keyword Overlap Filter)\n` +
-    `• *Central Routing Logs:*\n` +
-    `  - Total Requests: ${diagnosticsState.totalRequests}\n` +
-    `  - Total Errors: ${diagnosticsState.errorsCount}\n` +
-    `  - Active Locks: ${diagnosticsState.activeLocksCount}\n` +
-    `  - Summarizations: ${diagnosticsState.summarizationsCount}\n` +
-    `  - Web Searches: ${diagnosticsState.webSearchLogs.length}\n` +
-    `• *Model & Endpoint Information:*\n` +
-    `  - Model: ${settings.LM_STUDIO_MODEL}\n` +
-    `  - Endpoint: ${settings.LM_STUDIO_URL}`;
+
+  return `📊 *[DΞV7-V3] SYSTEM DIAGNOSTICS* 📊\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+    `*⚡ RUNTIME METRICS*\n` +
+    `• *Uptime:* ${uptimeStr}\n` +
+    `• *RAM Usage:* ${(memoryUsage.rss / 1024 / 1024).toFixed(1)} MB\n` +
+    `• *Pipeline Status:* ${isLocked(chatJid) ? '🔒 LOCKED (Processing)' : '✅ READY (Idle)'}\n` +
+    `• *Response Latency:* ${diagnosticsState.lastResponseTime}ms\n\n` +
+    `*🧠 MEMORY & CONTEXT (Current Chat)*\n` +
+    `• *Active Mode:* \`${chatMode.toUpperCase()}\`\n` +
+    `• *Short-Term Buffer:* ${shortTerm.length} msgs (~${estShortTermTokens} tkns)\n` +
+    `• *Long-Term Facts:* ${Object.keys(longTerm).length} facts (~${estLongTermTokens} tkns)\n` +
+    `• *Summarization:* ${summary.summary ? '🟢 Active' : '⚪ None'} (~${estSummaryTokens} tkns)\n\n` +
+    `*⚙️ ORCHESTRATOR LOGS*\n` +
+    `• *Global Requests:* ${diagnosticsState.totalRequests}\n` +
+    `• *Summarizations Done:* ${diagnosticsState.summarizationsCount}\n` +
+    `• *Web Searches Done:* ${diagnosticsState.webSearchLogs.length}\n` +
+    `• *Global Errors:* ${diagnosticsState.errorsCount}\n\n` +
+    `*🌐 INFERENCE BACKEND*\n` +
+    `• *Model:* \`${settings.LM_STUDIO_MODEL}\`\n` +
+    `• *Context Gen Limit:* \`${chatMode === 'professional' || chatMode === 'philosopher' ? 'UNLIMITED' : '4096'}\`\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━`;
 }
 
 /** Executes VIP QA tests */
@@ -249,10 +254,10 @@ async function runQaTests(payload, chatJid) {
         const data = loadLongTerm(chatJid);
         data[testKey] = testVal;
         saveLongTerm(chatJid, data);
-        
+
         const verification = loadLongTerm(chatJid)[testKey];
         const passSave = verification === testVal;
-        
+
         delete data[testKey];
         saveLongTerm(chatJid, data);
         const passDelete = loadLongTerm(chatJid)[testKey] === undefined;
@@ -348,7 +353,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     }
     log.cmd(`/clear7 execution triggered by ${senderName} in ${chatJid}`);
     clearAllMemory(chatJid);
-    return isGroup 
+    return isGroup
       ? `[DΞV7-V3] All saved memories for this group have been removed.`
       : `[DΞV7-V3] Memory cleared for this chat.`;
   }
@@ -389,7 +394,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const data = loadLongTerm(chatJid);
     data[key] = val;
     saveLongTerm(chatJid, data);
-    
+
     return `[DΞV7-V3]: Got it. I have saved that fact in my long-term memory. 💾\nKey: *${key}*`;
   }
 
@@ -420,7 +425,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const query = displayContent.replace(/\b(search the web|search for|google|look up|find out|search internet|search)\b/gi, '').trim() || displayContent;
     log.info(`[Router] Intent analysis triggers web search tool for query: ${query}`);
     diagnosticsState.webSearchLogs.push(`${Date.now()}: Search for "${query}"`);
-    
+
     // Notify chat of search start
     try {
       await wa.sendMessage(chatJid, `🔍 _DΞV7 Search Engine: Querying the web for "${query}"..._`);
@@ -436,14 +441,14 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
   // 3. Generate response
   let rawReply = await generateReply(senderName, enrichedHistory, searchResults, chatMode, displayContent, false);
-  
+
   // Strip SEARCH instructions if any remains
   if (rawReply.includes('[SEARCH:')) {
     const searchMatch = rawReply.match(/\[SEARCH:\s*(.+?)\]/i);
     if (searchMatch) {
       const subQuery = searchMatch[1].trim();
       log.info(`[Router] LLM requested sub-search during generation: ${subQuery}`);
-      
+
       // Notify chat of model-requested sub-search start
       try {
         await wa.sendMessage(chatJid, `🔎 _DΞV7 Web Scraper: Executing model-requested sub-search for "${subQuery}"..._`);
