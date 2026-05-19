@@ -22,6 +22,9 @@ Replies are now sent as WhatsApp quoted responses, threading directly back to th
 *• Advanced diagnostics & Observability*
 The `/diag7` command has been expanded to provide real-time updates on process memory, queue state, last response latency, estimated token sizes, and web search logs.
 
+*• Upgraded Disrespect & Roast Engine*
+Roast triggers and style rules have been heavily optimized to detect and counter offensive jokes, specific product rivalries (such as Apple/Android ecosystem teasing), and general insults with cinematic sarcasm and sharp counter-roasts.
+
 ━━━━━━━━━━━━━━━━━━
 
 *💬 DΞV7 INTERACTIVE COMMANDS*
