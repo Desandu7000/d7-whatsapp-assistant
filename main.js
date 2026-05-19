@@ -504,11 +504,12 @@ async function handleMessage(msg, sock) {
             // Build context from rolling buffer
             let recentHistory = getBufferAsHistory(chatJid);
 
-            // Enforce search for time-sensitive words
+            // Enforce search for time-sensitive words or explicit search requests
             const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
-            if (timeRegex.test(messageToCheck)) {
-                recentHistory += `\n\n[SYSTEM NOTE: The user's message contains time-sensitive words. You MUST search the web to get the latest internet data by replying with exactly [SEARCH: query].]`;
-                log.debug(`Time-sensitive words detected. Forcing web search instruction.`);
+            const searchRegex = /\b(search the web|search for|google|look up|find out|search internet|search)\b/i;
+            if (timeRegex.test(messageToCheck) || searchRegex.test(messageToCheck)) {
+                recentHistory += `\n\n[SYSTEM NOTE: The user's message contains time-sensitive words or explicitly asks to search the web. You MUST search the web to get the latest internet data by replying with exactly [SEARCH: query].]`;
+                log.debug(`Search trigger detected. Forcing web search instruction.`);
             }
 
             // Simulate human-like delay with typing indicator

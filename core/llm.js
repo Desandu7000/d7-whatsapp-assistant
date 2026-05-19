@@ -59,7 +59,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     if (searchData) {
         userPrompt += `--- INTERNET SEARCH RESULTS ---\n${searchData}\n\nUse this live information to answer the user's latest message.\n\n`;
     } else {
-        userPrompt += `If you need up-to-date information, live internet data, or if you don't know the answer, you MUST search the web. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;
+        userPrompt += `If the user explicitly asks you to search the web, if you need up-to-date information, live internet data, or if you don't know the answer, you MUST search the web. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;
     }
 
     userPrompt += `Now, respond naturally to ${contactName}'s last message as DΞV7. Use ONLY English or Singlish, never Sinhala.\n\n`;
