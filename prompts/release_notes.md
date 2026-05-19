@@ -10,7 +10,7 @@ DΞV7 is now driven by a centralized intent analyzer. It classifies incoming mes
 
 *• Dual-Stage Memory System*
 - *Short-Term Rolling Buffer:* A 5-message rolling history per chat. Trigger terms are automatically stripped to prevent self-referential generation loops.
-- *Long-Term Memory:* Retrieval-based system. Saves key-value statements only when explicitly requested (e.g. "remember: [key] is [value]"). Recalls and injects relevant memories based on keyword overlap.
+- *Agentic Long-Term Memory:* Fully autonomous retrieval-based system. The LLM intercepts important facts dynamically and securely saves them to long-term memory behind the scenes. Manual saves (`remember this: [fact]`) are also supported. Recalls and injects relevant memories dynamically based on semantic overlap.
 - *Context Summarizer:* Asynchronously summarizes older parts of the conversation in the background to preserve memory without bloating the context window.
 
 *• Thinking & Process Locking*
