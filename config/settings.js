@@ -67,7 +67,7 @@ export default {
 
     // ─── LLM Generation Parameters ───────────────────────────────────
     LLM_TEMPERATURE: 0.5,
-    LLM_MAX_TOKENS: 512,
+    LLM_MAX_TOKENS: 1024,
     LLM_TOP_P: 0.9,
     LLM_FREQUENCY_PENALTY: 0.4,  // Equivalent to Ollama repeat_penalty ~1.2
     LLM_PRESENCE_PENALTY: 0.6,
