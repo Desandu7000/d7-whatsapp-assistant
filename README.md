@@ -110,6 +110,7 @@ Scan the QR code printed in the terminal with your WhatsApp Link Devices option 
 ### VIP/Moderator Commands (DM Only)
 * `/mode7 nsfw` — Switches chat mode to NSFW (exclusive to VIPs & Owner).
 * `/clear7` — Wipes short-term, long-term, and summarized memory files for the chat.
+* `/diag7` — Displays real-time diagnostic indicators (RAM usage, queue status, latency, active locks).
 * `/pause7 <mins>` — Hibernates AI generation for a set duration.
 * `/mem7 [on|off]` — Toggles short-term memory compilation.
 * `/rawsearch7 <query>` — Runs a raw search request, bypassing the LLM.
