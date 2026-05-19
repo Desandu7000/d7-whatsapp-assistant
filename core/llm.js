@@ -12,6 +12,8 @@
  *   already contains all sections unified in system_prompt_v2.txt.
  */
 
+import fs from 'fs';
+import path from 'path';
 import axios from 'axios';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
@@ -30,6 +32,19 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     }
 
     log.system(`Generating reply for: ${contactName}`);
+
+    // Load the system prompt dynamically
+    let systemPrompt = '';
+    try {
+        const promptPath = path.resolve('./prompts/system_prompt_v2.txt');
+        if (fs.existsSync(promptPath)) {
+            systemPrompt = fs.readFileSync(promptPath, 'utf-8');
+        } else {
+            log.warn(`System prompt file not found at: ${promptPath}`);
+        }
+    } catch (err) {
+        log.error(`Failed to load system prompt: ${err.message}`);
+    }
 
     const now = new Date();
     const timeString = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Colombo' });
@@ -56,11 +71,15 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     log.debug(`Sending request to LM Studio: ${settings.LM_STUDIO_URL}`);
 
     try {
+        const messages = [];
+        if (systemPrompt) {
+            messages.push({ role: 'system', content: systemPrompt });
+        }
+        messages.push({ role: 'user', content: userPrompt });
+
         const response = await axios.post(settings.LM_STUDIO_URL, {
             model: settings.LM_STUDIO_MODEL,
-            messages: [
-                { role: 'user', content: userPrompt }
-            ],
+            messages,
             temperature: settings.LLM_TEMPERATURE,
             max_tokens: settings.LLM_MAX_TOKENS,
             top_p: settings.LLM_TOP_P,

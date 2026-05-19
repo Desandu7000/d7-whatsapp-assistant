@@ -52,6 +52,8 @@ export async function performWebSearch(query) {
 
     } catch (e) {
         log.error(`Web search failed: ${e.message}`);
-        return `Internet search failed for "${query}". You must tell the user you could not search the web.`;
+        return `[SYSTEM ERROR: Web search failed because the internet connection is dead/offline. There is absolutely no web access. You must inform the user about this in your signature witty/sassy DΞV7 style, stating that the connection is dead and we are stuck on local mode until D7 decide to reboot his connection.
+- If the sender is Desandu: reply using the exact style "Yo Desandu! The internet is dead right now. 🌍❌🔒 No live data means no search results for the ${query} or anything else. We're stuck on local mode until D7 decides to reboot his connection. 😏⚡" (adjusting the topic "${query}" if needed to read naturally, and greeting them with "Yo Desandu!").
+- If the sender is anyone else: reply with "No internet access here. We're running fully offline on D7's machine right now. 🌍❌🔒".]`;
     }
 }
