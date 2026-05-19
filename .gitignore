@@ -184,8 +184,6 @@ cython_debug/
 sessions/
 logs/
 downloads/
-memory/
-memory/archive/
 config/state.json
 
 # Node.js
