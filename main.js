@@ -573,6 +573,11 @@ async function handleMessage(msg, sock) {
 
         } catch (e) {
             log.error(`Error in sequential message queue: ${e.message}`);
+            try {
+                await wa.sendMessage(chatJid, `[DΞV7-V3]: ⚠️ *Error in queue pipeline:* _Neural link failed to respond properly. Check backend logs._`);
+            } catch (sendErr) {
+                log.error(`Failed to send error notification to chat: ${sendErr.message}`);
+            }
         } finally {
             // Release lock
             releaseLock(chatJid);

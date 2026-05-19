@@ -16,6 +16,7 @@ import settings from '../config/settings.js';
 import * as log from './logger.js';
 import { generateReply } from './llm.js';
 import { performWebSearch } from './search.js';
+import * as wa from './whatsapp.js';
 import { 
   addShortTerm, 
   getShortTerm, 
@@ -387,6 +388,13 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     log.info(`[Router] Intent analysis triggers web search tool for query: ${query}`);
     diagnosticsState.webSearchLogs.push(`${Date.now()}: Search for "${query}"`);
     
+    // Notify chat of search start
+    try {
+      await wa.sendMessage(chatJid, `🔍 _DΞV7 Search Engine: Querying the web for "${query}"..._`);
+    } catch (e) {
+      log.error(`Failed to send search status update: ${e.message}`);
+    }
+
     // Web searches are logged and timed
     const searchStart = Date.now();
     searchResults = await performWebSearch(query);
@@ -402,6 +410,14 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     if (searchMatch) {
       const subQuery = searchMatch[1].trim();
       log.info(`[Router] LLM requested sub-search during generation: ${subQuery}`);
+      
+      // Notify chat of model-requested sub-search start
+      try {
+        await wa.sendMessage(chatJid, `🔎 _DΞV7 Web Scraper: Executing model-requested sub-search for "${subQuery}"..._`);
+      } catch (e) {
+        log.error(`Failed to send sub-search status update: ${e.message}`);
+      }
+
       const subResults = await performWebSearch(subQuery);
       rawReply = await generateReply(senderName, enrichedHistory, subResults, chatMode, displayContent, false);
     }

@@ -51,42 +51,49 @@ function writeToFile(filename, msg) {
 /** Log an incoming or outgoing chat message */
 export function chat(sender, message) {
     const msg = `[CHAT] ${sender}: ${message}`;
-    console.log(`${COLORS.cyan}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.cyan}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
 }
 
 /** Log an AI-generated response */
 export function ai(response) {
     const msg = `[AI] ${response}`;
-    console.log(`${COLORS.magenta}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.magenta}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
 }
 
 /** Log a system event */
 export function system(message) {
     const msg = `[SYSTEM] ${message}`;
-    console.log(`${COLORS.green}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.green}[${timestamp()}] ${msg}${COLORS.reset}`);
+    writeToFile('activity.log', msg);
+}
+
+/** Log general info */
+export function info(message) {
+    const msg = `[INFO] ${message}`;
+    console.log(`${COLORS.cyan}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
 }
 
 /** Log a command execution */
 export function cmd(message) {
     const msg = `[CMD] ${message}`;
-    console.log(`${COLORS.yellow}${COLORS.bold}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.yellow}${COLORS.bold}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
 }
 
 /** Log a warning */
 export function warn(message) {
     const msg = `[WARN] ${message}`;
-    console.log(`${COLORS.yellow}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.yellow}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
 }
 
 /** Log an error to both console and error.log */
 export function error(message) {
     const msg = `[ERROR] ${message}`;
-    console.error(`${COLORS.red}${msg}${COLORS.reset}`);
+    console.error(`${COLORS.red}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
     writeToFile('error.log', message);
 }
@@ -94,13 +101,13 @@ export function error(message) {
 /** Log debug info (gray, less prominent) */
 export function debug(message) {
     const msg = `[DEBUG] ${message}`;
-    console.log(`${COLORS.gray}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.gray}[${timestamp()}] ${msg}${COLORS.reset}`);
 }
 
 /** Log a memory event (save, clear, summarize) */
 export function memory(action, chatJid, details = '') {
     const msg = `[MEMORY] [${action.toUpperCase()}] ${chatJid} ${details}`.trim();
-    console.log(`${COLORS.cyan}${COLORS.bold}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.cyan}${COLORS.bold}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('memory.log', msg);
     writeToFile('activity.log', msg);
 }
@@ -108,7 +115,7 @@ export function memory(action, chatJid, details = '') {
 /** Log a lock state transition */
 export function lock(action, chatJid, details = '') {
     const msg = `[LOCK] [${action.toUpperCase()}] ${chatJid} ${details}`.trim();
-    console.log(`${COLORS.yellow}${COLORS.bold}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.yellow}${COLORS.bold}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('lock.log', msg);
     writeToFile('activity.log', msg);
 }
@@ -116,6 +123,6 @@ export function lock(action, chatJid, details = '') {
 /** Log queue task executions */
 export function queue(action, chatJid, details = '') {
     const msg = `[QUEUE] [${action.toUpperCase()}] ${chatJid} ${details}`.trim();
-    console.log(`${COLORS.magenta}${msg}${COLORS.reset}`);
+    console.log(`${COLORS.magenta}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
 }
