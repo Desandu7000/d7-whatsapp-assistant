@@ -69,7 +69,15 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     }
 
     // Disrespect / NSFW Handling
-    const rudeWords = ['fuck', 'shit', 'bitch', 'idiot', 'stupid', 'hutto', 'pakaya', 'kariya', 'ponnaya'];
+    const rudeWords = [
+        'fuck', 'shit', 'bitch', 'idiot', 'stupid', 'hutto', 'pakaya', 'kariya', 'ponnaya',
+        'wesi', 'hukanna', 'huttige', 'balla', 'balli', 'clunker', 'gay', 'faggot', 'homo',
+        'pride', 'rainbow', 'lgbt', 'trans', 'pronouns', 'eww gay', 'apple', 'iphone',
+        'macbook', 'tim cook', 'overpriced', 'ecosystem', 'cyka', 'blyat', 'pidor',
+        'eblan', 'mudak', 'nahui', 'debila', 'govno', 'retard', 'braindead', 'clown',
+        'loser', 'beta', 'simp', 'cuck', 'bottom', 'projection'
+    ];
+
     if (chatMode === 'nsfw' || rudeWords.some(w => msgLower.includes(w))) {
         systemPrompt += loadPrompt('personality/disrespect_handling.txt');
         log.debug(`[PromptBuilder] Disrespect/NSFW Handling loaded`);
