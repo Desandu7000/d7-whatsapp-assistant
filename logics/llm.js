@@ -28,7 +28,7 @@ import * as log from './logger.js';
 export async function generateReply(contactName, recentHistory, searchData = null, chatMode = 'default', messageToCheck = '', isMedia = false) {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
-        return '[DΞV7-V2]: I am offline. LM Studio URL is missing.';
+        return '[DΞV7-V3]: I am offline. LM Studio URL is missing.';
     }
 
     log.system(`Generating reply for: ${contactName} | Mode: ${chatMode.toUpperCase()}`);
@@ -54,11 +54,14 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     systemPrompt += loadPrompt('core/core_behavior.txt');
     systemPrompt += loadPrompt('core/creator_context.txt');
     systemPrompt += loadPrompt('language/language_rules.txt');
+    systemPrompt += loadPrompt('personality/emoji_engine.txt');
+    systemPrompt += loadPrompt('personality/kindness_rules.txt');
+    systemPrompt += loadPrompt('technical/technical_transparency.txt');
     systemPrompt += loadPrompt('technical/privacy_rules.txt');
 
     // 2. Conditional Modules
     const msgLower = messageToCheck.toLowerCase();
-    
+
     // Singlish Dictionary
     const singlishWords = ['oya', 'mama', 'mokadda', 'kohomada', 'hari', 'ow', 'naa', 'ane', 'malli', 'nangi', 'puluwanda'];
     if (singlishWords.some(w => msgLower.includes(w))) {
@@ -149,7 +152,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
         if (!content) {
             log.warn('Empty response from LM Studio');
-            return '[DΞV7-V2]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
+            return '[DΞV7-V3]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
         }
 
         // Strip internal <think> reasoning tags so the user only sees the final output
@@ -157,11 +160,11 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
         // Strip any prefix variant the model may have hallucinated
         // Prevents double-prefix bugs like [DΞV7]: [Dev7]: ...
-        content = content.replace(/^\[?[Dd][Ee][Vv]7(?:-V2)?\]?:\s*/g, '').trim();
-        content = content.replace(/^\[?D[ΞE]V7(?:-V2)?\]?:\s*/g, '').trim();
+        content = content.replace(/^\[?[Dd][Ee][Vv]7(?:-V[23])?\]?:\s*/g, '').trim();
+        content = content.replace(/^\[?D[ΞE]V7(?:-V[23])?\]?:\s*/g, '').trim();
 
         // Enforce canonical prefix
-        content = `[DΞV7-V2]: ${content}`;
+        content = `[DΞV7-V3]: ${content}`;
 
         log.ai(content.length > 100 ? content.slice(0, 100) + '...' : content);
         return content;
@@ -172,6 +175,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[DΞV7-V2]: ⚠️ _Neural link severed... My brain is currently offline. Tell D7 to check the LM Studio server!_';
+        return '[DΞV7-V3]: ⚠️ _Neural link severed... My brain is currently offline. Tell D7 to check the LM Studio server!_';
     }
 }

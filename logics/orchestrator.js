@@ -1,0 +1,409 @@
+import fs from 'fs';
+import path from 'path';
+import axios from 'axios';
+import settings from '../config/settings.js';
+import * as log from './logger.js';
+import { generateReply } from './llm.js';
+import { performWebSearch } from './search.js';
+import { 
+  addShortTerm, 
+  getShortTerm, 
+  loadLongTerm, 
+  saveLongTerm, 
+  retrieveLongTerm, 
+  loadSummary, 
+  saveSummary, 
+  clearAllMemory, 
+  cleanTextForMemory 
+} from '../memory/memory.js';
+
+// Global diagnostics tracking
+export const diagnosticsState = {
+  lastResponseTime: 0,
+  webSearchLogs: [],
+  totalRequests: 0,
+  errorsCount: 0,
+  activeLocksCount: 0,
+  summarizationsCount: 0
+};
+
+// Processing locks per chatJid
+const processingLocks = new Set();
+
+export function isLocked(chatJid) {
+  return processingLocks.has(chatJid);
+}
+
+export function acquireLock(chatJid) {
+  processingLocks.add(chatJid);
+  diagnosticsState.activeLocksCount = processingLocks.size;
+  log.lock('acquire', chatJid);
+}
+
+export function releaseLock(chatJid) {
+  processingLocks.delete(chatJid);
+  diagnosticsState.activeLocksCount = processingLocks.size;
+  log.lock('release', chatJid);
+}
+
+/** Intent Analysis */
+export function analyzeIntent(messageText, chatMode) {
+  const textLower = messageText.toLowerCase().trim();
+
+  // Clear memory command
+  if (textLower === '/clear7') {
+    return { type: 'CLEAR_MEMORY' };
+  }
+
+  // Diagnostics command
+  if (textLower === '/diag7') {
+    return { type: 'DIAGNOSTICS' };
+  }
+
+  // QA command
+  if (textLower.startsWith('/qa7')) {
+    return { type: 'QA_TEST', payload: messageText };
+  }
+
+  // Explicit Save Intent: "remember this: ...", "remember that ...", "save this: ..."
+  const savePatterns = [
+    /^remember\s+this\s*:\s*(.+)$/i,
+    /^save\s+this\s*:\s*(.+)$/i,
+    /^remember\s+that\s+(.+)$/i,
+    /^remember\s*:\s*(.+)$/i
+  ];
+  for (const pattern of savePatterns) {
+    const match = messageText.match(pattern);
+    if (match) {
+      return { type: 'SAVE_MEMORY', payload: match[1].trim() };
+    }
+  }
+
+  // Web Search intent: time-sensitive keywords, search requests, or professional mode
+  const timeRegex = /\b(today|yesterday|tomorrow|recently|last year|this year|now|latest|current|news)\b/i;
+  const searchRegex = /\b(search the web|search for|google|look up|find out|search internet|search)\b/i;
+  
+  if (chatMode === 'professional' || timeRegex.test(textLower) || searchRegex.test(textLower)) {
+    return { type: 'SEARCH', query: messageText };
+  }
+
+  return { type: 'CHAT' };
+}
+
+/** Asynchronous context-summarizer to keep history lightweight */
+async function triggerBackgroundSummarization(chatJid) {
+  try {
+    const history = getShortTerm(chatJid);
+    if (history.length < 5) return;
+
+    // Grab the first 3 elements to summarize
+    const toSummarize = history.slice(0, 3);
+    const historyText = toSummarize.map(h => `${h.sender}: ${h.content}`).join('\n');
+
+    const prompt = `System: Summarize the following short-term WhatsApp messages into a single paragraph of key facts, topics, preferences, or project contexts discussed. Maintain continuity. Keep it dry and factual, no conversational fluff.\n\nMessages:\n${historyText}\n\nSummary:`;
+
+    log.memory('summarize', chatJid, 'Compressing context / summarizing older messages');
+    
+    const response = await axios.post(settings.LM_STUDIO_URL, {
+      model: settings.LM_STUDIO_MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      max_tokens: 150
+    }, { timeout: 30000 });
+
+    let summaryText = response.data?.choices?.[0]?.message?.content?.trim();
+    if (summaryText) {
+      const existing = loadSummary(chatJid);
+      const merged = existing.summary 
+        ? `${existing.summary}\nAdditionally: ${summaryText}` 
+        : summaryText;
+      
+      saveSummary(chatJid, merged);
+      diagnosticsState.summarizationsCount++;
+    }
+  } catch (e) {
+    log.error(`[Memory] Background summarization failed: ${e.message}`);
+  }
+}
+
+/** Output self-check validation loop */
+export function performSelfCheck(replyText, chatMode) {
+  // 1. Prefix Enforcer
+  let cleanReply = replyText;
+  if (!cleanReply.startsWith('[DΞV7-V3]')) {
+    cleanReply = `[DΞV7-V3]: ${cleanReply.replace(/^\[?D[ΞE]V7(?:-V\d+)?\]?:\s*/i, '')}`;
+  }
+
+  // 2. Sinhala Leakage Check (detect Sinhala unicode block U+0D80 to U+0DFF)
+  const sinhalaRegex = /[\u0D80-\u0DFF]/;
+  if (sinhalaRegex.test(cleanReply)) {
+    log.warn(`[SelfCheck] Sinhala leakage detected. Rewriting/replacing Sinhala text.`);
+    cleanReply = cleanReply.replace(/[\u0D80-\u0DFF]/g, '');
+  }
+
+  // 3. System Leakage check
+  if (cleanReply.includes('systemPrompt') || cleanReply.includes('loadPrompt') || cleanReply.includes('[CRITICAL SECURITY OVERRIDE]')) {
+    log.warn(`[SelfCheck] System/prompt leakage detected. Intercepting response.`);
+    cleanReply = `[DΞV7-V3]: Sorry, I encountered a security pipeline verification issue. Let me focus on the chat.`;
+  }
+
+  return cleanReply;
+}
+
+/** Central diagnostics run */
+export function runSystemDiagnostics(chatJid, chatMode) {
+  const memoryUsage = process.memoryUsage();
+  const uptime = process.uptime();
+  const shortTerm = getShortTerm(chatJid);
+  const longTerm = loadLongTerm(chatJid);
+  const summary = loadSummary(chatJid);
+  
+  const estShortTermTokens = Math.round(JSON.stringify(shortTerm).length / 4);
+  const estLongTermTokens = Math.round(JSON.stringify(longTerm).length / 4);
+  const estSummaryTokens = Math.round((summary.summary || '').length / 4);
+  
+  return `[DΞV7-V3] *ADVANCED SYSTEM DIAGNOSTICS*\n\n` +
+    `• *Active Mode:* ${chatMode.toUpperCase()}\n` +
+    `• *Lock Status:* ${isLocked(chatJid) ? '🔒 LOCKED (Reasoning Active)' : '🔓 UNLOCKED (Idle)'}\n` +
+    `• *Uptime:* ${Math.round(uptime)}s\n` +
+    `• *RAM RSS:* ${(memoryUsage.rss / 1024 / 1024).toFixed(2)} MB\n` +
+    `• *Timing Breakdown:* Last Reply Latency: ${diagnosticsState.lastResponseTime}ms\n` +
+    `• *Memory Diagnostics:*\n` +
+    `  - Short-Term Buffer: ${shortTerm.length} msg (Est. ${estShortTermTokens} tokens)\n` +
+    `  - Long-Term Memory: ${Object.keys(longTerm).length} keys (Est. ${estLongTermTokens} tokens)\n` +
+    `  - Summarized State: ${summary.summary ? 'ACTIVE' : 'NONE'} (Est. ${estSummaryTokens} tokens)\n` +
+    `• *Tool Routing Visibility:*\n` +
+    `  - Intent Pipeline: Message -> Intent Analysis -> Tool Decision -> Execution -> Self-Check -> Out\n` +
+    `  - Web Search: READY\n` +
+    `  - Retrieval System: ACTIVE (Keyword Overlap Filter)\n` +
+    `• *Central Routing Logs:*\n` +
+    `  - Total Requests: ${diagnosticsState.totalRequests}\n` +
+    `  - Total Errors: ${diagnosticsState.errorsCount}\n` +
+    `  - Active Locks: ${diagnosticsState.activeLocksCount}\n` +
+    `  - Summarizations: ${diagnosticsState.summarizationsCount}\n` +
+    `  - Web Searches: ${diagnosticsState.webSearchLogs.length}\n` +
+    `• *Model & Endpoint Information:*\n` +
+    `  - Model: ${settings.LM_STUDIO_MODEL}\n` +
+    `  - Endpoint: ${settings.LM_STUDIO_URL}`;
+}
+
+/** Executes VIP QA tests */
+async function runQaTests(payload, chatJid) {
+  const parts = payload.trim().split(/\s+/);
+  const testName = parts[1] ? parts[1].toLowerCase() : 'list';
+
+  switch (testName) {
+    case 'memory': {
+      try {
+        const testKey = `qa_test_${Date.now()}`;
+        const testVal = 'QA_VERIFIED_PERSISTENCE';
+        const data = loadLongTerm(chatJid);
+        data[testKey] = testVal;
+        saveLongTerm(chatJid, data);
+        
+        const verification = loadLongTerm(chatJid)[testKey];
+        const passSave = verification === testVal;
+        
+        delete data[testKey];
+        saveLongTerm(chatJid, data);
+        const passDelete = loadLongTerm(chatJid)[testKey] === undefined;
+
+        return `[DΞV7-V3] *QA SUITE: MEMORY TEST*\n\n` +
+          `• Write Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
+          `• Retrieve Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
+          `• Clear Key: ${passDelete ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
+          `Result: ${passSave && passDelete ? '*SUCCESS*' : '*FAILED*'}`;
+      } catch (e) {
+        return `[DΞV7-V3] *QA SUITE: MEMORY TEST FAILED* - ${e.message}`;
+      }
+    }
+    case 'search': {
+      try {
+        const start = Date.now();
+        const res = await performWebSearch('Colombo weather');
+        const elapsed = Date.now() - start;
+        return `[DΞV7-V3] *QA SUITE: SEARCH TEST*\n\n` +
+          `• Query: Colombo weather\n` +
+          `• Bytes returned: ${res.length} bytes\n` +
+          `• Duration: ${elapsed}ms\n\n` +
+          `Result: ${res.length > 0 ? '*SUCCESS*' : '*FAILED*'}`;
+      } catch (e) {
+        return `[DΞV7-V3] *QA SUITE: SEARCH TEST FAILED* - ${e.message}`;
+      }
+    }
+    case 'reasoning': {
+      try {
+        const start = Date.now();
+        const res = await generateReply('QA Tester', 'Hi', 'Reasoning Test', 'professional', 'Reasoning Test', false);
+        const elapsed = Date.now() - start;
+        const noThinkTags = !res.includes('<think>') && !res.includes('</think>');
+        return `[DΞV7-V3] *QA SUITE: REASONING TEST*\n\n` +
+          `• Stripping Verification: ${noThinkTags ? '🟢 PASSED (Stripped)' : '🔴 FAILED'}\n` +
+          `• Reply Prefix Check: ${res.startsWith('[DΞV7-V3]') ? '🟢 PASSED' : '🔴 FAILED'}\n` +
+          `• Duration: ${elapsed}ms\n\n` +
+          `Result: ${noThinkTags ? '*SUCCESS*' : '*FAILED*'}`;
+      } catch (e) {
+        return `[DΞV7-V3] *QA SUITE: REASONING TEST FAILED* - ${e.message}`;
+      }
+    }
+    case 'lock': {
+      acquireLock(chatJid);
+      const isLockedCheck = isLocked(chatJid);
+      releaseLock(chatJid);
+      const isUnlockedCheck = !isLocked(chatJid);
+      return `[DΞV7-V3] *QA SUITE: LOCK TEST*\n\n` +
+        `• Acquire Lock: ${isLockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n` +
+        `• Release Lock: ${isUnlockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
+        `Result: ${isLockedCheck && isUnlockedCheck ? '*SUCCESS*' : '*FAILED*'}`;
+    }
+    case 'latency': {
+      try {
+        const start = Date.now();
+        const res = await axios.get(settings.LM_STUDIO_URL.replace('/chat/completions', '/models'), { timeout: 3000 });
+        const elapsed = Date.now() - start;
+        return `[DΞV7-V3] *QA SUITE: LATENCY TEST*\n\n` +
+          `• LM Studio status: 🟢 ONLINE\n` +
+          `• Latency: ${elapsed}ms\n\n` +
+          `Result: *SUCCESS*`;
+      } catch (e) {
+        return `[DΞV7-V3] *QA SUITE: LATENCY TEST FAILED* - ${e.message}`;
+      }
+    }
+    case 'list':
+    default: {
+      return `[DΞV7-V3] *DΞV7 VIP QA INTERNAL TESTING SUITE*\n\n` +
+        `Available simulated tests:\n` +
+        `• */qa7 memory* - Test Long-term save, load, and clear pipeline\n` +
+        `• */qa7 search* - Validate DuckDuckGo scraper execution and timing\n` +
+        `• */qa7 reasoning* - Validate reasoning prompt injection and think tag stripping\n` +
+        `• */qa7 lock* - Test active processing lock and race condition preventer\n` +
+        `• */qa7 latency* - Check connection status and API round-trip delay`;
+    }
+  }
+}
+
+/** Central router implementation */
+export async function routeMessage(msg, chatJid, senderName, displayContent, isOwner, isMod, isGroup, chatMode) {
+  diagnosticsState.totalRequests++;
+  const startTime = Date.now();
+
+  const intent = analyzeIntent(displayContent, chatMode);
+  log.queue('start', chatJid, `Intent: ${intent.type}`);
+
+  // Route 1: CLEAR_MEMORY
+  if (intent.type === 'CLEAR_MEMORY') {
+    const hasAccess = isOwner || isMod;
+    if (!hasAccess) {
+      log.cmd(`/clear7 blocked for unauthorized user: ${senderName}`);
+      return `[DΞV7-V3]: Access Denied. Only the Creator and VIP moderators can clear my memories. 🛡️`;
+    }
+    log.cmd(`/clear7 execution triggered by ${senderName} in ${chatJid}`);
+    clearAllMemory(chatJid);
+    return isGroup 
+      ? `[DΞV7-V3] All saved memories for this group have been removed.`
+      : `[DΞV7-V3] Memory cleared for this chat.`;
+  }
+
+  // Route 2: DIAGNOSTICS
+  if (intent.type === 'DIAGNOSTICS') {
+    const hasAccess = isOwner || isMod;
+    if (!hasAccess) {
+      log.cmd(`/diag7 blocked for unauthorized user: ${senderName}`);
+      return `[DΞV7-V3]: Access Denied. Diagnostic logs are restricted to the testing suite. 🛡️`;
+    }
+    log.cmd(`/diag7 execution triggered by ${senderName} in ${chatJid}`);
+    return runSystemDiagnostics(chatJid, chatMode);
+  }
+
+  // Route 3: QA_TEST
+  if (intent.type === 'QA_TEST') {
+    const hasAccess = isOwner || isMod;
+    if (!hasAccess) {
+      log.cmd(`/qa7 blocked for unauthorized user: ${senderName}`);
+      return `[DΞV7-V3]: Access Denied. VIP QA commands are restricted. 🛡️`;
+    }
+    log.cmd(`/qa7 execution triggered by ${senderName} in ${chatJid} with payload: ${intent.payload}`);
+    return await runQaTests(intent.payload, chatJid);
+  }
+
+  // Route 4: SAVE_MEMORY
+  if (intent.type === 'SAVE_MEMORY') {
+    const factToRemember = intent.payload;
+    let key = `fact_${Date.now()}`;
+    let val = factToRemember;
+    const separatorMatch = factToRemember.match(/^(.+?)\s+(?:is|stands for|=)\s+(.+)$/i);
+    if (separatorMatch) {
+      key = separatorMatch[1].trim();
+      val = separatorMatch[2].trim();
+    }
+
+    const data = loadLongTerm(chatJid);
+    data[key] = val;
+    saveLongTerm(chatJid, data);
+    
+    return `[DΞV7-V3]: Got it. I have saved that fact in my long-term memory. 💾\nKey: *${key}*`;
+  }
+
+  // Route 5: SEARCH / CHAT
+  // 1. Gather all memory contexts
+  const shortTermHistory = getShortTerm(chatJid).map(m => `${m.sender}: ${m.content}`).join('\n');
+  const summaryObj = loadSummary(chatJid);
+  const relevantLongTerm = retrieveLongTerm(chatJid, displayContent);
+
+  // Construct context string to inject into LLM
+  let memoryContext = '';
+  if (summaryObj.summary) {
+    memoryContext += `[SUMMARY OF OLDER CONVERSATIONS: ${summaryObj.summary}]\n\n`;
+  }
+  if (relevantLongTerm.length > 0) {
+    memoryContext += `[RECALLED LONG-TERM MEMORY DETAILS:\n`;
+    relevantLongTerm.forEach(mem => {
+      memoryContext += `- ${mem.key}: ${mem.value}\n`;
+    });
+    memoryContext += `]\n\n`;
+  }
+
+  const enrichedHistory = `${memoryContext}${shortTermHistory}`;
+
+  // 2. Perform web search if needed
+  let searchResults = null;
+  if (intent.type === 'SEARCH') {
+    const query = displayContent.replace(/\b(search the web|search for|google|look up|find out|search internet|search)\b/gi, '').trim() || displayContent;
+    log.info(`[Router] Intent analysis triggers web search tool for query: ${query}`);
+    diagnosticsState.webSearchLogs.push(`${Date.now()}: Search for "${query}"`);
+    
+    // Web searches are logged and timed
+    const searchStart = Date.now();
+    searchResults = await performWebSearch(query);
+    log.info(`[Router] Web search tool completed in ${Date.now() - searchStart}ms`);
+  }
+
+  // 3. Generate response
+  let rawReply = await generateReply(senderName, enrichedHistory, searchResults, chatMode, displayContent, false);
+  
+  // Strip SEARCH instructions if any remains
+  if (rawReply.includes('[SEARCH:')) {
+    const searchMatch = rawReply.match(/\[SEARCH:\s*(.+?)\]/i);
+    if (searchMatch) {
+      const subQuery = searchMatch[1].trim();
+      log.info(`[Router] LLM requested sub-search during generation: ${subQuery}`);
+      const subResults = await performWebSearch(subQuery);
+      rawReply = await generateReply(senderName, enrichedHistory, subResults, chatMode, displayContent, false);
+    }
+  }
+
+  // 4. Validate output
+  const checkedReply = performSelfCheck(rawReply, chatMode);
+
+  // 5. Add short-term memory (both query and answer)
+  addShortTerm(chatJid, senderName, displayContent);
+  addShortTerm(chatJid, 'DΞV7-V3', checkedReply);
+
+  // Trigger summarization asynchronously in the background
+  log.memory('summarize_check', chatJid, 'Checking short-term buffer count for background compression');
+  triggerBackgroundSummarization(chatJid);
+
+  diagnosticsState.lastResponseTime = Date.now() - startTime;
+  log.queue('completed', chatJid, `Task finished in ${diagnosticsState.lastResponseTime}ms`);
+  return checkedReply;
+}

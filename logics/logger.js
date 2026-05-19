@@ -96,3 +96,26 @@ export function debug(message) {
     const msg = `[DEBUG] ${message}`;
     console.log(`${COLORS.gray}${msg}${COLORS.reset}`);
 }
+
+/** Log a memory event (save, clear, summarize) */
+export function memory(action, chatJid, details = '') {
+    const msg = `[MEMORY] [${action.toUpperCase()}] ${chatJid} ${details}`.trim();
+    console.log(`${COLORS.cyan}${COLORS.bold}${msg}${COLORS.reset}`);
+    writeToFile('memory.log', msg);
+    writeToFile('activity.log', msg);
+}
+
+/** Log a lock state transition */
+export function lock(action, chatJid, details = '') {
+    const msg = `[LOCK] [${action.toUpperCase()}] ${chatJid} ${details}`.trim();
+    console.log(`${COLORS.yellow}${COLORS.bold}${msg}${COLORS.reset}`);
+    writeToFile('lock.log', msg);
+    writeToFile('activity.log', msg);
+}
+
+/** Log queue task executions */
+export function queue(action, chatJid, details = '') {
+    const msg = `[QUEUE] [${action.toUpperCase()}] ${chatJid} ${details}`.trim();
+    console.log(`${COLORS.magenta}${msg}${COLORS.reset}`);
+    writeToFile('activity.log', msg);
+}

@@ -198,3 +198,14 @@ npm-debug.log*
 /retrieval_cache/
 /scraped_raw/
 /debug_outputs/
+
+# Memory Storage Exclusions
+/memory/long_term/
+/memory/short_term/
+/memory/summaries/
+/memory/indexes/
+/memory/cache/
+/memory/snapshots/
+*.db
+*.sqlite
+*.jsonl

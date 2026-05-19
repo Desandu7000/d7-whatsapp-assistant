@@ -215,9 +215,9 @@ export async function getGroupName(jid) {
 /**
  * Sends a text message to a chat.
  */
-export async function sendMessage(jid, text) {
+export async function sendMessage(jid, text, options = {}) {
     if (!sock) throw new Error('WhatsApp not connected');
-    await sock.sendMessage(jid, { text });
+    await sock.sendMessage(jid, { text }, options);
 }
 
 /**
