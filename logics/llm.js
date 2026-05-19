@@ -131,6 +131,13 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         }
         messages.push({ role: 'user', content: userPrompt });
 
+        // Save last prompt for debugging
+        try {
+            fs.writeFileSync('./logs/last_prompt.json', JSON.stringify(messages, null, 2), 'utf-8');
+        } catch (err) {
+            log.error(`Failed to write last_prompt.json: ${err.message}`);
+        }
+
         const isThinkMode = chatMode === 'professional' || chatMode === 'philosopher';
         const dynamicMaxTokens = isThinkMode ? 8192 : settings.LLM_MAX_TOKENS;
         const dynamicTimeout = isThinkMode ? 240_000 : 120_000;
