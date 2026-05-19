@@ -490,19 +490,19 @@ async function handleMessage(msg, sock) {
             if (requestedMode === 'reset' || requestedMode === 'default') {
                 chatModes.delete(chatJid);
                 log.cmd(`/mode7 reset used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `[DΞV7-V3]: 🔄 *MODE SWITCH: DEFAULT MODE*\n\n• *Pros:* Rapid latency, classic personality, standard response parameters.\n• *Cons:* No deep thinking logs, basic web search capability.\n\n_Operational parameters updated to Default._`);
+                await wa.sendMessage(chatJid, `⚠️ *[DΞV7-V3]: SYSTEM CONFIGURATION UPDATE* 🔄\n\n*MODE:* \`DEFAULT (Standard Operations)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Instant response speed, dry/sarcastic conversational style, standard web search.\n*• Constraints:* 4096 max token output cap, reasoning log parsing offline.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Neutral parameters initialized. Proceed._`);
             } else if (requestedMode === 'professional') {
                 chatModes.set(chatJid, requestedMode);
                 log.cmd(`/mode7 professional used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `[DΞV7-V3]: 💼 *MODE SWITCH: PROFESSIONAL MODE*\n\n• *Pros:* Multi-step analytical logic, always-on web queries, maximum accuracy.\n• *Cons:* Noticeable latency, humor disabled, large token consumption.\n\n_Operational parameters updated to Professional._`);
+                await wa.sendMessage(chatJid, `💼 *[DΞV7-V3]: SYSTEM CONFIGURATION UPDATE* 💼\n\n*MODE:* \`PROFESSIONAL (Expert Consultant)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Multi-step analytical logic, always-on live web search, structured reporting, unlimited output token threshold.\n*• Constraints:* High latency prefill phase, all sarcasm/humor subroutines disabled.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Analytical protocols online. Ready._`);
             } else if (requestedMode === 'philosopher') {
                 chatModes.set(chatJid, requestedMode);
                 log.cmd(`/mode7 philosopher used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `[DΞV7-V3]: 🧠 *MODE SWITCH: PHILOSOPHER MODE*\n\n• *Pros:* Extended reasoning cycles, introspective, deep psychological context parsing.\n• *Cons:* Slow response time, philosophical tangents.\n\n_Operational parameters updated to Philosopher._`);
+                await wa.sendMessage(chatJid, `🧠 *[DΞV7-V3]: SYSTEM CONFIGURATION UPDATE* 🧠\n\n*MODE:* \`PHILOSOPHER (Existential & Socratic)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Shakespearean prose formatting, deep Socratic questioning, existential reasoning logic, unlimited output token threshold.\n*• Constraints:* Slow responses, high cognitive prefill latency, philosophical tangents.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Existential subroutines initialized. Begin._`);
             } else if (requestedMode === 'nsfw') {
                 chatModes.set(chatJid, requestedMode);
                 log.cmd(`/mode7 nsfw used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `[DΞV7-V3]: 🔞 *MODE SWITCH: NSFW MODE (VIP ACCESS)*\n\n• *Pros:* Completely uncensored, zero safety restrictions, brutal roasting, raw humor.\n• *Cons:* High toxicity, explicit content. Use with caution.\n\n_Operational parameters updated to NSFW._`);
+                await wa.sendMessage(chatJid, `🔞 *[DΞV7-V3]: SYSTEM CONFIGURATION UPDATE* 🔞\n\n*MODE:* \`NSFW (VIP Uncensored & Raw Banter)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Zero safety limits, explicit language, high-intensity sarcasm, targeted counter-roasting, 4096 max token output.\n*• Constraints:* Extreme toxicity, raw humor.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Safety overrides bypassed. Proceed with caution._`);
             }
         } else {
             const currentMode = chatModes.get(chatJid) || 'default';
