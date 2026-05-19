@@ -32,6 +32,9 @@ let sock = null;
 /** Stores the bot's own JID once connected */
 let botJid = null;
 
+// Keep track of message IDs sent by the bot to prevent self-looping
+const sentMessageIds = new Set();
+
 /**
  * Initializes the Baileys WhatsApp connection.
  * 
@@ -92,8 +95,13 @@ export async function connectWhatsApp(onMessage) {
 
     // ─── Message Event Handler ────────────────────────────────────
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
-        // Only process real-time notifications, not history sync
-        if (type !== 'notify') return;
+        log.system(`[UPSERT DEBUG] Received ${messages.length} messages, type: ${type}`);
+        for (const msg of messages) {
+            log.system(`  -> ID: ${msg.key.id} | JID: ${msg.key.remoteJid} | fromMe: ${msg.key.fromMe}`);
+        }
+
+        // Process both real-time notifications and self-sent/synced message appends
+        if (type !== 'notify' && type !== 'append') return;
 
         for (const msg of messages) {
             try {
@@ -217,7 +225,27 @@ export async function getGroupName(jid) {
  */
 export async function sendMessage(jid, text, options = {}) {
     if (!sock) throw new Error('WhatsApp not connected');
-    await sock.sendMessage(jid, { text }, options);
+    const result = await sock.sendMessage(jid, { text }, options);
+    
+    // Cache the message ID to prevent processing it in the message handler
+    if (result && result.key && result.key.id) {
+        sentMessageIds.add(result.key.id);
+        
+        // Cap the cache size to prevent memory leaks
+        if (sentMessageIds.size > 2000) {
+            const arr = Array.from(sentMessageIds);
+            sentMessageIds.clear();
+            arr.slice(1000).forEach(id => sentMessageIds.add(id));
+        }
+    }
+    return result;
+}
+
+/**
+ * Checks if a message ID was sent by the bot itself.
+ */
+export function isSentByMe(id) {
+    return sentMessageIds.has(id);
 }
 
 /**
