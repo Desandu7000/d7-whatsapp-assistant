@@ -126,6 +126,8 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         }
     }
 
+    userPrompt += `[AUTONOMOUS MEMORY]: If the user mentions an important personal fact, preference, or detail that you should remember for the future, you can silently save it to your long-term database by appending this exact tag at the very end of your response: [SAVE_MEMORY: key = value]. For example: [SAVE_MEMORY: User's Dog = Max].\n\n`;
+
     userPrompt += `Now, respond naturally to ${contactName}'s last message as DΞV7. Use ONLY English or Singlish, never Sinhala.\n\n`;
 
     // ─── ANTI-JAILBREAK SECURITY BOUNDARY ───

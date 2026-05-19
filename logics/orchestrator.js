@@ -110,10 +110,9 @@ export function analyzeIntent(messageText, chatMode) {
 
   // Explicit Save Intent: "remember this: ...", "remember that ...", "save this: ..."
   const savePatterns = [
-    /^remember\s+this\s*:\s*(.+)$/i,
-    /^save\s+this\s*:\s*(.+)$/i,
-    /^remember\s+that\s+(.+)$/i,
-    /^remember\s*:\s*(.+)$/i
+    /\b(?:remember\s+this|save\s+this)\s*:\s*(.+)$/i,
+    /\bremember\s+that\s+(.+)$/i,
+    /\bremember\s*:\s*(.+)$/i
   ];
   for (const pattern of savePatterns) {
     const match = messageText.match(pattern);
@@ -459,6 +458,21 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       const subResults = await performWebSearch(subQuery);
       rawReply = await generateReply(senderName, enrichedHistory, subResults, chatMode, displayContent, false);
     }
+  }
+
+  // Parse AUTONOMOUS SAVE_MEMORY instructions
+  const memorySaveMatches = [...rawReply.matchAll(/\[SAVE_MEMORY:\s*(.+?)\s*=\s*(.+?)\]/gi)];
+  if (memorySaveMatches.length > 0) {
+    const data = loadLongTerm(chatJid);
+    for (const match of memorySaveMatches) {
+      const key = match[1].trim();
+      const val = match[2].trim();
+      data[key] = val;
+      log.memory('save', chatJid, `Autonomous memory saved: ${key} = ${val}`);
+    }
+    saveLongTerm(chatJid, data);
+    // Strip the tags from the final reply
+    rawReply = rawReply.replace(/\[SAVE_MEMORY:\s*(.+?)\s*=\s*(.+?)\]/gi, '').trim();
   }
 
   // 4. Validate output
