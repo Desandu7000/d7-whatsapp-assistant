@@ -6,10 +6,10 @@
  * 
  * Endpoint: http://127.0.0.1:1234/v1/chat/completions
  * 
- * PROMPT LOADING FIX (v2.0):
- *   Old code referenced 3 separate files (system_prompt.txt, creator_note.txt,
- *   singlish_dictionary.txt) that no longer exist. The v2 system prompt
- *   already contains all sections unified in system_prompt_v2.txt.
+ * PROMPT SYSTEM (v3.0):
+ *   Loads modular prompt rules dynamically from directories:
+ *   core/, language/, personality/, technical/, modes/
+ *   to reconstruct the context based on current mode and keywords.
  */
 
 import fs from 'fs';

@@ -1,14 +1,13 @@
 /**
- * DΞV7 WhatsApp AI Assistant v2.0 — Main Entry Point
+ * DΞV7 WhatsApp AI Assistant v3.0 — Main Entry Point
  * 
  * Event-driven architecture powered by:
  *   - Baileys (WhatsApp Web protocol)
  *   - LM Studio (OpenAI-compatible local LLM)
- *   - Filesystem memory (per-contact .txt files)
+ *   - Dual-stage memory system (short-term roll, retrieved long-term, background summaries)
  * 
  * Message Flow:
- *   messages.upsert → anti-loop checks → ACL check → command handler
- *   → trigger detection → AI reply → send message
+ *   messages.upsert → lock check → queue → orchestrator → AI reply → output check → send message
  */
 
 import fs from 'fs';

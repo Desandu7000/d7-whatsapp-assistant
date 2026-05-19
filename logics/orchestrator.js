@@ -1,3 +1,14 @@
+/**
+ * DΞV7 Central Orchestrator & Tool Router (v3.0)
+ * 
+ * Manages conversation pipeline flow:
+ *   - Intent analysis (chat, web search, diagnostic, QA, memory saving)
+ *   - Dual-stage memory loading and keyword-based retrieval
+ *   - Async background context summarization
+ *   - Concurrency lock states (acquire/release)
+ *   - Output verification and self-checking
+ */
+
 import fs from 'fs';
 import path from 'path';
 import axios from 'axios';
