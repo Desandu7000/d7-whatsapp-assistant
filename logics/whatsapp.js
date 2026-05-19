@@ -226,11 +226,11 @@ export async function getGroupName(jid) {
 export async function sendMessage(jid, text, options = {}) {
     if (!sock) throw new Error('WhatsApp not connected');
     const result = await sock.sendMessage(jid, { text }, options);
-    
+
     // Cache the message ID to prevent processing it in the message handler
     if (result && result.key && result.key.id) {
         sentMessageIds.add(result.key.id);
-        
+
         // Cap the cache size to prevent memory leaks
         if (sentMessageIds.size > 2000) {
             const arr = Array.from(sentMessageIds);

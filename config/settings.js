@@ -24,7 +24,7 @@ export default {
     // ─── Owner Configuration ──────────────────────────────────────────
     // The owner's primary WhatsApp JID (used to receive /contact7 alerts)
     OWNER_JID: '94777978731@s.whatsapp.net',
-    
+
     // Any secondary JIDs or @lid identifiers that the owner uses
     OWNER_ALIASES: ['122063490650342@lid'],
 
@@ -60,14 +60,12 @@ export default {
     ],
 
     // ─── Reply Behavior ───────────────────────────────────────────────
-    REPLY_DELAY_MIN: 1000,       // Min delay before reply (ms)
-    REPLY_DELAY_MAX: 3000,       // Max delay before reply (ms)
     MESSAGE_BUFFER_SIZE: 7,      // Recent messages kept in-memory per chat
     FIREWALL_LIMIT: 7,           // Maximum concurrent active pipeline requests per chat
 
     // ─── LLM Generation Parameters ───────────────────────────────────
     LLM_TEMPERATURE: 0.5,
-    LLM_MAX_TOKENS: 1024,
+    LLM_MAX_TOKENS: 4096,
     LLM_TOP_P: 0.9,
     LLM_FREQUENCY_PENALTY: 0.4,  // Equivalent to Ollama repeat_penalty ~1.2
     LLM_PRESENCE_PENALTY: 0.6,

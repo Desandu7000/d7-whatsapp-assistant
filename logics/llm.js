@@ -141,19 +141,24 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         }
 
         const isThinkMode = chatMode === 'professional' || chatMode === 'philosopher';
-        const dynamicMaxTokens = isThinkMode ? 8192 : settings.LLM_MAX_TOKENS;
         const dynamicTimeout = isThinkMode ? 240_000 : 120_000;
 
-        const response = await axios.post(settings.LM_STUDIO_URL, {
+        const requestBody = {
             model: settings.LM_STUDIO_MODEL,
             messages,
             temperature: settings.LLM_TEMPERATURE,
-            max_tokens: dynamicMaxTokens,
             top_p: settings.LLM_TOP_P,
             frequency_penalty: settings.LLM_FREQUENCY_PENALTY,
             presence_penalty: settings.LLM_PRESENCE_PENALTY,
             stream: false,
-        }, {
+        };
+
+        // Enforce 4096 context/completion limit on default and nsfw modes, and remove it on professional/philosopher
+        if (!isThinkMode) {
+            requestBody.max_tokens = 4096;
+        }
+
+        const response = await axios.post(settings.LM_STUDIO_URL, requestBody, {
             timeout: dynamicTimeout, // 2-4 minute timeout for slow models/think modes
         });
 

@@ -81,14 +81,6 @@ function getBufferAsHistory(chatJid) {
     return buffer.map(m => `${m.sender}: ${m.content}`).join('\n');
 }
 
-// ─── Human-like Reply Delay ───────────────────────────────────────────
-
-function randomDelay() {
-    const min = settings.REPLY_DELAY_MIN;
-    const max = settings.REPLY_DELAY_MAX;
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
