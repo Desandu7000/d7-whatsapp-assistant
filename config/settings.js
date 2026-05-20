@@ -1,5 +1,5 @@
 /**
- * Configuration settings for the DΞV7 WhatsApp AI Assistant v3.0
+ * Configuration settings for the DΞV7 WhatsApp AI Assistant v4.0
  * 
  * MIGRATION NOTE: Contacts now use WhatsApp JIDs instead of display names.
  * Private chats:  <countrycode><number>@s.whatsapp.net  (e.g., 94771234567@s.whatsapp.net)

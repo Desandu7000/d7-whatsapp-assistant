@@ -1,0 +1,154 @@
+import fs from 'fs';
+import path from 'path';
+import * as log from './logger.js';
+
+// Paths
+const GIFS_ROOT = path.resolve('./gifs');
+
+// Cache GIF files in memory on boot to avoid constant disk reads
+const mediaCache = {
+    greeting: [],
+    sad: [],
+    angry: [],
+    lovely: [],
+    laughing: [],
+    respect: [],
+    thinking: []
+};
+
+function loadMediaCache() {
+    log.system('Loading Emotion Media Cache...');
+    for (const emotion of Object.keys(mediaCache)) {
+        const dirPath = path.join(GIFS_ROOT, emotion);
+        if (!fs.existsSync(dirPath)) {
+            fs.mkdirSync(dirPath, { recursive: true });
+        }
+        
+        try {
+            const files = fs.readdirSync(dirPath).filter(f => f.endsWith('.gif') || f.endsWith('.mp4'));
+            mediaCache[emotion] = files;
+            if (files.length > 0) {
+                log.system(`Loaded ${files.length} media files for [${emotion}]`);
+            }
+        } catch (err) {
+            log.error(`Failed to load media for ${emotion}: ${err.message}`);
+        }
+    }
+}
+
+// Load cache immediately on module init
+loadMediaCache();
+
+// ─── Semantic NLP Heuristics ──────────────────────────────
+const HEURISTICS = {
+    greeting: /\b(hi|hii|hiii|hello|hey|yo|sup|hellooo|heyyy|whats up|what's up|greetings|gm|ge|gn|good morning|good afternoon|good evening)\b/i,
+    sad: /\b(sad|crying|cry|depressed|heartbroken|failed|died|lost|broke|hurts|pain|sorry|lonely)\b/i,
+    angry: /\b(angry|mad|pissed|hate|fucking|bullshit|stupid|idiot|annoying|stfu|shut up|trash)\b/i,
+    lovely: /\b(love|beautiful|cute|sweet|amazing|miss you|hug|kiss|handsome|gorgeous|perfect)\b/i,
+    laughing: /\b(haha|hahaha|lmao|lol|rofl|dead|hilarious|funny|lmfao|hehe)\b/i,
+    respect: /\b(king|boss|respect|grind|hustle|success|goat|legend|proud|win|won)\b/i
+};
+
+const DISTRESS_PHRASES = /\b(suicide|kill myself|want to die|end it all|can't take it anymore|mental breakdown|hopeless|give up on life)\b/i;
+
+// ─── Probabilities ────────────────────────────────────────
+const PROBABILITIES = {
+    greeting: 0.40,
+    sad: 0.25,
+    angry: 0.10,
+    lovely: 0.20,
+    laughing: 0.25,
+    respect: 0.35
+};
+
+// ─── Cooldown Tracking ────────────────────────────────────
+// Tracks timestamp of last emotional GIF sent per chat
+const cooldowns = new Map();
+// Tracks recent message counts per chat to determine activity levels
+const activityCache = new Map(); 
+
+const BASE_COOLDOWN_MS = 7 * 60 * 1000; // 7 mins
+const ACTIVE_COOLDOWN_MS = 14 * 60 * 1000; // 14 mins
+
+function updateActivity(chatJid) {
+    const now = Date.now();
+    const data = activityCache.get(chatJid) || { count: 0, lastMessage: now };
+    
+    // Reset if it's been more than 5 minutes since last message
+    if (now - data.lastMessage > 5 * 60 * 1000) {
+        data.count = 1;
+    } else {
+        data.count += 1;
+    }
+    
+    data.lastMessage = now;
+    activityCache.set(chatJid, data);
+    return data.count;
+}
+
+/**
+ * Gets a random GIF file from the cache for a specific emotion.
+ * @param {string} emotion 
+ * @returns {string|null} Absolute path to the GIF file, or null if none available.
+ */
+export function getEmotionMedia(emotion) {
+    const files = mediaCache[emotion];
+    if (!files || files.length === 0) return null;
+    
+    const randomFile = files[Math.floor(Math.random() * files.length)];
+    return path.join(GIFS_ROOT, emotion, randomFile);
+}
+
+/**
+ * Analyzes the message text and determines if an emotional GIF should be sent.
+ * @param {string} text - The raw message text from the user.
+ * @param {string} chatJid - The JID of the chat.
+ * @returns {string|null} - The absolute path of the selected GIF, or null if no GIF should be sent.
+ */
+export function evaluateMessage(text, chatJid) {
+    const msgCount = updateActivity(chatJid);
+    const now = Date.now();
+    
+    // 1. Distress Bypass Check
+    if (DISTRESS_PHRASES.test(text)) {
+        log.system(`[EMOTION] Severe distress detected in ${chatJid}! Bypassing cooldowns.`);
+        cooldowns.set(chatJid, now);
+        return getEmotionMedia('sad'); // Sends sad/supportive media natively
+    }
+
+    // 2. Cooldown Check
+    const lastSent = cooldowns.get(chatJid) || 0;
+    const requiredCooldown = msgCount > 10 ? ACTIVE_COOLDOWN_MS : BASE_COOLDOWN_MS;
+    
+    if (now - lastSent < requiredCooldown) {
+        return null;
+    }
+
+    // 3. Heuristic Semantic Scoring
+    let detectedEmotion = null;
+    
+    const checks = ['greeting', 'sad', 'angry', 'lovely', 'laughing', 'respect'];
+    for (const emotion of checks) {
+        if (HEURISTICS[emotion].test(text)) {
+            detectedEmotion = emotion;
+            break;
+        }
+    }
+
+    if (!detectedEmotion) return null;
+
+    // 4. Probability Roll
+    const chance = PROBABILITIES[detectedEmotion] || 0;
+    const roll = Math.random();
+    
+    if (roll <= chance) {
+        log.system(`[EMOTION] Roll WIN for '${detectedEmotion}' (${(roll*100).toFixed(1)}% <= ${(chance*100).toFixed(1)}%) in ${chatJid}`);
+        const mediaPath = getEmotionMedia(detectedEmotion);
+        if (mediaPath) {
+            cooldowns.set(chatJid, now);
+            return mediaPath;
+        }
+    }
+    
+    return null;
+}

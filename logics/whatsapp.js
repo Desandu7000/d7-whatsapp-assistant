@@ -77,7 +77,7 @@ export async function connectWhatsApp(onMessage) {
 
             // Notify owner of startup
             try {
-                await sendMessage(settings.OWNER_JID, '[DΞV7-V3.4]: 🚀 *SYSTEM ONLINE!* Bot has booted up and is running under PM2.');
+                await sendMessage(settings.OWNER_JID, '[DΞV7-V4.0]: 🚀 *SYSTEM ONLINE!* Bot has booted up and is running under PM2.');
             } catch (e) {
                 log.error(`Failed to send system startup notification: ${e.message}`);
             }
@@ -240,6 +240,25 @@ export async function sendMessage(jid, text, options = {}) {
         sentMessageIds.add(result.key.id);
 
         // Cap the cache size to prevent memory leaks
+        if (sentMessageIds.size > 2000) {
+            const arr = Array.from(sentMessageIds);
+            sentMessageIds.clear();
+            arr.slice(1000).forEach(id => sentMessageIds.add(id));
+        }
+    }
+    return result;
+}
+
+/**
+ * Sends a video or GIF to a chat.
+ */
+export async function sendVideo(jid, videoPath, caption = '', options = {}) {
+    if (!sock) throw new Error('WhatsApp not connected');
+    const video = fs.readFileSync(videoPath);
+    const result = await sock.sendMessage(jid, { video, caption, gifPlayback: options.gifPlayback || false }, options);
+
+    if (result && result.key && result.key.id) {
+        sentMessageIds.add(result.key.id);
         if (sentMessageIds.size > 2000) {
             const arr = Array.from(sentMessageIds);
             sentMessageIds.clear();

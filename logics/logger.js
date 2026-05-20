@@ -90,12 +90,18 @@ export function warn(message) {
     writeToFile('activity.log', msg);
 }
 
-/** Log an error to both console and error.log */
-export function error(message) {
-    const msg = `[ERROR] ${message}`;
+/** Log an error to both console and error.log with optional stack trace */
+export function error(message, err = null) {
+    let msg = `[ERROR] ${message}`;
+    if (err && err.stack) {
+        msg += `\n[STACK TRACE]\n${err.stack}`;
+    } else if (err) {
+        msg += `\n[DETAILS]\n${err}`;
+    }
+    
     console.error(`${COLORS.red}[${timestamp()}] ${msg}${COLORS.reset}`);
     writeToFile('activity.log', msg);
-    writeToFile('error.log', message);
+    writeToFile('error.log', msg);
 }
 
 /** Log debug info (gray, less prominent) */

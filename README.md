@@ -1,6 +1,6 @@
-# DΞV7-V3.4 — Advanced WhatsApp AI Assistant
+# DΞV7-V4.0 — Advanced WhatsApp AI Assistant
 
-**DΞV7-V3.4** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
+**DΞV7-V4.0** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
 
 The bot is designed to run locally on consumer hardware, offering high-fidelity persona styling, robust real-time web scraping, sequential message queues to prevent rate limiting, and an intelligent intent router.
 
@@ -21,16 +21,22 @@ Instead of sending requests blindly, every incoming message is parsed by an orch
 * **Background Summarizer**: Older messages in the rolling buffer are summarized asynchronously to keep the LLM context lightweight and fast.
 
 ### 3. Persona Modes
-DΞV7-V3.4 supports 4 separate, isolated chat modes configured per conversation:
+DΞV7-V4.0 supports 4 separate, isolated chat modes configured per conversation:
 * **Default Mode**: Sassy, dry, humorous, and fast.
 * **Professional Mode**: Formal, expert consultant tone, with zero roast/sarcasm and always-on web search logic.
 * **Philosopher Mode**: Introspective, Socratic, using grand Shakespearean metaphors, deep emotional resonance, and literary quotes.
 * **NSFW Mode (VIP Only)**: Uncensored, suggestive, and highly flirtatious tone with no safety limitations.
 
-### 4. Non-Blocking Real-Time Typing Presence
+### 4. Semantic Emotional Media Engine
+Replaces traditional static bot avatars with a dynamic, context-aware GIF engine:
+* **Zero-Latency Heuristics**: Analyzes the emotional tone of incoming messages instantly (e.g., sadness, anger, respect) and rolls a probability check to send an emotionally matching GIF natively with the response.
+* **Anti-Spam & Cooldowns**: Automatically tracks chat velocity and applies strict per-chat cooldowns (15-30 minutes) to prevent GIF flooding in group chats.
+* **Thinking State Visuals**: Sends a 'Thinking' GIF natively to lock the conversation context during heavy operations like Web Search or OCR Document Analysis.
+
+### 5. Non-Blocking Real-Time Typing Presence
 Instead of using fixed delays, the bot sends a WhatsApp `composing` (typing) status in the background during the LLM generation phase and turns it to `paused` once the message is sent. This removes artificial lag while keeping the bot looking incredibly lifelike.
 
-### 5. Robust Google/DuckDuckGo Scraper
+### 6. Robust Google/DuckDuckGo Scraper
 Scrapes live web search snippets and links dynamically, sending progress updates to the user (e.g. *Digging through the web...*) and strictly forcing the LLM to cite URLs.
 
 ---

@@ -44,7 +44,7 @@ export function addShortTerm(chatJid, senderName, content) {
   const entry = { sender: senderName, content: cleanContent, timestamp: Date.now() };
   const buf = shortTermBuffer.get(chatJid) || [];
   buf.push(entry);
-  
+
   // Keep rolling buffer capped at 10 to prevent memory leaks if summarization fails
   if (buf.length > 10) {
     buf.shift();
@@ -109,7 +109,7 @@ export function retrieveLongTerm(chatJid, query) {
   const data = loadLongTerm(chatJid);
   const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 3);
   const results = [];
-  
+
   for (const [key, val] of Object.entries(data)) {
     const keyLower = key.toLowerCase();
     const valLower = val.toLowerCase();
@@ -144,7 +144,7 @@ export function saveSummary(chatJid, text) {
 
 export function clearTempMemory(chatJid) {
   clearShortTerm(chatJid);
-  
+
   const sumPath = getSummaryPath(chatJid);
   if (fs.existsSync(sumPath)) {
     try {
@@ -158,12 +158,12 @@ export function clearTempMemory(chatJid) {
 
 export function clearAllMemory(chatJid) {
   clearShortTerm(chatJid);
-  
+
   const ltPath = getLongTermPath(chatJid);
   if (fs.existsSync(ltPath)) fs.unlinkSync(ltPath);
-  
+
   const sumPath = getSummaryPath(chatJid);
   if (fs.existsSync(sumPath)) fs.unlinkSync(sumPath);
-  
+
   log.memory('clear_all', chatJid, 'Cleared all memory (short, long, summary)');
 }

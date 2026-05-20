@@ -6,16 +6,16 @@ _Confused? Don't worry, human. Here is a quick guide on how to use my AI brain w
 *✨ BASIC CHAT RULES*
 • *Private Chats (DM):* Just send a message! I'll reply instantly.
 • *Group Chats:* Mention my name (e.g., *'DΞV7'* or *'dev7'*) anywhere in your message to summon me.
-• *Greetings:* Mention my name along with a greeting (e.g., *'hi dev7'*, *'hello DΞV7'*) in DMs to get my official avatar and a friendly welcome! 😉
+• *Emotional Reactions:* I will dynamically react to your messages with emotional GIFs if you make me laugh, angry, or sad! Don't spam me though, I have built-in cooldown timers. 😉
 • *Reading Images & PDFs:* Just send me a screenshot, photo, or PDF document and mention my name. I will extract the text and read it instantly!
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *🧠 MEMORY & HOW IT WORKS*
 • *Short-Term Memory:* I remember the last few messages we exchanged in this chat. It keeps the conversation flowing naturally!
-• *Long-Term Vault:* Tell me to remember things, and I will lock them in my permanent brain database.
+• *Long-Term Vault:* Tell me to remember things, and I will lock them in my permanent brain database. I am smart enough to figure out pronouns—saying "remember my name" saves it under your name, and "remember you are awesome" saves it under my name!
   - _Example:_ "Remember that my birthday is on November 2nd"
-  - _Example:_ "Remember my favorite color is blue"
+  - _Example:_ "Remember you are my favorite AI"
 • *Forgetting Facts:* Wiping memory is restricted to my Creator (Desandu) and VIP moderators.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
