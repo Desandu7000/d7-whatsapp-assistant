@@ -58,12 +58,12 @@ loadMediaCache();
 
 // ─── Semantic NLP Heuristics ──────────────────────────────
 const HEURISTICS = {
-    greeting: /\b(hi|hii|hiii|hello|hey|yo|sup|hellooo|heyyy|whats up|what's up|greetings|gm|ge|gn|good morning|good afternoon|good evening)\b/i,
-    sad: /\b(sad|crying|cry|depressed|heartbroken|failed|died|lost|broke|hurts|pain|sorry|lonely)\b/i,
-    angry: /\b(angry|mad|pissed|hate|fucking|bullshit|stupid|idiot|annoying|stfu|shut up|trash)\b/i,
-    lovely: /\b(love|beautiful|cute|sweet|amazing|miss you|hug|kiss|handsome|gorgeous|perfect)\b/i,
-    laughing: /\b(haha|hahaha|lmao|lol|rofl|dead|hilarious|funny|lmfao|hehe)\b/i,
-    respect: /\b(king|boss|respect|grind|hustle|success|goat|legend|proud|win|won)\b/i
+    greeting: /\b(hi|hii|hiii|hello|hey|yo|sup|hellooo|heyyy|whats up|what's up|greetings|gm|ge|gn|good morning|good afternoon|good evening|howdy|ayo|ayoo|wassup|wsg|heyo|heyy|heyoo|ello|hihi|namaste|konnichiwa|hola|bonjour|ahoy|bye|goodbye|see ya|cya|later|see you|take care|peace|ttyl|laterz|goodnight|night|nighty|byebye|tata|adios|cheerio|buhbye|catch you later|gotta go|im out|deuces)\b/i,
+    sad: /\b(sad|crying|cry|depressed|heartbroken|failed|died|lost|broke|hurts|pain|sorry|lonely|upset|miserable|devastated|crushed|hopeless|worthless|empty|numb|unhappy|unlucky|suffering|shattered|grief|mourn|mourning|torn|wrecked|gutted|aching|abandoned|rejected|betrayed|broken|messed up|screwed up|wasted|ruined|tragic|pathetic|terrible|awful|horrible|worst|miss him|miss her|miss them|gone forever|never coming back|give up|tired of life|so done|hate myself|i cant)\b/i,
+    angry: /\b(angry|mad|pissed|hate|fucking|bullshit|stupid|idiot|annoying|stfu|shut up|trash|furious|livid|raging|fuming|triggered|wtf|wth|fml|dumbass|asshole|bastard|moron|fool|clown|toxic|disgusting|pathetic|ridiculous|nonsense|garbage|useless|worthless|braindead|screw you|go away|leave me alone|piss off|get lost|drop dead|hukanawa|pakaya|balli|kariya|wesi|pissu|redda|modaya|kunu harpa|thoge amma|umbata hari|naraka|huththa|ponnaya|kellek wage)\b/i,
+    lovely: /\b(love|beautiful|cute|sweet|amazing|miss you|hug|kiss|handsome|gorgeous|perfect|adorable|stunning|lovely|precious|darling|babe|baby|sweetheart|charming|angelic|dreamy|hottie|soulmate|crush|flirty|wink|blushing|heart|hearts|xoxo|muah|smooch|cuddle|snuggle|loveyou|ily|ilysm|prettiest|cutest|sweetest|my everything|my world|queen|goddess|prince|princess|treasure|enchanting|captivating|radiant|irresistible|breathtaking)\b/i,
+    laughing: /\b(haha|hahaha|lmao|lol|rofl|dead|hilarious|funny|lmfao|hehe|hehehe|lolol|lollll|dying|im dead|bruhhh|bruh|wheeze|cackling|screaming|crying laughing|joke|jokes|comedy|clown|meme|savage|ded|💀|xd|xdd|kekw|kek|bahahaha|ahaha|ahahaha|hahaaa|loool|lmaoo|lmaooo|omg im dead|i cant breathe|stop it|too funny|so funny|funniest)\b/i,
+    respect: /\b(king|boss|respect|grind|hustle|success|goat|legend|proud|win|won|congrats|congratulations|well done|nice job|good job|awesome|bravo|kudos|good going|well played|champion|champ|hero|beast|monster|elite|iconic|sigma|alpha|based|unstoppable|dominant|fire|flames|masterpiece|genius|prodigy|slayer|warrior|inspiration|role model|mvp|top tier|world class|unbeatable|salute|props|big ups|gg|wp|lets go|massive w|dub|w king|absolute unit)\b/i
 };
 
 const DISTRESS_PHRASES = /\b(suicide|kill myself|want to die|end it all|can't take it anymore|mental breakdown|hopeless|give up on life)\b/i;
