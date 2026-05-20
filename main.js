@@ -549,7 +549,7 @@ async function handleMessage(msg, sock) {
     );
 
     // In DMs, common greetings trigger the bot automatically
-    const greetingRegex = /\b(hi|hello|hey|yo|sup|hellooo|hiii|heyyy|whats\s*up|what's\s*up|greetings|gm|ge|gn|good\s*morning|good\s*afternoon|good\s*evening)\b/i;
+    const greetingRegex = /\b(hi|hii|hiii|hello|hey|yo|sup|hellooo|hiii|heyyy|whats\s*up|what's\s*up|greetings|gm|ge|gn|good\s*morning|good\s*afternoon|good\s*evening)\b/i;
     if (!isGroup && greetingRegex.test(messageToCheck)) {
         isMentioned = true;
     }
