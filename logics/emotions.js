@@ -2,16 +2,21 @@ import fs from 'fs';
 import path from 'path';
 import * as log from './logger.js';
 
-// Debug bypass state for QA testing
-let debugBypass = false;
+// Debug bypass state for QA testing (per-chat)
+const debugBypassChats = new Set();
 
-export function setDebugBypass(val) {
-    debugBypass = !!val;
-    log.system(`[EMOTION] Debug bypass set to: ${debugBypass}`);
+export function setDebugBypass(chatJid, val) {
+    if (val) {
+        debugBypassChats.add(chatJid);
+        log.system(`[EMOTION] Debug bypass ENABLED for chat: ${chatJid}`);
+    } else {
+        debugBypassChats.delete(chatJid);
+        log.system(`[EMOTION] Debug bypass DISABLED for chat: ${chatJid}`);
+    }
 }
 
-export function getDebugBypass() {
-    return debugBypass;
+export function getDebugBypass(chatJid) {
+    return debugBypassChats.has(chatJid);
 }
 
 // Paths
@@ -79,8 +84,8 @@ const cooldowns = new Map();
 // Tracks recent message counts per chat to determine activity levels
 const activityCache = new Map();
 
-const BASE_COOLDOWN_MS = 7 * 60 * 1000; // 7 mins
-const ACTIVE_COOLDOWN_MS = 14 * 60 * 1000; // 14 mins
+const BASE_COOLDOWN_MS = 5 * 60 * 1000; // 5 mins
+const ACTIVE_COOLDOWN_MS = 10 * 60 * 1000; // 10 mins
 
 function updateActivity(chatJid) {
     const now = Date.now();
@@ -120,6 +125,7 @@ export function getEmotionMedia(emotion) {
 export function evaluateMessage(text, chatJid) {
     const msgCount = updateActivity(chatJid);
     const now = Date.now();
+    const isBypassed = getDebugBypass(chatJid);
 
     // 1. Distress Bypass Check
     if (DISTRESS_PHRASES.test(text)) {
@@ -132,7 +138,7 @@ export function evaluateMessage(text, chatJid) {
     const lastSent = cooldowns.get(chatJid) || 0;
     const requiredCooldown = msgCount > 10 ? ACTIVE_COOLDOWN_MS : BASE_COOLDOWN_MS;
 
-    if (!debugBypass && (now - lastSent < requiredCooldown)) {
+    if (!isBypassed && (now - lastSent < requiredCooldown)) {
         return null;
     }
 
@@ -150,7 +156,7 @@ export function evaluateMessage(text, chatJid) {
     if (!detectedEmotion) return null;
 
     // 4. Probability Roll
-    const chance = debugBypass ? 1.0 : (PROBABILITIES[detectedEmotion] || 0);
+    const chance = isBypassed ? 1.0 : (PROBABILITIES[detectedEmotion] || 0);
     const roll = Math.random();
 
     if (roll <= chance) {

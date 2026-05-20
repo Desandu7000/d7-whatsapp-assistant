@@ -35,11 +35,11 @@ process.on('unhandledRejection', (reason, promise) => {
     log.error('FATAL: Unhandled Promise Rejection!', reason);
 });
 
-/** Pause state for /pause7 command */
-let isPaused = false;
-let pauseTimeout = null;
+/** Pause state for /pause7 command — per chat */
+const pausedChats = new Map(); // chatJid -> timeout handle (or true)
 
-let isTempMemEnabled = true;
+/** Short-term memory toggle — per chat (default: enabled) */
+const memDisabledChats = new Set();
 
 /** Firewall Map: tracks pending LLM generations per chat to prevent Bad MAC errors */
 const activeTriggers = new Map();
@@ -83,7 +83,7 @@ const messageQueue = new TaskQueue();
 import { addShortTerm, getShortTerm, clearShortTerm, clearTempMemory } from './memory/memory.js';
 
 function addToBuffer(chatJid, sender, text) {
-    if (!isTempMemEnabled) return;
+    if (memDisabledChats.has(chatJid)) return;
     addShortTerm(chatJid, sender, text);
 }
 
@@ -254,20 +254,20 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    // /mem7 on|off — Toggle temp memory
+    // /mem7 on|off — Toggle temp memory for this chat
     if (trimmedText.startsWith('/mem7 ')) {
         const mode = trimmedText.split(' ')[1];
-        const canUse = isOwner || (isMod && !isGroup);
+        const canUse = isOwner || isMod;
         if (canUse) {
             if (mode === 'on') {
-                isTempMemEnabled = true;
-                log.cmd(`/mem7 on authorized`);
-                await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🧠 *SHORT-TERM MEMORY ONLINE!* I\'ll track the last few messages. Try not to spam me, yeah? 😉');
+                memDisabledChats.delete(chatJid);
+                log.cmd(`/mem7 on authorized for ${chatJid}`);
+                await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🧠 *SHORT-TERM MEMORY ONLINE!* I\'ll track the last few messages in this chat. Try not to spam me, yeah? 😉');
             } else if (mode === 'off') {
-                isTempMemEnabled = false;
+                memDisabledChats.add(chatJid);
                 clearShortTerm(chatJid);
-                log.cmd(`/mem7 off authorized`);
-                await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🐟 *SHORT-TERM MEMORY WIPED!* I now have the memory span of a goldfish. What were we talking about?');
+                log.cmd(`/mem7 off authorized for ${chatJid}`);
+                await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🐟 *SHORT-TERM MEMORY WIPED!* I now have the memory span of a goldfish in this chat. What were we talking about?');
             }
         } else {
             log.cmd(`/mem7 denied for ${senderName}`);
@@ -280,23 +280,25 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    // /pause7 <minutes> — Pause the bot
+    // /pause7 <minutes> — Pause the bot in this chat
     if (trimmedText.startsWith('/pause7')) {
-        const canUse = isOwner || (isMod && !isGroup);
+        const canUse = isOwner || isMod;
         if (canUse) {
             const parts = text.trim().split(/\s+/);
             if (parts.length === 2 && /^\d+$/.test(parts[1])) {
                 const mins = parseInt(parts[1], 10);
-                log.cmd(`/pause7 authorized — pausing for ${mins} minute(s)`);
-                isPaused = true;
-                if (pauseTimeout) clearTimeout(pauseTimeout);
-                pauseTimeout = setTimeout(() => {
-                    isPaused = false;
-                    log.system(`Pause complete. Resuming message handling.`);
+                log.cmd(`/pause7 authorized for ${chatJid} — pausing for ${mins} minute(s)`);
+                // Clear any existing pause timer for this chat
+                const existing = pausedChats.get(chatJid);
+                if (existing) clearTimeout(existing);
+                const timer = setTimeout(() => {
+                    pausedChats.delete(chatJid);
+                    log.system(`Pause complete for ${chatJid}. Resuming message handling.`);
                 }, mins * 60 * 1000);
+                pausedChats.set(chatJid, timer);
 
                 const resumeTime = new Date(Date.now() + mins * 60 * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🤫 *HIBERNATION MODE ACTIVE!* I'm going to sleep for ${mins} minutes. I'll wake up at ${resumeTime}. Don't miss me too much. 😏`);
+                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🤫 *HIBERNATION MODE ACTIVE!* I'm going to sleep for ${mins} minutes in this chat. I'll wake up at ${resumeTime}. Don't miss me too much. 😏`);
             } else {
                 await wa.sendMessage(chatJid, '[DΞV7-V4.0]: ⚠️ *FORMAT ERROR!* Tell me how many minutes to pause: /pause7 <mins>.');
             }
@@ -375,25 +377,25 @@ async function handleMessage(msg, sock) {
 
     // /gifdebug7 [on|off] — Toggle gif debug mode (VIP Only)
     if (trimmedText.startsWith('/gifdebug7')) {
-        const canUse = isOwner || (isMod && !isGroup);
+        const canUse = isOwner || isMod;
         if (canUse) {
             const parts = trimmedText.split(/\s+/);
             if (parts.length === 2) {
                 const arg = parts[1].toLowerCase();
                 if (arg === 'on') {
-                    emotions.setDebugBypass(true);
-                    log.cmd(`/gifdebug7 enabled by ${senderName}`);
-                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE ON!* Cooldowns disabled. Keyword triggers are now 100% guaranteed to reply with emotion videos! 🔥');
+                    emotions.setDebugBypass(chatJid, true);
+                    log.cmd(`/gifdebug7 enabled by ${senderName} in chat ${chatJid}`);
+                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE ON!* Cooldowns disabled. Keyword triggers are now 100% guaranteed to reply with emotion videos in this chat! 🔥');
                 } else if (arg === 'off') {
-                    emotions.setDebugBypass(false);
-                    log.cmd(`/gifdebug7 disabled by ${senderName}`);
-                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE OFF!* Standard cooldowns and probability curves reactivated. 🛡️');
+                    emotions.setDebugBypass(chatJid, false);
+                    log.cmd(`/gifdebug7 disabled by ${senderName} in chat ${chatJid}`);
+                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE OFF!* Standard cooldowns and probability curves reactivated in this chat. 🛡️');
                 } else {
                     await wa.sendMessage(chatJid, '[DΞV7-V4.0]: ⚠️ *INVALID PARAMETER!* Use: /gifdebug7 [on|off]');
                 }
             } else {
-                const isActive = emotions.getDebugBypass();
-                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE:* ${isActive ? '🟢 ON (No cooldowns, 100% chance)' : '🔴 OFF (Standard cooldowns)'}\n\nTo toggle: /gifdebug7 [on|off]`);
+                const isActive = emotions.getDebugBypass(chatJid);
+                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE FOR THIS CHAT:* ${isActive ? '🟢 ON (No cooldowns, 100% chance)' : '🔴 OFF (Standard cooldowns)'}\n\nTo toggle: /gifdebug7 [on|off]`);
             }
         } else {
             log.cmd(`/gifdebug7 denied for ${senderName}`);
@@ -405,26 +407,22 @@ async function handleMessage(msg, sock) {
     // ─── VIP / QA Commands (Moderator Access) ─────────────────────
     // /diag7, /clear7, /qa7, /checkmem7 — Orchestrated Memory/Diagnostic Commands
     if (trimmedText === '/diag7' || trimmedText === '/clear7' || trimmedText.startsWith('/qa7') || trimmedText === '/checkmem7') {
-        const canUse = isOwner || (isMod && !isGroup);
+        const canUse = isOwner || isMod;
         if (canUse) {
-            log.cmd(`${trimmedText} used by ${senderName}`);
+            log.cmd(`${trimmedText} used by ${senderName} in ${isGroup ? 'group' : 'DM'}`);
             const activeMode = chatModes.get(chatJid) || 'default';
             const response = await routeMessage(msg, chatJid, senderName, text, isOwner, isMod, isGroup, activeMode);
             await wa.sendMessage(chatJid, response);
         } else {
             log.cmd(`${trimmedText} denied for ${senderName}`);
-            if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🛡️ *COMMAND RESTRICTED!* Diagnostics and test suites are DM-only. Don't spam the group! 🤫`);
-            } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Diagnostic logs and memory wipes are VIP-only, and you're not on the guest list. 😏`);
-            }
+            await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Diagnostic logs and memory wipes are VIP-only, and you're not on the guest list. 😏`);
         }
         return;
     }
 
     // /rawsearch7 <query> — QA command to test Google Scraper bypassing LLM
     if (trimmedText.startsWith('/rawsearch7')) {
-        const canUse = isOwner || (isMod && !isGroup);
+        const canUse = isOwner || isMod;
         if (canUse) {
             const commandMatch = text.match(/^\/rawsearch7\s*([\s\S]*)$/i);
             const query = commandMatch ? commandMatch[1].trim() : '';
@@ -445,11 +443,7 @@ async function handleMessage(msg, sock) {
             }
         } else {
             log.cmd(`/rawsearch7 denied for ${senderName}`);
-            if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🛡️ *COMMAND RESTRICTED!* Raw scraping tests are DM-only. Don't spam the group! 🤫`);
-            } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Nice try! Raw scraping tests are VIP-only. 😏`);
-            }
+            await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Nice try! Raw scraping tests are VIP-only. 😏`);
         }
         return;
     }
@@ -465,7 +459,7 @@ async function handleMessage(msg, sock) {
                 return;
             }
 
-            const canUse = isHostVip && !isGroup;
+            const canUse = isHostVip;
             if (canUse) {
                 const mode = parts[1];
                 if (mode === 'off') {
@@ -479,11 +473,7 @@ async function handleMessage(msg, sock) {
                 }
             } else {
                 log.cmd(`/vip7 toggle denied for ${senderName}`);
-                if (isGroup && isHostVip) {
-                    await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🛡️ *COMMAND RESTRICTED!* VIP toggle commands can only be used in Direct Messages, ${senderName}! 🤫`);
-                } else {
-                    await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Nice try! The VIP toggle command is restricted to VIP moderators. 😏`);
-                }
+                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Nice try! The VIP toggle command is restricted to VIP moderators. 😏`);
             }
         } else {
             // General query -> Output Status Command
@@ -492,7 +482,7 @@ async function handleMessage(msg, sock) {
                 await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 👑 *ROLE:* \`CREATOR / OWNER\`\nYou have hardcoded master access to my core systems. 🪐`);
             } else if (isHostVip) {
                 const isActive = !disabledVips.has(senderJid);
-                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🛡️ *ROLE:* \`VIP MODERATOR\`\n*Privilege Status:* ${isActive ? '🟢 ACTIVE' : '🔴 DISABLED ( peasant simulation )'}\n\n_(To toggle your VIP privileges, use /vip7 [on|off] in DMs)_`);
+                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🛡️ *ROLE:* \`VIP MODERATOR\`\n*Privilege Status:* ${isActive ? '🟢 ACTIVE' : '🔴 DISABLED ( peasant simulation )'}\n\n_(To toggle your VIP privileges, use /vip7 [on|off])_`);
             } else {
                 await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 👤 *ROLE:* \`NORMAL USER\`\n*Privilege Status:* ⚪ NO VIP ACCESS\n\nYou do not have moderator permissions. Go ask Desandu if you want clearance! 😉`);
             }
@@ -514,25 +504,27 @@ async function handleMessage(msg, sock) {
 
             // Access check logic:
             // - Owner can change any mode anywhere.
-            // - VIP mods can change any mode in DMs.
-            // - Normal users can change to professional, philosopher, default/reset in DMs.
+            // - VIP mods can change any mode anywhere.
+            // - Normal users can only change in DMs (not groups).
             let isAllowed = false;
             let denialReason = '';
 
-            if (isOwner) {
-                isAllowed = true;
+            if (isOwner || isMod) {
+                // VIPs and Owner: nsfw check only
+                if (requestedMode === 'nsfw' && !isOwner && !isMod) {
+                    isAllowed = false;
+                    denialReason = `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* NSFW mode is exclusive to VIP Mods and my Creator. 🛡️😏`;
+                } else {
+                    isAllowed = true;
+                }
             } else if (isGroup) {
                 isAllowed = false;
-                denialReason = `[DΞV7-V4.0]: 🛡️ *COMMAND RESTRICTED!* Operational modes can only be changed in my DMs! Take it to my DMs, ${senderName}. 🤫`;
+                denialReason = `[DΞV7-V4.0]: 🛡️ *COMMAND RESTRICTED!* Operational modes can only be changed by mentioning me in DMs! 🤫`;
             } else {
-                // In DMs
+                // Regular users in DMs
                 if (requestedMode === 'nsfw') {
-                    if (isMod) {
-                        isAllowed = true;
-                    } else {
-                        isAllowed = false;
-                        denialReason = `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* NSFW mode is exclusive to VIP Mods and my Creator. 🛡️😏`;
-                    }
+                    isAllowed = false;
+                    denialReason = `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* NSFW mode is exclusive to VIP Mods and my Creator. 🛡️😏`;
                 } else {
                     isAllowed = true;
                 }
@@ -618,9 +610,9 @@ async function handleMessage(msg, sock) {
 
     // ─── AI Reply Pipeline ────────────────────────────────────────
 
-    // Pause Check - Only pause AI response generation
-    if (isPaused) {
-        log.debug(`Skipped AI generation: Bot is paused`);
+    // Pause Check - Only pause AI response generation in this chat
+    if (pausedChats.has(chatJid)) {
+        log.debug(`Skipped AI generation: Chat ${chatJid} is paused`);
         return;
     }
 

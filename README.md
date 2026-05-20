@@ -123,22 +123,25 @@ If you want to start, stop, or restart **only** the main bot (without affecting 
 
 ## 💬 Command Reference
 
-### Public Commands (Accessible to Anyone)
+### Public Commands (Works Everywhere, for Everyone)
 * `/help7` — Summons the user manual and help guide.
 * `/updates7` — Prints the latest version release notes to the chat.
 * `/vip7` — Audits your current VIP/Moderator clearance status.
 * `/contact7 <msg>` — Dispatches an urgent alert directly to the Owner's device.
-* `/mode7 [professional|philosopher|reset]` — Changes the active chat mode in DMs.
+* `/mode7 [professional|philosopher|reset]` — Changes the active personality mode for the **current chat** only.
 
-### VIP/Moderator Commands (DM Only)
-* `/mode7 nsfw` — Switches chat mode to NSFW (exclusive to VIPs & Owner).
-* `/clear7` — Wipes short-term, long-term, and summarized memory files for the chat.
-* `/checkmem7` — Views short-term, summary, and long-term memories for the chat.
-* `/diag7` — Displays real-time diagnostic indicators (RAM usage, queue status, latency, active locks).
-* `/pause7 <mins>` — Hibernates AI generation for a set duration.
-* `/mem7 [on|off]` — Toggles short-term memory compilation.
-* `/rawsearch7 <query>` — Runs a raw search request, bypassing the LLM.
+### VIP/Moderator Commands
+> All VIP commands work in **both DMs and Group Chats**. Effects are always scoped to the chat where the command was run.
+
+* `/mode7 nsfw` — Switches chat mode to NSFW for this chat (exclusive to VIPs & Owner).
 * `/vip7 [on|off]` — Simulates normal user privileges for testing.
+* `/pause7 <mins>` — Hibernates AI generation in the **current chat** for a set duration.
+* `/mem7 [on|off]` — Toggles short-term memory tracking in the **current chat**.
+* `/clear7` — Wipes short-term, long-term, and summarized memory files for this chat.
+* `/checkmem7` — Views short-term, summary, and long-term memories for this chat.
+* `/diag7` — Displays real-time diagnostic indicators (RAM usage, queue status, latency, active locks).
+* `/rawsearch7 <query>` — Runs a raw search request, bypassing the LLM.
+* `/gifdebug7 [on|off]` — Disables GIF cooldowns and forces 100% trigger rate in the **current chat**.
 
 ### Owner Commands (Strictly Creator Only)
 * `/logs7 [activity|error|memory|lock]` — Dumps recent lines from system logs.

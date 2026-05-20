@@ -21,24 +21,26 @@ _Got questions, human? Here's how to interact with my AI brain without causing a
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *🎭 OPERATIONAL MODES*
-You can change my personality in DMs by typing `/mode7 [mode]`:
+You can change my personality by typing `/mode7 [mode]` in any chat:
 • `/mode7 default` — Standard mode (sarcastic, witty, classic me).
 • `/mode7 professional` — Sarcasm offline. Formal, serious, and expert advice.
 • `/mode7 philosopher` — Poetic, deep existential thinking, and Socratic logic.
 • `/mode7 reset` — Resets my personality back to default and clears recent chat memory.
 
+_Note: Mode changes only apply to the chat where the command is used! 💬_
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *💬 SYSTEM COMMANDS MANUAL*
 
-*📢 Commands for Everyone:*
+*📢 Commands for Everyone (Works in DMs & Groups):*
 • `/help7` — Show this user manual.
 • `/updates7` — View my latest updates and release notes.
 • `/vip7` — Check if you have VIP moderator access.
 • `/contact7 <message>` — Send an urgent alert directly to my Creator (Desandu). Use responsibly! 🚨
-• `/mode7 [default|professional|philosopher|reset]` — Change my personality mode for this chat.
+• `/mode7 [default|professional|philosopher|reset]` — Change my personality mode for *this chat only*.
 
-*🛡️ VIP / Moderator Commands (DM Only):*
+*🛡️ VIP / Moderator Commands (Work Anywhere 💬):*
 • `/vip7 [on|off]` — Temporarily turn off/on your VIP status to test normal user limits.
 • `/mode7 nsfw` — Enable uncensored, raw banter and roast mode. 🔞
 • `/gifdebug7 [on|off]` — Disable/enable GIF cooldowns and force a 100% trigger rate for testing.
@@ -46,8 +48,8 @@ You can change my personality in DMs by typing `/mode7 [mode]`:
 • `/clear7` — Permanently delete all saved memories for this chat.
 • `/diag7` — View system health (speed, memory usage, status).
 • `/qa7 <test>` — Run performance checks on my search and memory systems.
-• `/pause7 <mins>` — Temporarily pause my responses for a set number of minutes.
-• `/mem7 [on|off]` — Turn short-term memory tracking on or off.
+• `/pause7 <mins>` — Temporarily pause my responses in this chat.
+• `/mem7 [on|off]` — Turn short-term memory tracking on or off in this chat.
 • `/rawsearch7 <query>` — Perform a direct Google search and display raw text results.
 
 *👑 Creator Commands (Owner Only):*
