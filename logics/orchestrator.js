@@ -351,7 +351,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       return `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Memory audits are restricted. My brain is private. 🧠🛡️`;
     }
     log.cmd(`/checkmem7 execution triggered by ${senderName} in ${chatJid}`);
-    
+
     const shortTerm = getShortTerm(chatJid);
     let shortTermStr = '';
     if (shortTerm.length > 0) {
@@ -374,14 +374,14 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
     return `🧠 *[DΞV7-V3.1] MEMORY AUDIT* 🧠\n` +
       `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-      `*⏳ SHORT-TERM ROLLING BUFFER*\n` +
-      `_(Capped at 10 messages for context)_\n` +
+      `*⏳ ROLLING CONVERSATION BUFFER*\n` +
+      `_(Here is what I'm keeping in my head right now)_\n` +
       `${shortTermStr}\n\n` +
-      `*📝 CONSOLIDATED SUMMARY*\n` +
-      `_(Compressed older context)_\n` +
+      `*📝 COMPRESSED MEMORY SUMMARY*\n` +
+      `_(Older context I consolidated so I don't forget)_\n` +
       `${summaryStr}\n\n` +
-      `*💾 LONG-TERM FACTS DATABASE*\n` +
-      `_(Explicitly or autonomously saved facts)_\n` +
+      `*💾 LONG-TERM DATABASE*\n` +
+      `_(Permanent facts I've locked away about you)_\n` +
       `${longTermStr}\n` +
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`;
   }
@@ -439,7 +439,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
       // Notify chat of model-requested sub-search start
       try {
-        await wa.sendMessage(chatJid, `🔎 _DΞV7 Web Scraper: Executing model-requested sub-search for "${subQuery}"..._`);
+        await wa.sendMessage(chatJid, `🔎 *SEARCHING THE WEB!* I'm running an autonomous sub-search for "${subQuery}"... Hang tight! 😉`);
       } catch (e) {
         log.error(`Failed to send sub-search status update: ${e.message}`);
       }

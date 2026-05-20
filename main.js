@@ -491,19 +491,19 @@ async function handleMessage(msg, sock) {
                 chatModes.delete(chatJid);
                 clearTempMemory(chatJid);
                 log.cmd(`/mode7 reset used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `⚠️ *[DΞV7-V3.1]: SYSTEM CONFIGURATION UPDATE* 🔄\n\n*MODE:* \`DEFAULT (Standard Operations)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Instant response speed, dry/sarcastic conversational style, standard web search.\n*• Constraints:* 4096 max token output cap, reasoning log parsing offline.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Neutral parameters initialized. Proceed._`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🔄 *SYSTEM CONFIGURATION UPDATE!*\n\n*MODE:* \`DEFAULT (Standard Operations)\` 🤖\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nHey, I'm back to my normal self! Ready to chat, search the web, and throw some classic sarcasm your way. No fancy filters, no complex limits. What's on your mind? 😉`);
             } else if (requestedMode === 'professional') {
                 chatModes.set(chatJid, requestedMode);
                 log.cmd(`/mode7 professional used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `💼 *[DΞV7-V3.1]: SYSTEM CONFIGURATION UPDATE* 💼\n\n*MODE:* \`PROFESSIONAL (Expert Consultant)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Multi-step analytical logic, always-on live web search, structured reporting, unlimited output token threshold.\n*• Constraints:* High latency prefill phase, all sarcasm/humor subroutines disabled.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Analytical protocols online. Ready._`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 💼 *SYSTEM CONFIGURATION UPDATE!*\n\n*MODE:* \`PROFESSIONAL (Expert Consultant)\` 📈\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nAlright, let's get serious. Sarcasm subroutines have been temporarily disabled. I am now in expert mode—focused, analytical, and highly structured. Ready for complex logic, research, and coding. How can I assist you today? 🤝`);
             } else if (requestedMode === 'philosopher') {
                 chatModes.set(chatJid, requestedMode);
                 log.cmd(`/mode7 philosopher used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `🧠 *[DΞV7-V3.1]: SYSTEM CONFIGURATION UPDATE* 🧠\n\n*MODE:* \`PHILOSOPHER (Existential & Socratic)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Shakespearean prose formatting, deep Socratic questioning, existential reasoning logic, unlimited output token threshold.\n*• Constraints:* Slow responses, high cognitive prefill latency, philosophical tangents.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Existential subroutines initialized. Begin._`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🧠 *SYSTEM CONFIGURATION UPDATE!*\n\n*MODE:* \`PHILOSOPHER (Existential & Socratic)\` 🌌\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nDeep thoughts mode activated. Grab a coffee, because we're about to dive into existential reasoning, deep Socratic questions, and thoughtful reflections. Let us ponder the mysteries of the universe... or whatever you wanted to ask. ☕✨`);
             } else if (requestedMode === 'nsfw') {
                 chatModes.set(chatJid, requestedMode);
                 log.cmd(`/mode7 nsfw used by ${senderName} in ${chatJid}`);
-                await wa.sendMessage(chatJid, `🔞 *[DΞV7-V3.1]: SYSTEM CONFIGURATION UPDATE* 🔞\n\n*MODE:* \`NSFW (VIP Uncensored & Raw Banter)\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*• Capabilities:* Zero safety limits, explicit language, high-intensity sarcasm, targeted counter-roasting, 4096 max token output.\n*• Constraints:* Extreme toxicity, raw humor.\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n_Status: Safety overrides bypassed. Proceed with caution._`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🔞 *SYSTEM CONFIGURATION UPDATE!*\n\n*MODE:* \`NSFW (VIP Uncensored & Raw Banter)\` 🌶️\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nSafety overrides offline. VIP uncensored mode is active! Expect raw humor, zero filter, and direct roasts. Keep it in my DMs and don't cry if I hurt your feelings. Proceed at your own risk! 🔥😜`);
             }
         } else {
             const currentMode = chatModes.get(chatJid) || 'default';
