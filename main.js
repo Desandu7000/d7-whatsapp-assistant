@@ -385,7 +385,7 @@ async function handleMessage(msg, sock) {
                 if (arg === 'on') {
                     emotions.setDebugBypass(chatJid, true);
                     log.cmd(`/gifdebug7 enabled by ${senderName} in chat ${chatJid}`);
-                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE ON!* Cooldowns disabled. Keyword triggers are now 100% guaranteed to reply with emotion videos in this chat! 🔥');
+                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE ON!* Cooldowns disabled. Keyword triggers are now 100% guaranteed to reply with emotion GIFs in this chat! 🔥');
                 } else if (arg === 'off') {
                     emotions.setDebugBypass(chatJid, false);
                     log.cmd(`/gifdebug7 disabled by ${senderName} in chat ${chatJid}`);

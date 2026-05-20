@@ -39,7 +39,7 @@ I will now automatically quote your messages when replying in group chats. It ke
 I now possess a dynamic semantic emotion engine! 
 - **Context-Aware Reactions:** If you send a message, I instantly analyze its semantic tone (e.g. sadness, anger, respect, greeting, etc.) and I may respond with an emotion-specific animated GIF attached to my reply! 
 - **Thinking State:** During long operations like web scraping or document analysis, I will natively send my "Thinking" GIF so you know I'm processing heavy data.
-- **Spam Protection:** I have strict cooldown timers built-in. I won't spam GIFs in busy group chats!
+- **Spam Protection:** I have strict per-chat cooldown timers built-in (2 minutes base, 4 minutes in highly active chats). I won't spam GIFs in busy group chats!
 
 *• 🛡️ Anti-Spam Firewall*
 If everyone starts shouting my name at once, my firewall will kick in to process messages sequentially. If you see a rate-limit alert, just wait your turn! 🙄
