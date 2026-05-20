@@ -312,13 +312,13 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/clear7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V3.1]: Access Denied. Only the Creator and VIP moderators can clear my memories. 🛡️`;
+      return `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Nice try, but only the Creator and VIP moderators can clear my memories. 😏`;
     }
     log.cmd(`/clear7 execution triggered by ${senderName} in ${chatJid}`);
     clearAllMemory(chatJid);
     return isGroup
-      ? `[DΞV7-V3.1] All saved memories for this group have been removed.`
-      : `[DΞV7-V3.1] Memory cleared for this chat.`;
+      ? `[DΞV7-V3.1]: 🧹 *MEMORY CLEARED!* All saved memories for this group have been vaporized. 💥`
+      : `[DΞV7-V3.1]: 🧹 *MEMORY CLEARED!* Everything I knew about this chat is gone. Back to square one. 😉`;
   }
 
   // Route 2: DIAGNOSTICS
@@ -326,7 +326,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/diag7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V3.1]: Access Denied. Diagnostic logs are restricted to the testing suite. 🛡️`;
+      return `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Diagnostic logs are restricted to the testing suite. No spying! 🤫`;
     }
     log.cmd(`/diag7 execution triggered by ${senderName} in ${chatJid}`);
     return runSystemDiagnostics(chatJid, chatMode);
@@ -337,7 +337,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/qa7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V3.1]: Access Denied. VIP QA commands are restricted. 🛡️`;
+      return `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* VIP QA commands are restricted. 🛡️`;
     }
     log.cmd(`/qa7 execution triggered by ${senderName} in ${chatJid} with payload: ${intent.payload}`);
     return await runQaTests(intent.payload, chatJid);
@@ -348,7 +348,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/checkmem7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V3.1]: Access Denied. Memory audits are restricted. 🛡️`;
+      return `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Memory audits are restricted. My brain is private. 🧠🛡️`;
     }
     log.cmd(`/checkmem7 execution triggered by ${senderName} in ${chatJid}`);
     
@@ -401,7 +401,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     data[key] = val;
     saveLongTerm(chatJid, data);
 
-    return `[DΞV7-V3.1]: Got it. I have saved that fact in my long-term memory. 💾\nKey: *${key}*`;
+    return `[DΞV7-V3.1]: 💾 *MEMORY SAVED!* Got it, I've locked that fact in my long-term database.\n🔑 *Key:* \`${key}\` = \`${val}\``;
   }
 
   // Route 5: SEARCH / CHAT

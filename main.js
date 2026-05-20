@@ -225,7 +225,7 @@ async function handleMessage(msg, sock) {
             // We just send the md content as is because we formatted it for WhatsApp
             await wa.sendMessage(chatJid, releaseNotes);
         } catch (e) {
-            await wa.sendMessage(chatJid, '[DΞV7-V3.1]: Could not load release notes.');
+            await wa.sendMessage(chatJid, '[DΞV7-V3.1]: ⚠️ *SYSTEM ERROR!* Could not load release notes. Looks like the developer misplaced them. 🙄');
         }
         return;
     }
@@ -238,19 +238,19 @@ async function handleMessage(msg, sock) {
             if (mode === 'on') {
                 isTempMemEnabled = true;
                 log.cmd(`/mem7 on authorized`);
-                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: *Short-term memory online.* I\'ll track the last few messages. Try not to spam me. 🧠');
+                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: 🧠 *SHORT-TERM MEMORY ONLINE!* I\'ll track the last few messages. Try not to spam me, yeah? 😉');
             } else if (mode === 'off') {
                 isTempMemEnabled = false;
                 clearShortTerm(chatJid);
                 log.cmd(`/mem7 off authorized`);
-                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: *Short-term memory wiped.* I have instant gold-fish brain now. 🐟');
+                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: 🐟 *SHORT-TERM MEMORY WIPED!* I now have the memory span of a goldfish. What were we talking about?');
             }
         } else {
             log.cmd(`/mem7 denied for ${senderName}`);
             if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ Whoa, don't run memory toggles in group chats! Take it to my DMs, ${senderName}.`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ *COMMAND RESTRICTED!* Whoa, don't run memory toggles in group chats! Take it to my DMs, ${senderName}. 🤫`);
             } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Access Denied. Nice try, but you aren't on my VIP list. Go ask Desandu if you want clearance. 🛡️`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Nice try, but you aren't on my VIP list. Go ask Desandu if you want clearance. 😏`);
             }
         }
         return;
@@ -272,16 +272,16 @@ async function handleMessage(msg, sock) {
                 }, mins * 60 * 1000);
 
                 const resumeTime = new Date(Date.now() + mins * 60 * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: *Entering hibernation mode for ${mins} minutes.* I'll wake up at ${resumeTime}. Silent mode active. 🤫`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🤫 *HIBERNATION MODE ACTIVE!* I'm going to sleep for ${mins} minutes. I'll wake up at ${resumeTime}. Don't miss me too much. 😏`);
             } else {
-                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: Wrong format, boss. Tell me how many minutes to pause: /pause7 <mins>.');
+                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: ⚠️ *FORMAT ERROR!* Tell me how many minutes to pause: /pause7 <mins>.');
             }
         } else {
             log.cmd(`/pause7 denied for ${senderName}`);
             if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ Whoa, don't run pause commands in group chats! Take it to my DMs, ${senderName}.`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ *COMMAND RESTRICTED!* Whoa, don't run pause commands in group chats! Take it to my DMs, ${senderName}. 🤫`);
             } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Access Denied. Nice try, but you aren't on my VIP list. Go ask Desandu if you want clearance. 🛡️`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Nice try, but you aren't on my VIP list. Go ask Desandu if you want clearance. 😏`);
             }
         }
         return;
@@ -293,7 +293,7 @@ async function handleMessage(msg, sock) {
         const contactMsg = commandMatch ? commandMatch[1].trim() : '';
 
         if (!contactMsg) {
-            await wa.sendMessage(chatJid, '[DΞV7-V3.1]: Empty message? I can\'t send a blank alert to Desandu. Use: /contact7 <your message>.');
+            await wa.sendMessage(chatJid, '[DΞV7-V3.1]: ⚠️ *EMPTY ALERT!* I can\'t send a blank alert to Desandu. Use: /contact7 <your message>. 🙄');
             return;
         }
 
@@ -308,7 +308,7 @@ async function handleMessage(msg, sock) {
         const ownerMessage = `🚨 *DIRECT CONTACT ALERT* 🚨\nFrom: ${senderName}\nChat: ${chatContext}\n\n*Message:*\n${contactMsg}`;
         await wa.sendMessage(settings.OWNER_JID, ownerMessage);
 
-        await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Alert dispatched! Your message has been pinged directly to Desandu's personal device. 🚨`);
+        await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🚨 *ALERT DISPATCHED!* Your message has been pinged directly to Desandu's personal device. Let's hope he isn't sleeping. 😜`);
         return;
     }
 
@@ -316,7 +316,7 @@ async function handleMessage(msg, sock) {
     if (trimmedText.startsWith('/logs7')) {
         if (!isOwner) {
             log.cmd(`/logs7 denied for unauthorized user: ${senderName}`);
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Access Denied. Logs are restricted to my Creator's eyes only. 🛡️`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Nice try, but logs are restricted to my Creator's eyes only. 🛡️`);
             return;
         }
 
@@ -325,7 +325,7 @@ async function handleMessage(msg, sock) {
         const allowedTypes = ['activity', 'error', 'memory', 'lock'];
 
         if (!allowedTypes.includes(logType)) {
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Invalid log type, Boss. Available logs: ${allowedTypes.join(', ')}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *INVALID PARAMETER!* Pick one of these logs, Boss: ${allowedTypes.join(', ')}`);
             return;
         }
 
@@ -333,7 +333,7 @@ async function handleMessage(msg, sock) {
         const logFilePath = path.resolve(`./logs/${logType}.log`);
 
         if (!fs.existsSync(logFilePath)) {
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Log file not found: ${logType}.log. Maybe no entries yet?`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *FILE NOT FOUND!* Log file \`${logType}.log\` is empty or doesn't exist yet.`);
             return;
         }
 
@@ -341,10 +341,10 @@ async function handleMessage(msg, sock) {
             const content = fs.readFileSync(logFilePath, 'utf-8');
             const lines = content.split('\n').filter(Boolean);
             const recentLines = lines.slice(-25).join('\n');
-            const reply = `[DΞV7-V3.1]: *Recent Logs (${logType}.log)*\n\n\`\`\`\n${recentLines}\n\`\`\``;
+            const reply = `[DΞV7-V3.1]: 📊 *LOGS RETRIEVED!* Recent lines from \`${logType}.log\`:\n\n\`\`\`\n${recentLines}\n\`\`\``;
             await wa.sendMessage(chatJid, reply);
         } catch (e) {
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Error reading logs: ${e.message}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *READ ERROR!* Couldn't fetch logs: ${e.message}`);
         }
         return;
     }
@@ -362,9 +362,9 @@ async function handleMessage(msg, sock) {
         } else {
             log.cmd(`${trimmedText} denied for ${senderName}`);
             if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ Diagnostics and test suites are DM-only. Don't spam the group!`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ *COMMAND RESTRICTED!* Diagnostics and test suites are DM-only. Don't spam the group! 🤫`);
             } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Access Denied. Diagnostic logs and memory wipes are VIP-only, and you're not on the guest list. 🛡️`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Diagnostic logs and memory wipes are VIP-only, and you're not on the guest list. 😏`);
             }
         }
         return;
@@ -378,25 +378,25 @@ async function handleMessage(msg, sock) {
             const query = commandMatch ? commandMatch[1].trim() : '';
 
             if (!query) {
-                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: Give me something to scrape! Use: /rawsearch7 <query>');
+                await wa.sendMessage(chatJid, '[DΞV7-V3.1]: ⚠️ *QUERY REQUIRED!* Give me something to scrape! Use: /rawsearch7 <query> 🙄');
                 return;
             }
 
             log.cmd(`/rawsearch7 used by ${senderName} for: ${query}`);
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🔎 *Bypassing my neural link... scraping raw search results for "${query}"...*`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🔎 *WEB SCRAPING!* Bypassing my neural link... pulling raw search results for "${query}"...`);
 
             try {
                 const searchResults = await performWebSearch(query);
                 await wa.sendMessage(chatJid, searchResults);
             } catch (e) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: The scraper just choked: ${e.message}. Tell Desandu to look at the logs.`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *SCRAPER CRASHED!* The scraper just choked: ${e.message}. Tell Desandu to fix me. 🙄`);
             }
         } else {
             log.cmd(`/rawsearch7 denied for ${senderName}`);
             if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ Raw scraping tests are DM-only. Don't spam the group!`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ *COMMAND RESTRICTED!* Raw scraping tests are DM-only. Don't spam the group! 🤫`);
             } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Nice try! Raw scraping tests are VIP-only. 🛡️`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Nice try! Raw scraping tests are VIP-only. 😏`);
             }
         }
         return;
@@ -405,7 +405,7 @@ async function handleMessage(msg, sock) {
     // /vip7 <on|off> — Toggle VIP status for testing
     if (trimmedText.startsWith('/vip7')) {
         if (isOwner) {
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Nice try, Boss! But you are literally my Creator. You can't toggle VIP mode on yourself, your administrative power is hardcoded into my central core. 👑`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 👑 *ACTION INVALID!* Nice try, Boss! But you are literally my Creator. You can't toggle VIP mode on yourself, your administrative power is hardcoded into my central core. 👑`);
             return;
         }
 
@@ -417,24 +417,24 @@ async function handleMessage(msg, sock) {
                 if (mode === 'off') {
                     disabledVips.add(senderJid);
                     log.cmd(`/vip7 off used by ${senderName}. VIP status disabled.`);
-                    await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🎭 *Power limiter activated.* VIP status disabled. You are now acting as a normal user for QA testing.`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🎭 *POWER LIMITER ACTIVATED!* VIP status disabled. You are now acting as a normal user for QA testing. Enjoy the peasantry. 😉`);
                 } else if (mode === 'on') {
                     disabledVips.delete(senderJid);
                     log.cmd(`/vip7 on used by ${senderName}. VIP status enabled.`);
-                    await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 👑 *Power limits removed.* VIP status restored. Welcome back, Moderator!`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 👑 *POWER LIMITS REMOVED!* VIP status restored. Welcome back, Moderator!`);
                 } else {
-                    await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Invalid argument. Use: */vip7 on* or */vip7 off* to toggle status.`);
+                    await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *INVALID PARAMETER!* Use: */vip7 on* or */vip7 off* to toggle status.`);
                 }
             } else {
                 const isActive = !disabledVips.has(senderJid);
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: VIP status check: ${isActive ? '👑 *ACTIVE (VIP)*' : '🎭 *INACTIVE (Normal User)*'}.\n\nUse: */vip7 off* to act like a normal user, or */vip7 on* to regain admin privileges.`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🔍 *VIP STATUS AUDIT!*\nStatus: ${isActive ? '👑 *ACTIVE (VIP)*' : '🎭 *INACTIVE (Normal User)*'}.\n\nUse */vip7 off* to act like a normal user, or */vip7 on* to regain your privileges.`);
             }
         } else {
             log.cmd(`/vip7 denied for ${senderName}`);
             if (isGroup && isHostVip) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ VIP commands can only be used in Direct Messages, ${senderName}!`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🛡️ *COMMAND RESTRICTED!* VIP commands can only be used in Direct Messages, ${senderName}! 🤫`);
             } else {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Nice try! The VIP toggle command is restricted. 🛡️`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* Nice try! The VIP toggle command is restricted. 😏`);
             }
         }
         return;
@@ -448,7 +448,7 @@ async function handleMessage(msg, sock) {
             const validModes = ['default', 'professional', 'philosopher', 'nsfw', 'reset'];
 
             if (!validModes.includes(requestedMode)) {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Invalid mode. Pick one of these: ${validModes.join(', ')}`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *INVALID MODE!* Pick one of these: ${validModes.join(', ')} 🙄`);
                 return;
             }
 
@@ -463,7 +463,7 @@ async function handleMessage(msg, sock) {
                 isAllowed = true;
             } else if (isGroup) {
                 isAllowed = false;
-                denialReason = `[DΞV7-V3.1]: 🛡️ Operational modes can only be changed in my DMs! Take it to my DMs, ${senderName}.`;
+                denialReason = `[DΞV7-V3.1]: 🛡️ *COMMAND RESTRICTED!* Operational modes can only be changed in my DMs! Take it to my DMs, ${senderName}. 🤫`;
             } else {
                 // In DMs
                 if (requestedMode === 'nsfw') {
@@ -471,7 +471,7 @@ async function handleMessage(msg, sock) {
                         isAllowed = true;
                     } else {
                         isAllowed = false;
-                        denialReason = `[DΞV7-V3.1]: Access Denied. NSFW mode is exclusive to VIP Mods and my Creator. 🛡️`;
+                        denialReason = `[DΞV7-V3.1]: 🚫 *ACCESS DENIED!* NSFW mode is exclusive to VIP Mods and my Creator. 🛡️😏`;
                     }
                 } else {
                     isAllowed = true;
@@ -507,7 +507,7 @@ async function handleMessage(msg, sock) {
             }
         } else {
             const currentMode = chatModes.get(chatJid) || 'default';
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: Current active mode for this chat is: **${currentMode.toUpperCase()}**\n\nTo change, use: /mode7 [professional|philosopher|nsfw|reset]`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: 🔍 *CHAT MODE CONFIGURATION!*\nCurrent active mode for this chat is: **${currentMode.toUpperCase()}**\n\nTo change, use: \`/mode7 [professional|philosopher|nsfw|reset]\``);
         }
         return;
     }
@@ -566,7 +566,7 @@ async function handleMessage(msg, sock) {
     if (pendingCount >= (settings.FIREWALL_LIMIT || 7)) {
         if (!firewallNotified.has(chatJid)) {
             log.system(`Firewall activated for ${chatJid}. Too many concurrent requests.`);
-            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *FIREWALL INITIATED.* Too many incoming mentions at once. I am currently processing earlier messages. Please wait until I reply before mentioning me again!!`);
+            await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *FIREWALL ACTIVATED!* Too many incoming mentions at once. I am currently processing earlier messages. Wait until I finish before mentioning me again, okay? 🙄`);
             firewallNotified.add(chatJid);
         }
         return; // Drop the extra trigger to prevent Baileys Bad MAC crashes
@@ -614,7 +614,7 @@ async function handleMessage(msg, sock) {
         } catch (e) {
             log.error(`Error in sequential message queue: ${e.message}`);
             try {
-                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *Error in queue pipeline:* _Neural link failed to respond properly. Check backend logs._`);
+                await wa.sendMessage(chatJid, `[DΞV7-V3.1]: ⚠️ *PIPELINE FAILURE!* Neural link failed to respond properly. Check backend logs. 🙄`);
             } catch (sendErr) {
                 log.error(`Failed to send error notification to chat: ${sendErr.message}`);
             }
