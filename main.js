@@ -36,6 +36,9 @@ const firewallNotified = new Set();
 const disabledVips = new Set(); // Stores JIDs of VIPs who temporarily disabled their VIP privileges
 const chatModes = new Map(); // Stores active mode per chat (isolated)
 
+// Global regex to identify greetings for trigger checking and avatar responses
+const greetingRegex = /\b(hi|hii|hiii|hello|hey|yo|sup|hellooo|hiii|heyyy|whats\s*up|what's\s*up|greetings|gm|ge|gn|good\s*morning|good\s*afternoon|good\s*evening)\b/i;
+
 // ─── Sequential Task Queue for AI Generation ──────────────────────────
 class TaskQueue {
     constructor() {
@@ -549,7 +552,6 @@ async function handleMessage(msg, sock) {
     );
 
     // In DMs, common greetings trigger the bot automatically
-    const greetingRegex = /\b(hi|hii|hiii|hello|hey|yo|sup|hellooo|hiii|heyyy|whats\s*up|what's\s*up|greetings|gm|ge|gn|good\s*morning|good\s*afternoon|good\s*evening)\b/i;
     if (!isGroup && greetingRegex.test(messageToCheck)) {
         isMentioned = true;
     }
@@ -614,7 +616,6 @@ async function handleMessage(msg, sock) {
             const reply = await routeMessage(msg, chatJid, senderName, displayContent, isOwner, isMod, isGroup, activeMode);
 
             // Detect if this is a greeting
-            const greetingRegex = /\b(hi|hello|hey|yo|sup|hellooo|hiii|heyyy|whats\s*up|what's\s*up|greetings|gm|ge|gn|good\s*morning|good\s*afternoon|good\s*evening)\b/i;
             const isGreeting = greetingRegex.test(messageToCheck);
 
             if (isGreeting) {
