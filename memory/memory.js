@@ -1,5 +1,5 @@
 /**
- * DΞV7 Dual-Stage Memory System (v3.1)
+ * DΞV7 Dual-Stage Memory System (v3.2)
  * 
  * Implements:
  *   - Short-term rolling buffer per chat (max 5 items)
@@ -32,7 +32,7 @@ export function cleanTextForMemory(text) {
   // Strip common triggers and bot name/version formats
   let clean = text.replace(/\[D[ΞE]V7-V[\d.]+\]:/gi, '');
   clean = clean.replace(/\[DEV-V[\d.]+\]/gi, '');
-  clean = clean.replace(/\b(d[ξe]v7-v3.1|d[ξe]v7-v3|d[ξe]v7-v2|d[ξe]v7|dev7|d7|desandu|dessa|desa|desabandu)\b/gi, '');
+  clean = clean.replace(/\b(d[ξe]v7-v3\.2|d[ξe]v7-v3\.1|d[ξe]v7-v3|d[ξe]v7-v2|d[ξe]v7|dev7|d7|desandu|dessa|desa|desabandu)\b/gi, '');
   clean = clean.replace(/\[.*?\]/g, ''); // strip system prompt notes if any
   return clean.trim();
 }

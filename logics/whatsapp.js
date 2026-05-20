@@ -242,6 +242,26 @@ export async function sendMessage(jid, text, options = {}) {
 }
 
 /**
+ * Sends an image message to a chat.
+ */
+export async function sendImage(jid, imagePath, caption = '', options = {}) {
+    if (!sock) throw new Error('WhatsApp not connected');
+    const image = fs.readFileSync(imagePath);
+    const result = await sock.sendMessage(jid, { image, caption }, options);
+
+    if (result && result.key && result.key.id) {
+        sentMessageIds.add(result.key.id);
+
+        if (sentMessageIds.size > 2000) {
+            const arr = Array.from(sentMessageIds);
+            sentMessageIds.clear();
+            arr.slice(1000).forEach(id => sentMessageIds.add(id));
+        }
+    }
+    return result;
+}
+
+/**
  * Checks if a message ID was sent by the bot itself.
  */
 export function isSentByMe(id) {

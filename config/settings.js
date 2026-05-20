@@ -63,6 +63,10 @@ export default {
     MESSAGE_BUFFER_SIZE: 7,      // Recent messages kept in-memory per chat
     FIREWALL_LIMIT: 7,           // Maximum concurrent active pipeline requests per chat
 
+    // ─── Tor Configuration ────────────────────────────────────────────
+    TOR_ENABLED: true,
+    TOR_PROXY_URL: 'socks5h://127.0.0.1:9050', // Set to 'socks5h://127.0.0.1:9150' if using Tor Browser
+
     // ─── LLM Generation Parameters ───────────────────────────────────
     LLM_TEMPERATURE: 0.5,
     LLM_MAX_TOKENS: 4096,

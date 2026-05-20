@@ -6,7 +6,7 @@
  * 
  * Endpoint: http://127.0.0.1:1234/v1/chat/completions
  * 
- * PROMPT SYSTEM (v3.1):
+ * PROMPT SYSTEM (v3.2):
  *   Loads modular prompt rules dynamically from directories:
  *   core/, language/, personality/, technical/, modes/
  *   to reconstruct the context based on current mode and keywords.
@@ -28,7 +28,7 @@ import * as log from './logger.js';
 export async function generateReply(contactName, recentHistory, searchData = null, chatMode = 'default', messageToCheck = '', isMedia = false) {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
-        return '[DΞV7-V3.1]: I am offline. LM Studio URL is missing.';
+        return '[DΞV7-V3.2]: I am offline. LM Studio URL is missing.';
     }
 
     log.system(`Generating reply for: ${contactName} | Mode: ${chatMode.toUpperCase()}`);
@@ -176,7 +176,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
         if (!content) {
             log.warn('Empty response from LM Studio');
-            return '[DΞV7-V3.1]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
+            return '[DΞV7-V3.2]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
         }
 
         // Strip internal <think> reasoning tags so the user only sees the final output
@@ -188,7 +188,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         content = content.replace(/^\[?D[ΞE]V7(?:-V[23](?:\.\d+)?)?\]?:\s*/g, '').trim();
 
         // Enforce canonical prefix
-        content = `[DΞV7-V3.1]: ${content}`;
+        content = `[DΞV7-V3.2]: ${content}`;
 
         log.ai(content.length > 100 ? content.slice(0, 100) + '...' : content);
         return content;
@@ -199,6 +199,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[DΞV7-V3.1]: ⚠️ _Neural link severed... My brain is currently offline. Tell D7 to check the LM Studio server!_';
+        return '[DΞV7-V3.2]: ⚠️ _Neural link severed... My brain is currently offline. Tell D7 to check the LM Studio server!_';
     }
 }
