@@ -373,8 +373,36 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    // ─── VIP / QA Commands (Moderator Access) ─────────────────────
+    // /gifdebug7 [on|off] — Toggle gif debug mode (VIP Only)
+    if (trimmedText.startsWith('/gifdebug7')) {
+        const canUse = isOwner || (isMod && !isGroup);
+        if (canUse) {
+            const parts = trimmedText.split(/\s+/);
+            if (parts.length === 2) {
+                const arg = parts[1].toLowerCase();
+                if (arg === 'on') {
+                    emotions.setDebugBypass(true);
+                    log.cmd(`/gifdebug7 enabled by ${senderName}`);
+                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE ON!* Cooldowns disabled. Keyword triggers are now 100% guaranteed to reply with emotion videos! 🔥');
+                } else if (arg === 'off') {
+                    emotions.setDebugBypass(false);
+                    log.cmd(`/gifdebug7 disabled by ${senderName}`);
+                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE OFF!* Standard cooldowns and probability curves reactivated. 🛡️');
+                } else {
+                    await wa.sendMessage(chatJid, '[DΞV7-V4.0]: ⚠️ *INVALID PARAMETER!* Use: /gifdebug7 [on|off]');
+                }
+            } else {
+                const isActive = emotions.getDebugBypass();
+                await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🎭 *GIF DEBUG MODE:* ${isActive ? '🟢 ON (No cooldowns, 100% chance)' : '🔴 OFF (Standard cooldowns)'}\n\nTo toggle: /gifdebug7 [on|off]`);
+            }
+        } else {
+            log.cmd(`/gifdebug7 denied for ${senderName}`);
+            await wa.sendMessage(chatJid, `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Nice try, but gif debug controls are restricted to VIP Moderators. 😏`);
+        }
+        return;
+    }
 
+    // ─── VIP / QA Commands (Moderator Access) ─────────────────────
     // /diag7, /clear7, /qa7, /checkmem7 — Orchestrated Memory/Diagnostic Commands
     if (trimmedText === '/diag7' || trimmedText === '/clear7' || trimmedText.startsWith('/qa7') || trimmedText === '/checkmem7') {
         const canUse = isOwner || (isMod && !isGroup);

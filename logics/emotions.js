@@ -2,6 +2,18 @@ import fs from 'fs';
 import path from 'path';
 import * as log from './logger.js';
 
+// Debug bypass state for QA testing
+let debugBypass = false;
+
+export function setDebugBypass(val) {
+    debugBypass = !!val;
+    log.system(`[EMOTION] Debug bypass set to: ${debugBypass}`);
+}
+
+export function getDebugBypass() {
+    return debugBypass;
+}
+
 // Paths
 const GIFS_ROOT = path.resolve('./gifs');
 
@@ -23,7 +35,7 @@ function loadMediaCache() {
         if (!fs.existsSync(dirPath)) {
             fs.mkdirSync(dirPath, { recursive: true });
         }
-        
+
         try {
             const files = fs.readdirSync(dirPath).filter(f => f.endsWith('.gif') || f.endsWith('.mp4'));
             mediaCache[emotion] = files;
@@ -65,7 +77,7 @@ const PROBABILITIES = {
 // Tracks timestamp of last emotional GIF sent per chat
 const cooldowns = new Map();
 // Tracks recent message counts per chat to determine activity levels
-const activityCache = new Map(); 
+const activityCache = new Map();
 
 const BASE_COOLDOWN_MS = 7 * 60 * 1000; // 7 mins
 const ACTIVE_COOLDOWN_MS = 14 * 60 * 1000; // 14 mins
@@ -73,14 +85,14 @@ const ACTIVE_COOLDOWN_MS = 14 * 60 * 1000; // 14 mins
 function updateActivity(chatJid) {
     const now = Date.now();
     const data = activityCache.get(chatJid) || { count: 0, lastMessage: now };
-    
+
     // Reset if it's been more than 5 minutes since last message
     if (now - data.lastMessage > 5 * 60 * 1000) {
         data.count = 1;
     } else {
         data.count += 1;
     }
-    
+
     data.lastMessage = now;
     activityCache.set(chatJid, data);
     return data.count;
@@ -94,7 +106,7 @@ function updateActivity(chatJid) {
 export function getEmotionMedia(emotion) {
     const files = mediaCache[emotion];
     if (!files || files.length === 0) return null;
-    
+
     const randomFile = files[Math.floor(Math.random() * files.length)];
     return path.join(GIFS_ROOT, emotion, randomFile);
 }
@@ -108,7 +120,7 @@ export function getEmotionMedia(emotion) {
 export function evaluateMessage(text, chatJid) {
     const msgCount = updateActivity(chatJid);
     const now = Date.now();
-    
+
     // 1. Distress Bypass Check
     if (DISTRESS_PHRASES.test(text)) {
         log.system(`[EMOTION] Severe distress detected in ${chatJid}! Bypassing cooldowns.`);
@@ -119,14 +131,14 @@ export function evaluateMessage(text, chatJid) {
     // 2. Cooldown Check
     const lastSent = cooldowns.get(chatJid) || 0;
     const requiredCooldown = msgCount > 10 ? ACTIVE_COOLDOWN_MS : BASE_COOLDOWN_MS;
-    
-    if (now - lastSent < requiredCooldown) {
+
+    if (!debugBypass && (now - lastSent < requiredCooldown)) {
         return null;
     }
 
     // 3. Heuristic Semantic Scoring
     let detectedEmotion = null;
-    
+
     const checks = ['greeting', 'sad', 'angry', 'lovely', 'laughing', 'respect'];
     for (const emotion of checks) {
         if (HEURISTICS[emotion].test(text)) {
@@ -138,17 +150,17 @@ export function evaluateMessage(text, chatJid) {
     if (!detectedEmotion) return null;
 
     // 4. Probability Roll
-    const chance = PROBABILITIES[detectedEmotion] || 0;
+    const chance = debugBypass ? 1.0 : (PROBABILITIES[detectedEmotion] || 0);
     const roll = Math.random();
-    
+
     if (roll <= chance) {
-        log.system(`[EMOTION] Roll WIN for '${detectedEmotion}' (${(roll*100).toFixed(1)}% <= ${(chance*100).toFixed(1)}%) in ${chatJid}`);
+        log.system(`[EMOTION] Roll WIN for '${detectedEmotion}' (${(roll * 100).toFixed(1)}% <= ${(chance * 100).toFixed(1)}%) in ${chatJid}`);
         const mediaPath = getEmotionMedia(detectedEmotion);
         if (mediaPath) {
             cooldowns.set(chatJid, now);
             return mediaPath;
         }
     }
-    
+
     return null;
 }

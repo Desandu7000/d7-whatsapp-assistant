@@ -41,6 +41,7 @@ You can change my personality in DMs by typing `/mode7 [mode]`:
 *🛡️ VIP / Moderator Commands (DM Only):*
 • `/vip7 [on|off]` — Temporarily turn off/on your VIP status to test normal user limits.
 • `/mode7 nsfw` — Enable uncensored, raw banter and roast mode. 🔞
+• `/gifdebug7 [on|off]` — Disable/enable GIF cooldowns and force a 100% trigger rate for testing.
 • `/checkmem7` — View everything I've remembered about this chat.
 • `/clear7` — Permanently delete all saved memories for this chat.
 • `/diag7` — View system health (speed, memory usage, status).
