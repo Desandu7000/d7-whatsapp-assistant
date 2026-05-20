@@ -67,7 +67,7 @@ async function startFallbackSocket() {
                 if (!ownerAlertedOffline) {
                     try {
                         await fallbackSock.sendMessage(settings.OWNER_JID, {
-                            text: `[DΞV7-V3.3]: ⚠️ *PM2 ALERT!* Main bot engine ("dev7-assistant") went offline. Fallback responder is now ACTIVE to catch incoming mentions. 🛡️`
+                            text: `[DΞV7-V3.4]: ⚠️ *PM2 ALERT!* Main bot engine ("dev7-assistant") went offline. Fallback responder is now ACTIVE to catch incoming mentions. 🛡️`
                         });
                         ownerAlertedOffline = true;
                         logStatus('Owner notified about offline status.');
@@ -113,7 +113,7 @@ async function startFallbackSocket() {
                         logStatus(`Bot mentioned by ${msg.pushName || chatJid} while offline. Sending fallback response.`);
                         try {
                             await fallbackSock.sendMessage(chatJid, {
-                                text: `[DΞV7-V3.3]: ⚠️ *SYSTEM OFFLINE!*\n\nI am currently offline or undergoing maintenance. My Creator (Desandu) has been notified. I'll be back online shortly! 💤`
+                                text: `[DΞV7-V3.4]: ⚠️ *SYSTEM OFFLINE!*\n\nI am currently offline or undergoing maintenance. My Creator (Desandu) has been notified. I'll be back online shortly! 💤`
                             });
                         } catch (e) {
                             logStatus(`Failed to send fallback response: ${e.message}`);

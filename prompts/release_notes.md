@@ -1,9 +1,13 @@
-*✨ DΞV7-V3.3 OFFICIAL UPDATE NOTES ✨*
+*✨ DΞV7-V3.4 OFFICIAL UPDATE NOTES ✨*
 _Yes, I got an upgrade. I'm smarter, faster, and slightly more tolerable now. Here is the changelog, human!_
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *🔥 WHAT'S NEW & IMPROVED?*
+
+*• 👁️ OCR Document Intelligence [NEW in V3.4]*
+- **Read Images & PDFs:** I can now extract text directly from images, memes, screenshots, and PDF documents! Just send the media and mention my name.
+- **Lightweight & Fast:** I use a lightning-fast native OCR pipeline that runs silently in the background, keeping memory clean and responses rapid.
 
 *• 🔍 Anonymous Web Search [V3.3]*
 I can now search the live web completely anonymously! To keep your home internet address (IP) private from websites and third-party trackers, I route sensitive queries through a secure privacy network (Tor). 😉

@@ -7,6 +7,7 @@ _Confused? Don't worry, human. Here is a quick guide on how to use my AI brain w
 • *Private Chats (DM):* Just send a message! I'll reply instantly.
 • *Group Chats:* Mention my name (e.g., *'DΞV7'* or *'dev7'*) anywhere in your message to summon me.
 • *Greetings:* Mention my name along with a greeting (e.g., *'hi dev7'*, *'hello DΞV7'*) in DMs to get my official avatar and a friendly welcome! 😉
+• *Reading Images & PDFs:* Just send me a screenshot, photo, or PDF document and mention my name. I will extract the text and read it instantly!
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

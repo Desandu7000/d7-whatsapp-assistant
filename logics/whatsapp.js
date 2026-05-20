@@ -77,7 +77,7 @@ export async function connectWhatsApp(onMessage) {
 
             // Notify owner of startup
             try {
-                await sendMessage(settings.OWNER_JID, '[DΞV7-V3.3]: 🚀 *SYSTEM ONLINE!* Bot has booted up and is running under PM2.');
+                await sendMessage(settings.OWNER_JID, '[DΞV7-V3.4]: 🚀 *SYSTEM ONLINE!* Bot has booted up and is running under PM2.');
             } catch (e) {
                 log.error(`Failed to send system startup notification: ${e.message}`);
             }
@@ -148,6 +148,7 @@ export function detectMediaType(msg) {
     const m = msg.message;
     if (!m) return null;
 
+    if (m.viewOnceMessage || m.viewOnceMessageV2 || m.viewOnceMessageV2Extension) return '[View-Once Media]';
     if (m.audioMessage || m.pttMessage) return '[Voice Note]';
     if (m.videoMessage) return '[Video]';
     if (m.stickerMessage) return '[Sticker]';

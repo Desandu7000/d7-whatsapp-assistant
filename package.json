@@ -1,6 +1,6 @@
 {
   "name": "dev7-whatsapp-assistant",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "DΞV7 — Event-driven WhatsApp AI Assistant powered by Baileys & LM Studio",
   "main": "main.js",
   "type": "module",
@@ -15,10 +15,12 @@
     "cheerio": "^1.2.0",
     "duck-duck-scrape": "^2.2.7",
     "googlethis": "^1.8.0",
+    "pdf-parse": "^2.4.5",
     "pino": "^9.6.0",
     "pm2": "^7.0.1",
     "qrcode-terminal": "^0.12.0",
-    "socks-proxy-agent": "^10.0.0"
+    "socks-proxy-agent": "^10.0.0",
+    "tesseract.js": "^7.0.0"
   },
   "engines": {
     "node": ">=18.0.0"
