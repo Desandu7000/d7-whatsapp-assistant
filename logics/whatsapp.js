@@ -62,7 +62,7 @@ export async function connectWhatsApp(onMessage) {
     });
 
     // ─── Connection State Handler ─────────────────────────────────
-    sock.ev.on('connection.update', (update) => {
+    sock.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {

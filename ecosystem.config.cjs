@@ -5,7 +5,7 @@
 module.exports = {
   apps: [
     {
-      name: 'dev7-assistant',
+      name: 'dev7-v3',
       script: 'main.js',
       watch: false,
       autorestart: true,
@@ -25,6 +25,15 @@ module.exports = {
       env: {
         NODE_ENV: 'production'
       }
+    },
+    {
+      name: 'tor-proxy',
+      script: 'C:/Users/Desan/Downloads/tor-expert-bundle-windows-x86_64-15.0.14/tor/tor.exe',
+      cwd: 'C:/Users/Desan/Downloads/tor-expert-bundle-windows-x86_64-15.0.14/tor',
+      interpreter: 'none',
+      watch: false,
+      autorestart: true,
+      restart_delay: 5000
     }
   ]
 };

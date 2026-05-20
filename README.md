@@ -92,11 +92,26 @@ For best results, use **`DeepSeek-R1-Distill-Llama-8B`** or **`Qwen-2.5-Coder-7B
 4. Drag the **GPU Offload** slider to **`Max`** (100% offload).
 5. Start the local server.
 
-### 4. Boot the Assistant
+### 4. Boot All Services (Tor, Main Bot, Monitor) under PM2
+You can start all three services simultaneously using the PM2 ecosystem configuration:
 ```bash
-node main.js
+pm2 start ecosystem.config.cjs
 ```
-Scan the QR code printed in the terminal with your WhatsApp Link Devices option to connect.
+This registers the three processes in PM2:
+* **`dev7-v3`** (the main WhatsApp bot)
+* **`dev7-monitor`** (the background status monitor & failover agent)
+* **`tor-proxy`** (the secure search privacy network)
+
+### 5. Process Persistence & Management
+Save the process list so they automatically reboot with Windows:
+```bash
+pm2 save
+```
+
+If you want to start, stop, or restart **only** the main bot (without affecting Tor or the Monitor):
+* `pm2 stop dev7-v3`
+* `pm2 start dev7-v3`
+* `pm2 restart dev7-v3`
 
 ---
 
