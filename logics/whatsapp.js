@@ -251,11 +251,27 @@ export async function sendMessage(jid, text, options = {}) {
 
 /**
  * Sends a video or GIF to a chat.
+ * We provide a minimal jpegThumbnail to prevent Baileys from spawning
+ * ffmpeg (which causes a flashing terminal window on Windows).
  */
+// Minimal 1x1 white JPEG (smallest valid JPEG possible)
+const EMPTY_THUMB = Buffer.from(
+    '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsM' +
+    'DhEQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQU' +
+    'FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/' +
+    'EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AKwA//9k=',
+    'base64'
+);
+
 export async function sendVideo(jid, videoPath, caption = '', options = {}) {
     if (!sock) throw new Error('WhatsApp not connected');
     const video = fs.readFileSync(videoPath);
-    const result = await sock.sendMessage(jid, { video, caption, gifPlayback: options.gifPlayback || false }, options);
+    const result = await sock.sendMessage(jid, {
+        video,
+        caption,
+        gifPlayback: options.gifPlayback || false,
+        jpegThumbnail: EMPTY_THUMB
+    }, options);
 
     if (result && result.key && result.key.id) {
         sentMessageIds.add(result.key.id);
