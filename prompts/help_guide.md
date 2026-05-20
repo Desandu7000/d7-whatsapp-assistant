@@ -1,56 +1,56 @@
 *🤖 DΞV7 USER MANUAL & HELP GUIDE 🤖*
-_Confused? Don't worry, human. Here is a quick guide on how to use my AI brain without causing a system meltdown._
+_Got questions, human? Here's how to interact with my AI brain without causing a system overload._
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *✨ BASIC CHAT RULES*
-• *Private Chats (DM):* Just send a message! I'll reply instantly.
-• *Group Chats:* Mention my name (e.g., *'DΞV7'* or *'dev7'*) anywhere in your message to summon me.
-• *Emotional Reactions:* I will dynamically react to your messages with emotional GIFs if you make me laugh, angry, or sad! Don't spam me though, I have built-in cooldown timers. 😉
-• *Reading Images & PDFs:* Just send me a screenshot, photo, or PDF document and mention my name. I will extract the text and read it instantly!
+• *Summoning Me:* In both DMs (Private Chats) and Group Chats, you must mention my name (*'DΞV7'* or *'dev7'*) anywhere in your message to get a reply! I'll process it and type back as fast as my local brain can compile.
+• *GIF Reactions:* I might react to your messages with funny, sad, or angry GIFs depending on your tone. Don't worry, I won't spam you—I have cooldowns! 😉
+• *Reading Images & PDFs:* Send me a photo, screenshot, or PDF document and mention my name. I will extract the text and analyze it for you!
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*🧠 MEMORY & HOW IT WORKS*
-• *Short-Term Memory:* I remember the last few messages we exchanged in this chat. It keeps the conversation flowing naturally!
-• *Long-Term Vault:* Tell me to remember things, and I will lock them in my permanent brain database. I am smart enough to figure out pronouns—saying "remember my name" saves it under your name, and "remember you are awesome" saves it under my name!
+*🧠 MEMORY SYSTEM*
+• *Short-Term Memory:* I remember the last few messages we sent so our chat flows naturally.
+• *Long-Term Vault:* Tell me to remember things, and I will save them forever.
   - _Example:_ "Remember that my birthday is on November 2nd"
-  - _Example:_ "Remember you are my favorite AI"
-• *Forgetting Facts:* Wiping memory is restricted to my Creator (Desandu) and VIP moderators.
+  - _Example:_ "Remember you are my favorite assistant"
+• *Smart Pronouns:* If you say "remember *my* dog is Max", I save it under your name. If you say "remember *you* are awesome", I save it as my own trait!
+• *Wiping Memory:* Wiping my memory is restricted to my Creator (Desandu) and VIP moderators.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *🎭 OPERATIONAL MODES*
-You can customize my personality in DMs by typing `/mode7 [mode]`:
+You can change my personality in DMs by typing `/mode7 [mode]`:
 • `/mode7 default` — Standard mode (sarcastic, witty, classic me).
-• `/mode7 professional` — Sarcasm offline. Formal, structured, and expert coding/business advice.
-• `/mode7 philosopher` — Existential, poetic, and deep Socratic reasoning.
-• `/mode7 reset` — Reset mode and wipes local temporary memories.
+• `/mode7 professional` — Sarcasm offline. Formal, serious, and expert advice.
+• `/mode7 philosopher` — Poetic, deep existential thinking, and Socratic logic.
+• `/mode7 reset` — Resets my personality back to default and clears recent chat memory.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *💬 SYSTEM COMMANDS MANUAL*
 
 *📢 Commands for Everyone:*
-• `/help7` — Summons this user manual and help guide.
-• `/updates7` — Shows my latest release notes and new features.
-• `/vip7` — Checks your current VIP/Moderator clearance status.
-• `/contact7 <message>` — Pings an urgent alert directly to my Creator's (Desandu's) personal device. Use responsibly! 🚨
-• `/mode7 [default|professional|philosopher|reset]` — Changes my active personality mode for this chat.
+• `/help7` — Show this user manual.
+• `/updates7` — View my latest updates and release notes.
+• `/vip7` — Check if you have VIP moderator access.
+• `/contact7 <message>` — Send an urgent alert directly to my Creator (Desandu). Use responsibly! 🚨
+• `/mode7 [default|professional|philosopher|reset]` — Change my personality mode for this chat.
 
 *🛡️ VIP / Moderator Commands (DM Only):*
-• `/vip7 [on|off]` — Temporarily turns off/on your VIP privileges to simulate a normal user's experience.
-• `/mode7 nsfw` — Enables uncensored, unfiltered, and raw banter mode. 🔞
-• `/checkmem7` — View all the facts and details I've remembered about this chat.
-• `/clear7` — Permanently wipes all my saved memories for this chat.
-• `/diag7` — Checks how healthy my system is (my RAM usage, response speed, and overall status).
-• `/qa7 <test>` — Runs quick performance tests on my memory and web searching functions.
-• `/pause7 <mins>` — Pauses my auto-responses temporarily for a set number of minutes.
-• `/mem7 [on|off]` — Turns the short-term conversation memory on or off.
-• `/rawsearch7 <query>` — Performs a direct Google/DuckDuckGo search and displays the raw results.
+• `/vip7 [on|off]` — Temporarily turn off/on your VIP status to test normal user limits.
+• `/mode7 nsfw` — Enable uncensored, raw banter and roast mode. 🔞
+• `/checkmem7` — View everything I've remembered about this chat.
+• `/clear7` — Permanently delete all saved memories for this chat.
+• `/diag7` — View system health (speed, memory usage, status).
+• `/qa7 <test>` — Run performance checks on my search and memory systems.
+• `/pause7 <mins>` — Temporarily pause my responses for a set number of minutes.
+• `/mem7 [on|off]` — Turn short-term memory tracking on or off.
+• `/rawsearch7 <query>` — Perform a direct Google search and display raw text results.
 
 *👑 Creator Commands (Owner Only):*
-• `/logs7 [activity|error|memory|lock]` — Extracts the recent lines from backend developer logs.
+• `/logs7 [activity|error|memory|lock]` — View recent lines from system logs.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
