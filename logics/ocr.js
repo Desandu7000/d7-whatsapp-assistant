@@ -4,7 +4,9 @@ import crypto from 'crypto';
 import pkgBaileys from '@whiskeysockets/baileys';
 const { downloadMediaMessage } = pkgBaileys;
 import Tesseract from 'tesseract.js';
-import pdfParse from 'pdf-parse';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const pdfParse = require('pdf-parse');
 import * as log from './logger.js';
 import pino from 'pino';
 

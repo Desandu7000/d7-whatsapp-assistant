@@ -2,15 +2,13 @@
  * PM2 Process Monitor & Fallback WhatsApp Responder for DΞV7 WhatsApp Assistant.
  * 
  * Functions:
- *   1. Polls the PM2 daemon to check status of "dev7-assistant" or "dev7-v3".
+ *   1. Polls the PM2 daemon to check status of "dev7-v4".
  *   2. If the main bot is offline/stopped, spins up a fallback WhatsApp socket.
  *   3. The fallback responder alerts the owner and auto-replies to users mentioning the bot that it is offline.
  *   4. Instantly shuts down the fallback socket when the main process comes back online/launching.
  */
 
-import pkgBaileys from '@whiskeysockets/baileys';
-const makeWASocket = pkgBaileys.default || pkgBaileys;
-const { useMultiFileAuthState } = pkgBaileys;
+import makeWASocket, { useMultiFileAuthState, fetchLatestBaileysVersion } from '@whiskeysockets/baileys';
 
 import pino from 'pino';
 import fs from 'fs';
@@ -48,11 +46,13 @@ async function startFallbackSocket() {
 
     try {
         const { state, saveCreds } = await useMultiFileAuthState(settings.SESSIONS_DIR);
+        const { version } = await fetchLatestBaileysVersion();
 
         fallbackSock = makeWASocket({
+            version,
             auth: state,
             logger: pino({ level: 'silent' }),
-            browser: ['DΞV7 Monitor Fallback', 'Chrome', '120.0.0'],
+            browser: ['DΞV7 Assistant', 'Chrome', '120.0.0'],
             generateHighQualityLinkPreview: false,
             syncFullHistory: false,
         });
@@ -67,7 +67,7 @@ async function startFallbackSocket() {
                 if (!ownerAlertedOffline) {
                     try {
                         await fallbackSock.sendMessage(settings.OWNER_JID, {
-                            text: `[DΞV7-V4.0]: ⚠️ *PM2 ALERT!* Main bot engine ("dev7-assistant") went offline. Fallback responder is now ACTIVE to catch incoming mentions. 🛡️`
+                            text: `[DΞV7-V4.0]: 🚨 *SYSTEM CRASH!* Boss, my main neural link just went dark! 💀 Don't panic, my Fallback protocol is holding the line. Better check the PM2 logs though! 🛠️`
                         });
                         ownerAlertedOffline = true;
                         logStatus('Owner notified about offline status.');
@@ -78,7 +78,9 @@ async function startFallbackSocket() {
             }
 
             if (connection === 'close') {
-                logStatus('Fallback WhatsApp Responder connection closed.');
+                const reason = update.lastDisconnect?.error?.message || update.lastDisconnect?.error || 'Unknown';
+                const statusCode = update.lastDisconnect?.error?.output?.statusCode || 'No status code';
+                logStatus(`Fallback WhatsApp Responder connection closed. Reason: ${reason}, Code: ${statusCode}`);
                 fallbackSock = null;
                 fallbackConnecting = false;
             }
@@ -91,10 +93,14 @@ async function startFallbackSocket() {
             for (const msg of messages) {
                 if (msg.key.fromMe) continue;
 
-                // Extract message text
-                const text = msg.message?.conversation || 
-                             msg.message?.extendedTextMessage?.text || 
-                             msg.message?.imageMessage?.caption || 
+                // Extract message text (handling ephemeral messages too)
+                let m = msg.message;
+                if (m?.ephemeralMessage) {
+                    m = m.ephemeralMessage.message;
+                }
+                const text = m?.conversation || 
+                             m?.extendedTextMessage?.text || 
+                             m?.imageMessage?.caption || 
                              '';
                 const messageToCheck = text.toLowerCase();
 
@@ -113,7 +119,7 @@ async function startFallbackSocket() {
                         logStatus(`Bot mentioned by ${msg.pushName || chatJid} while offline. Sending fallback response.`);
                         try {
                             await fallbackSock.sendMessage(chatJid, {
-                                text: `[DΞV7-V4.0]: ⚠️ *SYSTEM OFFLINE!*\n\nI am currently offline or undergoing maintenance. My Creator (Desandu) has been notified. I'll be back online shortly! 💤`
+                                text: `[DΞV7-V4.0]: ⚠️ *SYSTEM OFFLINE!* \n\nMy main brain is currently offline taking a nap (or my Creator broke something). 🙄 Desandu has been notified. I'll be back online to roast you shortly! 💤`
                             });
                         } catch (e) {
                             logStatus(`Failed to send fallback response: ${e.message}`);
@@ -169,11 +175,11 @@ function monitorProcess() {
             return;
         }
 
-        const botProcess = list.find(p => p.name === 'dev7-assistant' || p.name === 'dev7-v3');
+        const botProcess = list.find(p => p.name === 'dev7-v4');
 
         if (!botProcess) {
             if (lastStatus !== 'NOT_FOUND') {
-                logStatus('[WARN] DΞV7 Assistant process not found in PM2 list!');
+                logStatus('[WARN] DΞV7-V4 process not found in PM2 list!');
                 lastStatus = 'NOT_FOUND';
             }
             startFallbackSocket();

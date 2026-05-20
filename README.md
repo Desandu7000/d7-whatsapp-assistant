@@ -104,7 +104,7 @@ You can start all three services simultaneously using the PM2 ecosystem configur
 pm2 start ecosystem.config.cjs
 ```
 This registers the three processes in PM2:
-* **`dev7-v3`** (the main WhatsApp bot)
+* **`dev7-v4`** (the main WhatsApp bot)
 * **`dev7-monitor`** (the background status monitor & failover agent)
 * **`tor-proxy`** (the secure search privacy network)
 
@@ -115,9 +115,9 @@ pm2 save
 ```
 
 If you want to start, stop, or restart **only** the main bot (without affecting Tor or the Monitor):
-* `pm2 stop dev7-v3`
-* `pm2 start dev7-v3`
-* `pm2 restart dev7-v3`
+* `pm2 stop dev7-v4`
+* `pm2 start dev7-v4`
+* `pm2 restart dev7-v4`
 
 ---
 

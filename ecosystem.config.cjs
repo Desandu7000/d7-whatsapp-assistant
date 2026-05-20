@@ -5,7 +5,7 @@
 module.exports = {
   apps: [
     {
-      name: 'dev7-v3',
+      name: 'dev7-v4',
       script: 'main.js',
       watch: false,
       autorestart: true,

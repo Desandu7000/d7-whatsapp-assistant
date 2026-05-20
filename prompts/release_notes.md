@@ -44,9 +44,9 @@ I now possess a dynamic semantic emotion engine!
 *• 🛡️ Anti-Spam Firewall*
 If everyone starts shouting my name at once, my firewall will kick in to process messages sequentially. If you see a rate-limit alert, just wait your turn! 🙄
 
-*• 📢 PM2 Watcher & Failover Responder [NEW]*
-- **Real-Time Lifecycle Alerts:** I will now send a WhatsApp notification to the owner whenever I boot up (`🚀 SYSTEM ONLINE`) or when I'm shutting down or restarting (`🛑 SYSTEM OFFLINE`).
-- **High-Availability Failover:** If the main bot goes offline for any reason (crashes, system reboot, or manually stopped), my background monitor process will automatically start a fallback responder to listen for mentions. Anyone who tries to mention me while I'm down will receive a polite offline notification (`⚠️ SYSTEM OFFLINE`) so they aren't left in the dark!
+*• 📢 Backup System & Active Alerts [NEW in V4.0]*
+- **Active Notifications:** I will now let my Creator (Desandu) know immediately whenever I start up or go offline so he can keep me running smoothly.
+- **Auto-Reply Backup:** If my main engine ever goes down or crashes, a secondary backup system takes over instantly to catch your mentions and reply with a sarcastic warning (`⚠️ SYSTEM OFFLINE! My main brain is taking a nap...`) instead of leaving you on read! 💤
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
