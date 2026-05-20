@@ -1,5 +1,5 @@
 /**
- * DΞV7 Central Orchestrator & Tool Router (v3.0)
+ * DΞV7 Central Orchestrator & Tool Router (v3.1)
  * 
  * Manages conversation pipeline flow:
  *   - Intent analysis (chat, web search, diagnostic, QA, memory saving)
@@ -78,6 +78,11 @@ export function analyzeIntent(messageText, chatMode) {
     return { type: 'QA_TEST', payload: messageText };
   }
 
+  // Check memory command
+  if (textLower === '/checkmem7') {
+    return { type: 'CHECK_MEMORY' };
+  }
+
   // Explicit Save Intent: "remember this: ...", "remember that ...", "save this: ..."
   const savePatterns = [
     /\b(?:remember\s+this|save\s+this)\s*:\s*(.+)$/i,
@@ -137,8 +142,8 @@ async function triggerBackgroundSummarization(chatJid) {
 export function performSelfCheck(replyText, chatMode) {
   // 1. Prefix Enforcer
   let cleanReply = replyText;
-  if (!cleanReply.startsWith('[DΞV7-V3]')) {
-    cleanReply = `[DΞV7-V3]: ${cleanReply.replace(/^\[?D[ΞE]V7(?:-V\d+)?\]?:\s*/i, '')}`;
+  if (!cleanReply.startsWith('[DΞV7-V3.1]')) {
+    cleanReply = `[DΞV7-V3.1]: ${cleanReply.replace(/^\[?D[ΞE]V7(?:-V\d+)?\]?:\s*/i, '')}`;
   }
 
   // 2. Sinhala Leakage Check (detect Sinhala unicode block U+0D80 to U+0DFF)
@@ -151,7 +156,7 @@ export function performSelfCheck(replyText, chatMode) {
   // 3. System Leakage check
   if (cleanReply.includes('systemPrompt') || cleanReply.includes('loadPrompt') || cleanReply.includes('[CRITICAL SECURITY OVERRIDE]')) {
     log.warn(`[SelfCheck] System/prompt leakage detected. Intercepting response.`);
-    cleanReply = `[DΞV7-V3]: Sorry, I encountered a security pipeline verification issue. Let me focus on the chat.`;
+    cleanReply = `[DΞV7-V3.1]: Sorry, I encountered a security pipeline verification issue. Let me focus on the chat.`;
   }
 
   return cleanReply;
@@ -176,7 +181,7 @@ export function runSystemDiagnostics(chatJid, chatMode) {
   const estLongTermTokens = Math.round(JSON.stringify(longTerm).length / 4);
   const estSummaryTokens = Math.round((summary.summary || '').length / 4);
 
-  return `📊 *[DΞV7-V3] SYSTEM DIAGNOSTICS* 📊\n` +
+  return `📊 *[DΞV7-V3.1] SYSTEM DIAGNOSTICS* 📊\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `*⚡ RUNTIME METRICS*\n` +
     `• *Uptime:* ${uptimeStr}\n` +
@@ -220,13 +225,13 @@ async function runQaTests(payload, chatJid) {
         saveLongTerm(chatJid, data);
         const passDelete = loadLongTerm(chatJid)[testKey] === undefined;
 
-        return `[DΞV7-V3] *QA SUITE: MEMORY TEST*\n\n` +
+        return `[DΞV7-V3.1] *QA SUITE: MEMORY TEST*\n\n` +
           `• Write Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Retrieve Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Clear Key: ${passDelete ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
           `Result: ${passSave && passDelete ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[DΞV7-V3] *QA SUITE: MEMORY TEST FAILED* - ${e.message}`;
+        return `[DΞV7-V3.1] *QA SUITE: MEMORY TEST FAILED* - ${e.message}`;
       }
     }
     case 'search': {
@@ -234,13 +239,13 @@ async function runQaTests(payload, chatJid) {
         const start = Date.now();
         const res = await performWebSearch('Colombo weather');
         const elapsed = Date.now() - start;
-        return `[DΞV7-V3] *QA SUITE: SEARCH TEST*\n\n` +
+        return `[DΞV7-V3.1] *QA SUITE: SEARCH TEST*\n\n` +
           `• Query: Colombo weather\n` +
           `• Bytes returned: ${res.length} bytes\n` +
           `• Duration: ${elapsed}ms\n\n` +
           `Result: ${res.length > 0 ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[DΞV7-V3] *QA SUITE: SEARCH TEST FAILED* - ${e.message}`;
+        return `[DΞV7-V3.1] *QA SUITE: SEARCH TEST FAILED* - ${e.message}`;
       }
     }
     case 'reasoning': {
@@ -249,13 +254,13 @@ async function runQaTests(payload, chatJid) {
         const res = await generateReply('QA Tester', 'Hi', 'Reasoning Test', 'professional', 'Reasoning Test', false);
         const elapsed = Date.now() - start;
         const noThinkTags = !res.includes('<think>') && !res.includes('</think>');
-        return `[DΞV7-V3] *QA SUITE: REASONING TEST*\n\n` +
+        return `[DΞV7-V3.1] *QA SUITE: REASONING TEST*\n\n` +
           `• Stripping Verification: ${noThinkTags ? '🟢 PASSED (Stripped)' : '🔴 FAILED'}\n` +
-          `• Reply Prefix Check: ${res.startsWith('[DΞV7-V3]') ? '🟢 PASSED' : '🔴 FAILED'}\n` +
+          `• Reply Prefix Check: ${res.startsWith('[DΞV7-V3.1]') ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Duration: ${elapsed}ms\n\n` +
           `Result: ${noThinkTags ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[DΞV7-V3] *QA SUITE: REASONING TEST FAILED* - ${e.message}`;
+        return `[DΞV7-V3.1] *QA SUITE: REASONING TEST FAILED* - ${e.message}`;
       }
     }
     case 'lock': {
@@ -263,7 +268,7 @@ async function runQaTests(payload, chatJid) {
       const isLockedCheck = isLocked(chatJid);
       releaseLock(chatJid);
       const isUnlockedCheck = !isLocked(chatJid);
-      return `[DΞV7-V3] *QA SUITE: LOCK TEST*\n\n` +
+      return `[DΞV7-V3.1] *QA SUITE: LOCK TEST*\n\n` +
         `• Acquire Lock: ${isLockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n` +
         `• Release Lock: ${isUnlockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
         `Result: ${isLockedCheck && isUnlockedCheck ? '*SUCCESS*' : '*FAILED*'}`;
@@ -273,17 +278,17 @@ async function runQaTests(payload, chatJid) {
         const start = Date.now();
         const res = await axios.get(settings.LM_STUDIO_URL.replace('/chat/completions', '/models'), { timeout: 3000 });
         const elapsed = Date.now() - start;
-        return `[DΞV7-V3] *QA SUITE: LATENCY TEST*\n\n` +
+        return `[DΞV7-V3.1] *QA SUITE: LATENCY TEST*\n\n` +
           `• LM Studio status: 🟢 ONLINE\n` +
           `• Latency: ${elapsed}ms\n\n` +
           `Result: *SUCCESS*`;
       } catch (e) {
-        return `[DΞV7-V3] *QA SUITE: LATENCY TEST FAILED* - ${e.message}`;
+        return `[DΞV7-V3.1] *QA SUITE: LATENCY TEST FAILED* - ${e.message}`;
       }
     }
     case 'list':
     default: {
-      return `[DΞV7-V3] *DΞV7 VIP QA INTERNAL TESTING SUITE*\n\n` +
+      return `[DΞV7-V3.1] *DΞV7 VIP QA INTERNAL TESTING SUITE*\n\n` +
         `Available simulated tests:\n` +
         `• */qa7 memory* - Test Long-term save, load, and clear pipeline\n` +
         `• */qa7 search* - Validate DuckDuckGo scraper execution and timing\n` +
@@ -307,13 +312,13 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/clear7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V3]: Access Denied. Only the Creator and VIP moderators can clear my memories. 🛡️`;
+      return `[DΞV7-V3.1]: Access Denied. Only the Creator and VIP moderators can clear my memories. 🛡️`;
     }
     log.cmd(`/clear7 execution triggered by ${senderName} in ${chatJid}`);
     clearAllMemory(chatJid);
     return isGroup
-      ? `[DΞV7-V3] All saved memories for this group have been removed.`
-      : `[DΞV7-V3] Memory cleared for this chat.`;
+      ? `[DΞV7-V3.1] All saved memories for this group have been removed.`
+      : `[DΞV7-V3.1] Memory cleared for this chat.`;
   }
 
   // Route 2: DIAGNOSTICS
@@ -321,7 +326,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/diag7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V3]: Access Denied. Diagnostic logs are restricted to the testing suite. 🛡️`;
+      return `[DΞV7-V3.1]: Access Denied. Diagnostic logs are restricted to the testing suite. 🛡️`;
     }
     log.cmd(`/diag7 execution triggered by ${senderName} in ${chatJid}`);
     return runSystemDiagnostics(chatJid, chatMode);
@@ -332,10 +337,53 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/qa7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V3]: Access Denied. VIP QA commands are restricted. 🛡️`;
+      return `[DΞV7-V3.1]: Access Denied. VIP QA commands are restricted. 🛡️`;
     }
     log.cmd(`/qa7 execution triggered by ${senderName} in ${chatJid} with payload: ${intent.payload}`);
     return await runQaTests(intent.payload, chatJid);
+  }
+
+  // Route: CHECK_MEMORY
+  if (intent.type === 'CHECK_MEMORY') {
+    const hasAccess = isOwner || isMod;
+    if (!hasAccess) {
+      log.cmd(`/checkmem7 blocked for unauthorized user: ${senderName}`);
+      return `[DΞV7-V3.1]: Access Denied. Memory audits are restricted. 🛡️`;
+    }
+    log.cmd(`/checkmem7 execution triggered by ${senderName} in ${chatJid}`);
+    
+    const shortTerm = getShortTerm(chatJid);
+    let shortTermStr = '';
+    if (shortTerm.length > 0) {
+      shortTermStr = shortTerm.map((m, idx) => `  ${idx + 1}. *${m.sender}*: ${m.content}`).join('\n');
+    } else {
+      shortTermStr = '  _No messages in rolling buffer._';
+    }
+
+    const summaryObj = loadSummary(chatJid);
+    const summaryStr = summaryObj.summary ? `  ${summaryObj.summary}` : '  _No consolidated summary saved._';
+
+    const longTerm = loadLongTerm(chatJid);
+    let longTermStr = '';
+    const keys = Object.keys(longTerm);
+    if (keys.length > 0) {
+      longTermStr = keys.map(k => `  • *${k}*: ${longTerm[k]}`).join('\n');
+    } else {
+      longTermStr = '  _No saved facts in database._';
+    }
+
+    return `🧠 *[DΞV7-V3.1] MEMORY AUDIT* 🧠\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+      `*⏳ SHORT-TERM ROLLING BUFFER*\n` +
+      `_(Capped at 10 messages for context)_\n` +
+      `${shortTermStr}\n\n` +
+      `*📝 CONSOLIDATED SUMMARY*\n` +
+      `_(Compressed older context)_\n` +
+      `${summaryStr}\n\n` +
+      `*💾 LONG-TERM FACTS DATABASE*\n` +
+      `_(Explicitly or autonomously saved facts)_\n` +
+      `${longTermStr}\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`;
   }
 
   // Route 4: SAVE_MEMORY
@@ -353,7 +401,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     data[key] = val;
     saveLongTerm(chatJid, data);
 
-    return `[DΞV7-V3]: Got it. I have saved that fact in my long-term memory. 💾\nKey: *${key}*`;
+    return `[DΞV7-V3.1]: Got it. I have saved that fact in my long-term memory. 💾\nKey: *${key}*`;
   }
 
   // Route 5: SEARCH / CHAT
@@ -421,7 +469,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
   // 5. Add short-term memory (both query and answer)
   addShortTerm(chatJid, senderName, displayContent);
-  addShortTerm(chatJid, 'DΞV7-V3', checkedReply);
+  addShortTerm(chatJid, 'DΞV7-V3.1', checkedReply);
 
   // Trigger summarization asynchronously in the background
   log.memory('summarize_check', chatJid, 'Checking short-term buffer count for background compression');

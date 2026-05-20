@@ -1,5 +1,5 @@
 /**
- * DΞV7 Dual-Stage Memory System (v3.0)
+ * DΞV7 Dual-Stage Memory System (v3.1)
  * 
  * Implements:
  *   - Short-term rolling buffer per chat (max 5 items)
@@ -30,9 +30,9 @@ const shortTermBuffer = new Map(); // chatJid -> [{sender, content, timestamp}]
 export function cleanTextForMemory(text) {
   if (!text) return '';
   // Strip common triggers and bot name/version formats
-  let clean = text.replace(/\[D[ΞE]V7-V\d+\]:/gi, '');
-  clean = clean.replace(/\[DEV-V\d+\]/gi, '');
-  clean = clean.replace(/\b(d[ξe]v7-v3|d[ξe]v7-v2|d[ξe]v7|dev7|d7|desandu|dessa|desa|desabandu)\b/gi, '');
+  let clean = text.replace(/\[D[ΞE]V7-V[\d.]+\]:/gi, '');
+  clean = clean.replace(/\[DEV-V[\d.]+\]/gi, '');
+  clean = clean.replace(/\b(d[ξe]v7-v3.1|d[ξe]v7-v3|d[ξe]v7-v2|d[ξe]v7|dev7|d7|desandu|dessa|desa|desabandu)\b/gi, '');
   clean = clean.replace(/\[.*?\]/g, ''); // strip system prompt notes if any
   return clean.trim();
 }
@@ -139,6 +139,20 @@ export function saveSummary(chatJid, text) {
     log.memory('save_summary', chatJid, 'Saved conversation summary');
   } catch (e) {
     log.error(`[Memory] Failed saving summary for ${chatJid}: ${e.message}`);
+  }
+}
+
+export function clearTempMemory(chatJid) {
+  clearShortTerm(chatJid);
+  
+  const sumPath = getSummaryPath(chatJid);
+  if (fs.existsSync(sumPath)) {
+    try {
+      fs.unlinkSync(sumPath);
+      log.memory('clear_temp', chatJid, 'Cleared temporary summary memory');
+    } catch (e) {
+      log.error(`[Memory] Failed to delete summary file: ${e.message}`);
+    }
   }
 }
 

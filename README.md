@@ -1,6 +1,6 @@
-# DΞV7-V3 — Advanced WhatsApp AI Assistant
+# DΞV7-V3.1 — Advanced WhatsApp AI Assistant
 
-**DΞV7-V3** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
+**DΞV7-V3.1** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
 
 The bot is designed to run locally on consumer hardware, offering high-fidelity persona styling, robust real-time web scraping, sequential message queues to prevent rate limiting, and an intelligent intent router.
 
@@ -21,7 +21,7 @@ Instead of sending requests blindly, every incoming message is parsed by an orch
 * **Background Summarizer**: Older messages in the rolling buffer are summarized asynchronously to keep the LLM context lightweight and fast.
 
 ### 3. Persona Modes
-DΞV7-V3 supports 4 separate, isolated chat modes configured per conversation:
+DΞV7-V3.1 supports 4 separate, isolated chat modes configured per conversation:
 * **Default Mode**: Sassy, dry, humorous, and fast.
 * **Professional Mode**: Formal, expert consultant tone, with zero roast/sarcasm and always-on web search logic.
 * **Philosopher Mode**: Introspective, Socratic, using grand Shakespearean metaphors, deep emotional resonance, and literary quotes.
@@ -110,6 +110,7 @@ Scan the QR code printed in the terminal with your WhatsApp Link Devices option 
 ### VIP/Moderator Commands (DM Only)
 * `/mode7 nsfw` — Switches chat mode to NSFW (exclusive to VIPs & Owner).
 * `/clear7` — Wipes short-term, long-term, and summarized memory files for the chat.
+* `/checkmem7` — Views short-term, summary, and long-term memories for the chat.
 * `/diag7` — Displays real-time diagnostic indicators (RAM usage, queue status, latency, active locks).
 * `/pause7 <mins>` — Hibernates AI generation for a set duration.
 * `/mem7 [on|off]` — Toggles short-term memory compilation.

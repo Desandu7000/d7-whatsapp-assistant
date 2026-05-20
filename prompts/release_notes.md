@@ -1,60 +1,63 @@
-*🚀 DΞV7-V3 OFFICIAL RELEASE NOTES*
-_Version 3.0.0 (Current) — Powered by Baileys + LM Studio + Central Orchestrator_
+*✨ DΞV7-V3.1 OFFICIAL UPDATE NOTES ✨*
+_Meet your upgraded AI companion — Smarter, faster, and more helpful!_
 
-━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*🔥 MAJOR SYSTEM UPGRADES*
+*🔥 WHAT'S NEW & IMPROVED?*
 
-*• Agentic Web Search & Tool Routing*
-DΞV7 is now driven by a centralized intent analyzer and autonomous tools. Hardcoded web-search has been completely removed in favor of Agentic Context-Aware Search—the LLM reads the full conversation history and decides on its own exactly what search query to execute (e.g. converting "search about this more" into an exact contextual query) for perfect accuracy.
+*• 🔍 Smart Web Search*
+DΞV7 can now search the internet on its own whenever you ask for real-time details, weather updates, or current events. It will even provide direct source links for accuracy!
 
-*• Dual-Stage Memory System*
-- *Short-Term Rolling Buffer:* A 5-message rolling history per chat. Trigger terms are automatically stripped to prevent self-referential generation loops.
-- *Agentic Long-Term Memory:* Fully autonomous retrieval-based system. The LLM intercepts important facts dynamically and securely saves them to long-term memory behind the scenes. Manual saves (`remember this: [fact]`) are also supported. Recalls and injects relevant memories dynamically based on semantic overlap.
-- *Context Summarizer:* Asynchronously summarizes older parts of the conversation in the background to preserve memory without bloating the context window.
+*• 🧠 Conversational Memory*
+- *Short-Term Memory:* Remembers the last few messages in the chat to keep conversations flowing naturally.
+- *Long-Term Facts:* Keeps track of details you ask it to remember (like your name, preferences, or details) and brings them up when relevant.
+- *Memory Auditing [NEW]:* Whitelisted moderators can now inspect stored memories using the `/checkmem7` command.
 
-*• Thinking & Process Locking*
-Per-chat lock mechanism locks processing during reasoning and web search. Overlapping generation cycles are prevented, and new incoming triggers from other users are dropped while the lock is active.
+*• 💼 Personality Modes*
+Switch the bot's style on the fly in DMs using `/mode7 [mode]`.
+- *Default:* Quick, witty, and a bit sarcastic.
+- *Professional:* Smart expert consultant mode with zero jokes and maximum detail.
+- *Philosopher:* Existential, deep, and reflective.
+- *NSFW (VIP Only):* Uncensored, suggestive banter.
+- *Reset [NEW]:* Switching back to default fully resets temporary memory for a fresh start.
 
-*• Quoted Reply Threading*
-Replies are now sent as WhatsApp quoted responses, threading directly back to the triggering message. This increases readability in group chats and busy threads.
+*• 💬 Neat Group Threading*
+Whenever DΞV7 replies, it quotes your message directly. This keeps busy group chats structured and easy to read.
 
-*• Advanced diagnostics & Observability*
-The `/diag7` command has been expanded to provide real-time updates on process memory, queue state, last response latency, estimated token sizes, and web search logs.
+*• 🛡️ Anti-Spam Protection*
+If too many people mention the bot at once, it active-locks to finish processing earlier replies before answering new ones, preventing lag.
 
-*• Upgraded Disrespect & Roast Engine*
-Roast triggers and style rules have been heavily optimized to detect and counter offensive jokes, specific product rivalries (such as Apple/Android ecosystem teasing), and general insults with cinematic sarcasm and sharp counter-roasts.
-
-━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *💬 DΞV7 INTERACTIVE COMMANDS*
 
-*📢 Public Commands (Accessible to Anyone):*
-• `/updates7` — Displays these beautiful, formatted release notes to keep everyone in the loop!
-• `/contact7 <message>` — Forward a priority message directly to D7's personal alerts!
-• `/mode7 [professional|philosopher|reset]` — Switches bot operational mode for the active chat. (Note: `nsfw` mode remains exclusive to VIP Mods & Creator).
+*📢 Public Commands (Open to Everyone):*
+• `/updates7` — View these friendly update notes anytime!
+• `/contact7 <message>` — Send an urgent alert message directly to the Creator (Desandu).
+• `/mode7 [professional|philosopher|reset]` — Change the bot's tone/mode for your chat.
 
-*👑 VIP & QA Commands (For D7 and Whitelisted VIP QA Moderators):*
-_Note: VIP Mods can only run these in Direct Messages._
-• `/clear7` — Wipes short-term buffer, long-term memory, and summaries for the active chat/group.
-• `/diag7` — Displays real-time diagnostic indicators (RAM usage, queue status, latency, active locks).
-• `/qa7 <memory|search|reasoning|lock|latency>` — Runs structured diagnostics tests to verify runtime health.
-• `/mode7 nsfw` — Switches bot to NSFW mode (exclusive to VIP mods and D7).
-• `/pause7 <minutes>` — Temporarily pauses AI auto-replies.
-• `/mem7 on` / `/mem7 off` — Toggles the temporary message buffer on or off.
-• `/rawsearch7 <query>` — Bypasses the AI and dumps raw Google scraping logs.
-• `/vip7 <on|off>` — Toggles your active VIP status for normal user simulation.
+*👑 Moderator & QA Commands (Whitelisted Users Only):*
+_Note: Restricted to whitelisted VIPs and Creator in DMs._
+• `/checkmem7` — View short-term buffer, summarized logs, and long-term saved facts.
+• `/clear7` — Wipe all memory and context files for the current chat.
+• `/diag7` — View real-time system performance and status indicators.
+• `/qa7 <test>` — Run quick diagnostics tests (memory, search, latency).
+• `/mode7 nsfw` — Switch bot to NSFW Mode.
+• `/pause7 <mins>` — Pause the bot's auto-replies for a set duration.
+• `/mem7 [on|off]` — Turn temporary memory buffer on or off.
+• `/rawsearch7 <query>` — Get raw search results directly from the web scraper.
+• `/vip7 [on|off]` — Simulate normal user permissions for testing.
 
 *🔒 Creator Commands (Strictly Owner Only):*
-• `/logs7 <activity|error|memory|lock>` — Extracts the last 25 lines of system logs directly to WhatsApp.
+• `/logs7 <type>` — Dumps recent system logs.
 
-━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*⚡ PREVIOUS FEATURES INHERITED*
-• *Multilingual Singlish & English*
-• *Mention-Only Activation*
-• *Roast Layer & Sarcastic Tone*
+*⚡ FUN HIGHLIGHTS*
+• Speaks fluently in English and Singlish.
+• Loves witty banter and playful roasts.
+• Mention 'DΞV7' or 'dev7' in your message to summon it!
 
-━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-_"Quiet in the shadows, absolute in execution. Forever loyal to D7!!"_
+_"Always here, always sharp. Proudly powered by D7!"_
