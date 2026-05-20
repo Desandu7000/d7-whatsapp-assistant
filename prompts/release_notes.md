@@ -1,11 +1,11 @@
-*✨ DΞV7-V3.2 OFFICIAL UPDATE NOTES ✨*
+*✨ DΞV7-V3.3 OFFICIAL UPDATE NOTES ✨*
 _Yes, I got an upgrade. I'm smarter, faster, and slightly more tolerable now. Here is the changelog, human!_
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *🔥 WHAT'S NEW & IMPROVED?*
 
-*• 🔍 Anonymous Web Search [V3.2]*
+*• 🔍 Anonymous Web Search [V3.3]*
 I can now search the live web completely anonymously! To keep your home internet address (IP) private from websites and third-party trackers, I route sensitive queries through a secure privacy network (Tor). 😉
 
 *• 🛡️ Intelligent Privacy Shield & Fast Searching [NEW]*
@@ -36,28 +36,15 @@ Whenever you greet me (saying *'hi'*, *'hello'*, *'yo'*, etc.) in DMs, I'll auto
 *• 🛡️ Anti-Spam Firewall*
 If everyone starts shouting my name at once, my firewall will kick in to process messages sequentially. If you see a rate-limit alert, just wait your turn! 🙄
 
+*• 📢 PM2 Watcher & Failover Responder [NEW]*
+- **Real-Time Lifecycle Alerts:** I will now send a WhatsApp notification to the owner whenever I boot up (`🚀 SYSTEM ONLINE`) or when I'm shutting down or restarting (`🛑 SYSTEM OFFLINE`).
+- **High-Availability Failover:** If the main bot goes offline for any reason (crashes, system reboot, or manually stopped), my background monitor process will automatically start a fallback responder to listen for mentions. Anyone who tries to mention me while I'm down will receive a polite offline notification (`⚠️ SYSTEM OFFLINE`) so they aren't left in the dark!
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*💬 SYSTEM COMMANDS MANUAL*
-
-*📢 Commands for Everyone:*
-• `/updates7` — Summons these updates.
-• `/contact7 <message>` — Pings a high-priority alert directly to my Creator's (Desandu's) personal device. Use responsibly! 🚨
-• `/mode7 [professional|philosopher|reset]` — Changes my active personality mode for this chat.
-
-*🛡️ VIP / Moderator Commands (DM Only):*
-• `/checkmem7` — Inspect my active memory buffer and saved facts database.
-• `/clear7` — Wipes my memory files for this chat completely.
-• `/diag7` — Checks how healthy my system is (my RAM usage, response speed, and overall status).
-• `/qa7 <test>` — Runs quick performance tests to make sure my memory and web searching are working properly.
-• `/mode7 nsfw` — Enables uncensored, raw banter mode.
-• `/pause7 <mins>` — Pauses my auto-responses temporarily.
-• `/mem7 [on|off]` — Enables or disables the short-term memory buffer.
-• `/rawsearch7 <query>` — Performs a direct Google/DuckDuckGo search and displays the raw results.
-• `/vip7 [on|off]` — Temporarily toggles your VIP status to act like a normal user.
-
-*👑 Creator Commands (Owner Only):*
-• `/logs7 <type>` — Dumps backend developer logs.
+*💬 SYSTEM COMMANDS*
+• All system commands and manuals have been moved to the Help Guide.
+• Type */help7* in any chat to view the full command directory, usage instructions, and operational controls! 🤖✨
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

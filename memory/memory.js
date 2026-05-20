@@ -1,5 +1,5 @@
 /**
- * DΞV7 Dual-Stage Memory System (v3.2)
+ * DΞV7 Dual-Stage Memory System (v3.3)
  * 
  * Implements:
  *   - Short-term rolling buffer per chat (max 5 items)

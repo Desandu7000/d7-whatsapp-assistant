@@ -61,11 +61,18 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     // 2. Conditional Modules
     const msgLower = messageToCheck.toLowerCase();
 
-    // Singlish Dictionary
-    const singlishWords = ['oya', 'mama', 'mokadda', 'kohomada', 'hari', 'ow', 'naa', 'ane', 'malli', 'nangi', 'puluwanda'];
-    if (singlishWords.some(w => msgLower.includes(w))) {
+    // Singlish / Sinhala Dictionary
+    const containsSinhalaUnicode = /[\u0D80-\u0DFF]/.test(messageToCheck);
+    const singlishWords = [
+        'oya', 'oyata', 'oyage', 'mage', 'api', 'mama', 'mokadda', 'kohomada', 'kohomda', 'koheda', 'mokakda',
+        'monawada', 'hondin', 'hari', 'ow', 'naa', 'ane', 'adarei', 'ewanna', 'pissu', 'athal', 'gammac',
+        'hutto', 'pakaya', 'kariya', 'ponnaya', 'modaya', 'moda', 'gon', 'kauda', 'koo', 'malli', 'nangi', 'puluwanda'
+    ];
+    const isSinhalaOrSinglish = containsSinhalaUnicode || singlishWords.some(w => msgLower.includes(w));
+
+    if (isSinhalaOrSinglish) {
         systemPrompt += loadPrompt('language/singlish_dictionary.txt');
-        log.debug(`[PromptBuilder] Singlish dictionary loaded`);
+        log.system(`[PromptBuilder] Singlish/Sinhala dictionary loaded`);
     }
 
     // Disrespect / NSFW Handling
@@ -80,27 +87,27 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
     if (chatMode === 'nsfw' || rudeWords.some(w => msgLower.includes(w))) {
         systemPrompt += loadPrompt('personality/disrespect_handling.txt');
-        log.debug(`[PromptBuilder] Disrespect/NSFW Handling loaded`);
+        log.system(`[PromptBuilder] Disrespect/NSFW Handling loaded`);
     }
 
     // Aesthetics & Interests
     const aestheticWords = ['cyberpunk', 'game', 'movie', 'show', 'dystopian', 'minecraft', 'play', 'watch', 'matrix', 'ai'];
     if (aestheticWords.some(w => msgLower.includes(w))) {
         systemPrompt += loadPrompt('personality/aesthetics_and_interests.txt');
-        log.debug(`[PromptBuilder] Aesthetics loaded`);
+        log.system(`[PromptBuilder] Aesthetics loaded`);
     }
 
     // Media Handling
     if (isMedia) {
         systemPrompt += loadPrompt('technical/media_handling.txt');
-        log.debug(`[PromptBuilder] Media Rules loaded`);
+        log.system(`[PromptBuilder] Media Rules loaded`);
     }
 
     // Assignments
     const studyWords = ['assignment', 'study', 'lecture', 'coursework', 'notes', 'exam', 'homework'];
     if (studyWords.some(w => msgLower.includes(w))) {
         systemPrompt += loadPrompt('technical/assignments_rules.txt');
-        log.debug(`[PromptBuilder] Assignments Rules loaded`);
+        log.system(`[PromptBuilder] Assignments Rules loaded`);
     }
 
     // 3. Load Active Mode Specific Prompt last, so it overrides core styling

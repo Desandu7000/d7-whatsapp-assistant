@@ -1,6 +1,6 @@
 {
-  "name": "d7-whatsapp-assistant",
-  "version": "3.2.0",
+  "name": "dev7-whatsapp-assistant",
+  "version": "3.3.0",
   "description": "DΞV7 — Event-driven WhatsApp AI Assistant powered by Baileys & LM Studio",
   "main": "main.js",
   "type": "module",
@@ -16,6 +16,7 @@
     "duck-duck-scrape": "^2.2.7",
     "googlethis": "^1.8.0",
     "pino": "^9.6.0",
+    "pm2": "^7.0.1",
     "qrcode-terminal": "^0.12.0",
     "socks-proxy-agent": "^10.0.0"
   },

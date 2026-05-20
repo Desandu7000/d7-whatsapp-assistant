@@ -1,6 +1,6 @@
-# DΞV7-V3.2 — Advanced WhatsApp AI Assistant
+# DΞV7-V3.3 — Advanced WhatsApp AI Assistant
 
-**DΞV7-V3.2** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
+**DΞV7-V3.3** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
 
 The bot is designed to run locally on consumer hardware, offering high-fidelity persona styling, robust real-time web scraping, sequential message queues to prevent rate limiting, and an intelligent intent router.
 
@@ -21,7 +21,7 @@ Instead of sending requests blindly, every incoming message is parsed by an orch
 * **Background Summarizer**: Older messages in the rolling buffer are summarized asynchronously to keep the LLM context lightweight and fast.
 
 ### 3. Persona Modes
-DΞV7-V3.2 supports 4 separate, isolated chat modes configured per conversation:
+DΞV7-V3.3 supports 4 separate, isolated chat modes configured per conversation:
 * **Default Mode**: Sassy, dry, humorous, and fast.
 * **Professional Mode**: Formal, expert consultant tone, with zero roast/sarcasm and always-on web search logic.
 * **Philosopher Mode**: Introspective, Socratic, using grand Shakespearean metaphors, deep emotional resonance, and literary quotes.
@@ -103,7 +103,9 @@ Scan the QR code printed in the terminal with your WhatsApp Link Devices option 
 ## 💬 Command Reference
 
 ### Public Commands (Accessible to Anyone)
+* `/help7` — Summons the user manual and help guide.
 * `/updates7` — Prints the latest version release notes to the chat.
+* `/vip7` — Audits your current VIP/Moderator clearance status.
 * `/contact7 <msg>` — Dispatches an urgent alert directly to the Owner's device.
 * `/mode7 [professional|philosopher|reset]` — Changes the active chat mode in DMs.
 
@@ -115,7 +117,7 @@ Scan the QR code printed in the terminal with your WhatsApp Link Devices option 
 * `/pause7 <mins>` — Hibernates AI generation for a set duration.
 * `/mem7 [on|off]` — Toggles short-term memory compilation.
 * `/rawsearch7 <query>` — Runs a raw search request, bypassing the LLM.
-* `/vip7 [on|off]` — Simulates normal user behavior for testing.
+* `/vip7 [on|off]` — Simulates normal user privileges for testing.
 
 ### Owner Commands (Strictly Creator Only)
 * `/logs7 [activity|error|memory|lock]` — Dumps recent lines from system logs.

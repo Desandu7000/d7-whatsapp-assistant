@@ -74,6 +74,13 @@ export async function connectWhatsApp(onMessage) {
             botJid = sock.user?.id || null;
             log.system(`Connected as: ${botJid}`);
             log.system('Listening for messages...');
+
+            // Notify owner of startup
+            try {
+                await sendMessage(settings.OWNER_JID, '[DΞV7-V3.3]: 🚀 *SYSTEM ONLINE!* Bot has booted up and is running under PM2.');
+            } catch (e) {
+                log.error(`Failed to send system startup notification: ${e.message}`);
+            }
         }
 
         if (connection === 'close') {
