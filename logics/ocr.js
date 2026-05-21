@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import pkgBaileys from '@whiskeysockets/baileys';
-const { downloadMediaMessage } = pkgBaileys;
+import { downloadMediaMessage } from '@whiskeysockets/baileys';
 import Tesseract from 'tesseract.js';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -25,7 +24,7 @@ if (!fs.existsSync(TEMP_DIR)) {
  */
 export async function processMedia(msg, sock) {
     const msgType = Object.keys(msg.message || {})[0];
-    
+
     // Support images and documents
     let isImage = false;
     let isPdf = false;
@@ -64,7 +63,7 @@ export async function processMedia(msg, sock) {
             msg,
             'buffer',
             {},
-            { 
+            {
                 logger: pino({ level: 'silent' }),
                 reuploadRequest: sock.updateMediaMessage
             }
@@ -90,7 +89,7 @@ export async function processMedia(msg, sock) {
         if (isImage) {
             log.system(`[OCR] Running Tesseract OCR on image...`);
             const { data: { text } } = await Tesseract.recognize(filePath, 'eng', {
-                logger: m => {} // Suppress noisy logs
+                logger: m => { } // Suppress noisy logs
             });
             extractedText = text;
         } else if (isPdf) {
@@ -100,7 +99,7 @@ export async function processMedia(msg, sock) {
         }
 
         extractedText = extractedText.trim();
-        
+
         if (extractedText) {
             log.system(`[OCR] Extraction successful. Length: ${extractedText.length} characters.`);
             return extractedText;
