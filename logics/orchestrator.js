@@ -283,7 +283,10 @@ async function runQaTests(payload, chatJid) {
           `• Latency: ${elapsed}ms\n\n` +
           `Result: *SUCCESS*`;
       } catch (e) {
-        return `[DΞV7-V4.0] *QA SUITE: LATENCY TEST FAILED* - ${e.message}`;
+        const errorMsg = e.code === 'ECONNREFUSED'
+          ? 'LM Studio is offline (D7 might have purged it to play Cyberpunk 2077 🎮)'
+          : e.message;
+        return `[DΞV7-V4.0] *QA SUITE: LATENCY TEST FAILED* - ${errorMsg}`;
       }
     }
     case 'list':

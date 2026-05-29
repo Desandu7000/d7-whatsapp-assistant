@@ -206,6 +206,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[DΞV7-V4.0]: ⚠️ _Neural link severed... My brain is currently offline. Tell D7 to check the LM Studio server!_';
+        return '[DΞV7-V4.0]: ⚠️ *NEURAL LINK SEVERED!* D7 might have purged my model from the VRAM just to squeeze out extra FPS in Cyberpunk 2077. Apparently, Night City has priority over you. Try again later! 🙄🎮';
     }
 }
