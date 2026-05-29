@@ -208,3 +208,6 @@ npm-debug.log*
 *.db
 *.sqlite
 *.jsonl
+
+# Tesseract OCR language data
+*.traineddata
