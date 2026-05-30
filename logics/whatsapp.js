@@ -77,7 +77,7 @@ export async function connectWhatsApp(onMessage) {
 
             // Notify owner of startup
             try {
-                await sendMessage(settings.OWNER_JID, '[DΞV7-V4.0]: 🚀 *SYSTEM ONLINE!* Bot has booted up and is running under PM2.');
+                await sendMessage(settings.OWNER_JID, '[DΞV7-V4.0]: 🚀 *I\'M AWAKE!* Neural link online, system booted up, and running under PM2. Try not to break me again!! 😏');
             } catch (e) {
                 log.error(`Failed to send system startup notification: ${e.message}`);
             }
