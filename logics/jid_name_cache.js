@@ -75,9 +75,10 @@ export function resolveMentionsInText(text, mentionedJids) {
         const cleanJid = jid.split('@')[0];
         const name = resolveJidToName(jid);
         
-        // WhatsApp mentions appear as @number in the raw text, we replace that with @Name
+        // WhatsApp mentions appear as @number in the raw text, we replace that with @Name (number@domain)
+        const suffix = (cleanJid.includes('-') || cleanJid.length > 15) ? '@g.us' : '@s.whatsapp.net';
         const mentionRegex = new RegExp(`@${cleanJid}\\b`, 'g');
-        resolvedText = resolvedText.replace(mentionRegex, `@${name}`);
+        resolvedText = resolvedText.replace(mentionRegex, `@${name} (${cleanJid}${suffix})`);
     }
     
     return resolvedText;

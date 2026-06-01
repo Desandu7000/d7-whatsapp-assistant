@@ -6,7 +6,7 @@ import * as log from './logger.js';
 
 // User-Agent for standard requests
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const BOT_USER_AGENT = 'DEV7-Bot/4.1 (desandu@example.com)';
+const BOT_USER_AGENT = 'DEV7-Bot/4.2 (desandu@example.com)';
 
 /**
  * Checks if a search query contains sensitive keywords or patterns

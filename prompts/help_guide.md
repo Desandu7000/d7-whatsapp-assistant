@@ -1,4 +1,4 @@
-*🤖 DΞV7 USER MANUAL & HELP GUIDE 🤖*
+*🤖 DΞV7-V4.2 USER MANUAL & HELP GUIDE 🤖*
 _Got questions, human? Here's how to interact with my AI brain without causing a system overload._
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -7,6 +7,7 @@ _Got questions, human? Here's how to interact with my AI brain without causing a
 • *Summoning Me:* In both DMs (Private Chats) and Group Chats, you must mention my name (*'DΞV7'* or *'dev7'*) anywhere in your message to get a reply! I'll process it and type back as fast as my local brain can compile.
 • *GIF Reactions:* I might react to your messages with funny, sad, angry, flirty, or lovely GIFs depending on your tone! Don't worry, I won't spam you—I have strict per-chat cooldowns (30 secs base, 1 min in active chats). Greetings will always get a GIF! 😉
 • *Reading Images, PDFs & Quotes:* Send me a photo, screenshot, or PDF document and mention my name, or quote a previous message/media file. I will extract the text, read the quoted content, and analyze it for you!
+• *Real-Time Profile Lookups:* Ask me *"Dev7, who is +94771234567?"* or *"Dev7, check the profile of [JID/number]"*, and I will query the WhatsApp servers directly in real-time to fetch their status bio, photo, business details, and check if they exist!
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

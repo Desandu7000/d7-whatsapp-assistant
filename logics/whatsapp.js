@@ -22,6 +22,7 @@ import fs from 'fs';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
 import qrcode from 'qrcode-terminal';
+import { cacheJidName, resolveJidToName } from './jid_name_cache.js';
 
 // Suppress verbose Baileys internal logs
 const baileysLogger = pino({ level: 'silent' });
@@ -80,7 +81,7 @@ export async function connectWhatsApp(onMessage) {
             // Notify owner of startup
             try {
                 if (!hasSentStartupNotification) {
-                    await sendMessage(settings.OWNER_JID, '[DΞV7-V4.1]: 🚀 *I\'M AWAKE!* Neural link online, system booted up, and running under PM2. Try not to break me again!! 😏');
+                    await sendMessage(settings.OWNER_JID, '[DΞV7-V4.2]: 🚀 *I\'M AWAKE!* Neural link online, system booted up, and running under PM2. Try not to break me again!! 😏');
                     hasSentStartupNotification = true;
                 }
             } catch (e) {
@@ -104,6 +105,39 @@ export async function connectWhatsApp(onMessage) {
 
     // ─── Credential Persistence ───────────────────────────────────
     sock.ev.on('creds.update', saveCreds);
+
+    // ─── Contact Synchronization Event Handlers ──────────────────
+    sock.ev.on('contacts.upsert', (contacts) => {
+        for (const contact of contacts) {
+            const jid = contact.id;
+            const name = contact.verifiedName || contact.name || contact.notify;
+            if (jid && name) {
+                cacheJidName(jid, name);
+            }
+        }
+    });
+
+    sock.ev.on('contacts.update', (updates) => {
+        for (const update of updates) {
+            const jid = update.id;
+            const name = update.verifiedName || update.name || update.notify;
+            if (jid && name) {
+                cacheJidName(jid, name);
+            }
+        }
+    });
+
+    sock.ev.on('messaging-history.set', ({ contacts }) => {
+        if (contacts) {
+            for (const contact of contacts) {
+                const jid = contact.id;
+                const name = contact.verifiedName || contact.name || contact.notify;
+                if (jid && name) {
+                    cacheJidName(jid, name);
+                }
+            }
+        }
+    });
 
     // ─── Message Event Handler ────────────────────────────────────
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
@@ -238,7 +272,6 @@ export function getQuotedSenderJid(msg) {
 /**
  * Returns the resolved display name of the user who sent the quoted message.
  */
-import { resolveJidToName } from './jid_name_cache.js';
 export function getQuotedDisplayName(msg) {
     const jid = getQuotedSenderJid(msg);
     if (!jid) return null;
@@ -448,4 +481,89 @@ export function getBotJid() {
     const domain = parts[1] === 'c.us' ? 's.whatsapp.net' : parts[1];
 
     return `${number}@${domain}`;
+}
+
+/**
+ * Normalizes any phone number string to a standard JID (e.g. +94771234567 -> 94771234567@s.whatsapp.net).
+ * Converts local 10-digit Sri Lankan numbers (starting with 0) to include the country code (94).
+ */
+export function normalizeNumberToJid(numberStr) {
+    if (!numberStr) return null;
+    let clean = numberStr.replace(/\D/g, ''); // Strip all non-digits
+    
+    // Convert 10-digit Sri Lankan numbers (e.g., 0771234567) to 94771234567
+    if (clean.startsWith('0') && clean.length === 10) {
+        clean = '94' + clean.slice(1);
+    }
+    
+    if (clean.length >= 9 && clean.length <= 15) {
+        return `${clean}@s.whatsapp.net`;
+    }
+    return null;
+}
+
+/**
+ * Queries the WhatsApp server directly in real-time to fetch a JID's profile details.
+ * Bypasses local databases and caches.
+ */
+export async function fetchWhatsAppProfile(jid) {
+    if (!sock) throw new Error('WhatsApp not connected');
+    const result = {
+        exists: false,
+        jid: jid,
+        status: null,
+        profilePictureUrl: null,
+        isBusiness: false,
+        businessDetails: null
+    };
+
+    try {
+        const cleanJid = jid.split('@')[0];
+        // 1. Verify existence on WhatsApp
+        const onWhatsAppResult = await sock.onWhatsApp(cleanJid);
+        if (!onWhatsAppResult || onWhatsAppResult.length === 0 || !onWhatsAppResult[0].exists) {
+            return result;
+        }
+        
+        result.exists = true;
+        result.jid = onWhatsAppResult[0].jid;
+
+        // 2. Fetch About (Status) bio
+        try {
+            const statusObj = await sock.fetchStatus(result.jid);
+            if (statusObj) {
+                result.status = statusObj.status;
+            }
+        } catch (e) {
+            log.debug(`Failed to fetch status for ${result.jid}: ${e.message}`);
+        }
+
+        // 3. Fetch Profile Picture URL
+        try {
+            result.profilePictureUrl = await sock.profilePictureUrl(result.jid, 'image');
+        } catch (e) {
+            log.debug(`Failed to fetch profile picture for ${result.jid}: ${e.message}`);
+        }
+
+        // 4. Query Business Profile
+        try {
+            const biz = await sock.getBusinessProfile(result.jid);
+            if (biz) {
+                result.isBusiness = true;
+                result.businessDetails = {
+                    description: biz.description || '',
+                    category: biz.category || '',
+                    email: biz.email || '',
+                    website: biz.website?.[0] || ''
+                };
+            }
+        } catch (e) {
+            // Not a business or profile query unsupported/failed
+        }
+
+        return result;
+    } catch (e) {
+        log.error(`Error in fetchWhatsAppProfile for ${jid}: ${e.message}`);
+        return result;
+    }
 }

@@ -1,6 +1,6 @@
-# DΞV7-V4.1 — Advanced WhatsApp AI Assistant
+# DΞV7-V4.2 — Advanced WhatsApp AI Assistant
 
-**DΞV7-V4.1** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
+**DΞV7-V4.2** is a production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and a custom **Dual-Stage Memory System**. 
 
 The bot is designed to run locally on consumer hardware, offering high-fidelity persona styling, robust real-time web scraping, sequential message queues to prevent rate limiting, and an intelligent intent router.
 
@@ -21,7 +21,7 @@ Instead of sending requests blindly, every incoming message is parsed by an orch
 * **Background Summarizer**: Older messages in the rolling buffer are summarized asynchronously to keep the LLM context lightweight and fast.
 
 ### 3. Persona Modes
-DΞV7-V4.1 supports 4 separate, isolated chat modes configured per conversation:
+DΞV7-V4.2 supports 4 separate, isolated chat modes configured per conversation:
 * **Default Mode**: Sassy, dry, humorous, and fast.
 * **Professional Mode**: Formal, expert consultant tone, with zero roast/sarcasm and always-on web search logic.
 * **Philosopher Mode**: Introspective, Socratic, using grand Shakespearean metaphors, deep emotional resonance, and literary quotes.
@@ -149,7 +149,7 @@ If you want to start, stop, or restart **only** the main bot (without affecting 
 
 ## 📅 Changelog
 
-### v4.1
+### v4.2
 * **Emotion & Mode GIFs:** Added `flirty` emotion. Lowered cooldowns (30s-60s). Greetings trigger GIFs 100% of the time. Natively sends GIFs during `/mode7` transitions.
 * **Name Resolution:** Replaced ugly JIDs with actual names for user mentions and quoted replies.
 * **OCR Upgrades:** Can now run OCR on quoted media (images/PDFs) and strictly avoids hallucinating when there's no text.
