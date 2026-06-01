@@ -459,9 +459,18 @@ async function handleMessage(msg, sock) {
         return;
     }
 
+    // /checkmem7 — Check memory of the current chat (Accessible to everyone)
+    if (trimmedText === '/checkmem7') {
+        log.cmd(`/checkmem7 used by ${senderName} in ${isGroup ? 'group' : 'DM'}`);
+        const activeMode = chatModes.get(chatJid) || 'default';
+        const response = await routeMessage(msg, chatJid, senderName, text, isOwner, isMod, isGroup, activeMode);
+        await wa.sendMessage(chatJid, response);
+        return;
+    }
+
     // ─── VIP / QA Commands (Moderator Access) ─────────────────────
-    // /diag7, /clear7, /qa7, /checkmem7 — Orchestrated Memory/Diagnostic Commands
-    if (trimmedText === '/diag7' || trimmedText === '/clear7' || trimmedText.startsWith('/qa7') || trimmedText === '/checkmem7') {
+    // /diag7, /clear7, /qa7 — Orchestrated Memory/Diagnostic Commands
+    if (trimmedText === '/diag7' || trimmedText === '/clear7' || trimmedText.startsWith('/qa7')) {
         const canUse = isOwner || isMod;
         if (canUse) {
             log.cmd(`${trimmedText} used by ${senderName} in ${isGroup ? 'group' : 'DM'}`);
@@ -620,11 +629,24 @@ async function handleMessage(msg, sock) {
     }
 
     // ─── Trigger Detection ────────────────────────────────────────
+    const cleanJid = (jid) => {
+        if (!jid) return null;
+        const parts = jid.split('@');
+        if (parts.length !== 2) return jid;
+        return parts[0].split(':')[0] + '@' + parts[1];
+    };
+
     const quotedSenderJid = wa.getQuotedSenderJid(msg);
-    const isReplyingToBot = quotedSenderJid && quotedSenderJid === wa.getBotJid();
-    const isReplyingToOwner = quotedSenderJid && (
-        quotedSenderJid === settings.OWNER_JID ||
-        (settings.OWNER_ALIASES && settings.OWNER_ALIASES.includes(quotedSenderJid))
+    const cleanQuotedJid = cleanJid(quotedSenderJid);
+    const cleanBotJid = cleanJid(wa.getBotJid());
+    
+    // Only consider it a reply to the bot if it's the bot's JID AND the quoted text contains the bot's signature.
+    // This prevents the bot from treating replies to the owner's manual messages as replies to the bot.
+    const isReplyingToBot = cleanQuotedJid && cleanQuotedJid === cleanBotJid && quotedText && quotedText.includes('[DΞV7-');
+    
+    const isReplyingToOwner = cleanQuotedJid && (
+        cleanQuotedJid === cleanJid(settings.OWNER_JID) ||
+        (settings.OWNER_ALIASES && settings.OWNER_ALIASES.some(alias => cleanJid(alias) === cleanQuotedJid))
     );
 
     // Intercept if they called the owner's name instead of the bot
@@ -665,9 +687,13 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    let isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(
-        trigger => isNicknameCalled(messageToCheck, trigger)
-    );
+    let isMentioned = false;
+    if (isFromMe) {
+        // Don't auto-reply to the owner's own messages even if they reply to the bot. Require explicit trigger.
+        isMentioned = settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
+    } else {
+        isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
+    }
 
     // Greetings alone do not trigger the bot; name triggers must be present.
     // If a name trigger is present, it will check if it's also a greeting to send the avatar image.

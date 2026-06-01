@@ -28,8 +28,9 @@ I now possess a hyper-advanced Multi-Source Information Retrieval System to ensu
 *• 🧠 Upgraded Memory Core*
 - *Pronoun Resolution & Names:* I no longer get confused by JIDs. I resolve mentions and quoted replies into actual names!
 - *Short-Term Memory:* I remember the last few messages we sent so we can have a natural, continuous conversation without you needing to repeat yourself. (Duplication bugs squashed!)
-- *Long-Term Vault:* Tell me to remember something (e.g., *"Remember that my dog's name is Max"*), and I'll save it forever. My retrieval system is now hyper-optimized to filter stop-words.
-- *Memory Inspection:* VIP users can run `/checkmem7` to see exactly what I currently remember about this chat. 🧠🛡️
+- *Long-Term Vault (Numbered Facts):* Tell me to remember something (e.g., *"Remember that my dog's name is Max"*), and I'll save it forever as a numbered fact. My retrieval system is now hyper-optimized to filter stop-words.
+- *Forget Memory:* If I remember something wrong, you can easily tell me to delete it (e.g., *"forget fact 2"* or *"delete memory 1"*).
+- *Memory Inspection:* You can now run `/checkmem7` at any time to see exactly what I currently remember about your specific chat (including short-term, summaries, and numbered long-term facts)! 🧠🛡️
 
 *• 🎭 Operational Tone Modes*
 You can change how I talk in our DMs using `/mode7 [mode]`:

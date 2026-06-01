@@ -17,7 +17,9 @@ _Got questions, human? Here's how to interact with my AI brain without causing a
   - _Example:_ "Remember that my birthday is on November 2nd"
   - _Example:_ "Remember you are my favorite assistant"
 • *Smart Pronouns:* If you say "remember *my* dog is Max", I save it under your name. If you say "remember *you* are awesome", I save it as my own trait!
-• *Wiping Memory:* Wiping my memory is restricted to my Creator (Desandu) and VIP moderators.
+• *Forgetting Memories:* You can delete specific facts by their number! Just tell me "forget fact 2" or "delete memory 1".
+• *Memory Inspection:* Use `/checkmem7` to view everything I've remembered about this specific chat (open to everyone!).
+• *Wiping Memory:* Completely wiping my memory using `/clear7` is restricted to my Creator (Desandu) and VIP moderators.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -39,13 +41,13 @@ _Note: Mode changes only apply to the chat where the command is used! 💬_
 • `/updates7` — View my latest updates and release notes.
 • `/vip7` — Check if you have VIP moderator access.
 • `/contact7 <message>` — Send an urgent alert directly to my Creator (Desandu). Use responsibly! 🚨
+• `/checkmem7` — View everything I've remembered about this specific chat.
 • `/mode7 [default|professional|philosopher|reset]` — Change my personality mode for *this chat only*.
 
 *🛡️ VIP / Moderator Commands (Work Anywhere 💬):*
 • `/vip7 [on|off]` — Temporarily turn off/on your VIP status to test normal user limits.
 • `/mode7 nsfw` — Enable uncensored, raw banter and roast mode. 🔞
 • `/gifdebug7 [on|off]` — Disable/enable GIF cooldowns and force a 100% trigger rate for testing.
-• `/checkmem7` — View everything I've remembered about this chat.
 • `/clear7` — Permanently delete all saved memories for this chat.
 • `/diag7` — View system health (speed, memory usage, status).
 • `/qa7 <test>` — Run performance checks on my search and memory systems.

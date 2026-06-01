@@ -12,6 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import * as log from '../logics/logger.js';
+import { resolveJidToName } from '../logics/jid_name_cache.js';
 
 // Setup directories
 const longTermDir = path.resolve('./memory/long_term');
@@ -81,28 +82,61 @@ export function updateLastShortTerm(chatJid, newContent) {
   }
 }
 
+/** Finds an existing memory file by JID to maintain backward compatibility */
+function findExistingFile(dir, chatJid) {
+  if (!fs.existsSync(dir)) return null;
+  const cleanJid = chatJid.split('@')[0];
+  const oldFormat = chatJid.replace(/[^a-zA-Z0-9_-]/g, '_') + '.json';
+  const files = fs.readdirSync(dir);
+  
+  // Check exact old format first
+  if (files.includes(oldFormat)) return path.join(dir, oldFormat);
+  
+  // Check new format containing the clean JID
+  for (const file of files) {
+    if (file.includes(`_${cleanJid}.json`) || file === `${cleanJid}.json`) {
+      return path.join(dir, file);
+    }
+  }
+  return null;
+}
+
+/** Generates a new human-readable file path */
+function generateNewPath(dir, chatJid) {
+  let name = resolveJidToName(chatJid);
+  if (!name || name === 'Someone') name = 'Unknown';
+  const safeName = name.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 25) || 'Chat';
+  const cleanJid = chatJid.split('@')[0];
+  return path.join(dir, `${safeName}_${cleanJid}.json`);
+}
+
 /** Long‑term memory path helper */
 function getLongTermPath(chatJid) {
-  const safeName = chatJid.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return path.join(longTermDir, `${safeName}.json`);
+  const existing = findExistingFile(longTermDir, chatJid);
+  if (existing) return existing;
+  return generateNewPath(longTermDir, chatJid);
 }
 
 /** Summarized memory path helper */
 function getSummaryPath(chatJid) {
-  const safeName = chatJid.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return path.join(summariesDir, `${safeName}.json`);
+  const existing = findExistingFile(summariesDir, chatJid);
+  if (existing) return existing;
+  return generateNewPath(summariesDir, chatJid);
 }
 
 export function loadLongTerm(chatJid) {
   const filePath = getLongTermPath(chatJid);
   if (fs.existsSync(filePath)) {
     try {
-      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      // Migrate old object format to array if necessary, or just return it if it's an array
+      if (Array.isArray(parsed)) return parsed;
+      return Object.values(parsed); // Convert old {key: val} to [val]
     } catch (e) {
       log.error(`[Memory] Failed loading long‑term memory for ${chatJid}: ${e.message}`);
     }
   }
-  return {};
+  return [];
 }
 
 export function saveLongTerm(chatJid, data) {
@@ -121,23 +155,21 @@ export function retrieveLongTerm(chatJid, query) {
   const words = query.toLowerCase().split(/\W+/).filter(w => w.length > 2 && !stopWords.has(w));
   const results = [];
 
-  for (const [key, val] of Object.entries(data)) {
-    const keyLower = key.toLowerCase();
-    const valLower = val.toLowerCase();
+  for (let i = 0; i < data.length; i++) {
+    const valLower = data[i].toLowerCase();
     let score = 0;
     
     for (const w of words) {
-        if (keyLower.includes(w)) score += 2;
         if (valLower.includes(w)) score += 1;
     }
     
     if (score > 0) {
-      results.push({ key, value: val, score });
+      results.push({ factId: i + 1, value: data[i], score });
     }
   }
   
   results.sort((a, b) => b.score - a.score);
-  return results.slice(0, 4).map(r => ({ key: r.key, value: r.value }));
+  return results.slice(0, 4).map(r => `Fact #${r.factId}: ${r.value}`);
 }
 
 export function loadSummary(chatJid) {

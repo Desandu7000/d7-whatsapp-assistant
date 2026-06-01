@@ -97,6 +97,17 @@ export function analyzeIntent(messageText, chatMode) {
     }
   }
 
+  // Explicit Forget Intent: "forget fact 2", "delete memory 1"
+  const forgetPatterns = [
+    /\b(?:forget|delete|remove)\s+(?:fact|memory)\s+(\d+)\b/i
+  ];
+  for (const pattern of forgetPatterns) {
+    const match = messageText.match(pattern);
+    if (match) {
+      return { type: 'FORGET_MEMORY', index: parseInt(match[1], 10) };
+    }
+  }
+
   return { type: 'CHAT' };
 }
 
@@ -354,35 +365,29 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       log.cmd(`/checkmem7 blocked for unauthorized user: ${senderName}`);
       return `[DΞV7-V4.2]: 🚫 *ACCESS DENIED!* Memory audits are restricted. My brain is private. 🧠🛡️`;
     }
-    log.cmd(`/checkmem7 execution triggered by ${senderName} in ${chatJid}`);
-
     const shortTerm = getShortTerm(chatJid);
-    let shortTermStr = '';
-    if (shortTerm.length > 0) {
-      shortTermStr = shortTerm.map((m, idx) => `  ${idx + 1}. *${m.sender}*: ${m.content}`).join('\n');
-    } else {
-      shortTermStr = '  _No messages in rolling buffer._';
-    }
-
-    const summaryObj = loadSummary(chatJid);
-    const summaryStr = summaryObj.summary ? `  ${summaryObj.summary}` : '  _No consolidated summary saved._';
-
     const longTerm = loadLongTerm(chatJid);
-    let longTermStr = '';
-    const keys = Object.keys(longTerm);
-    if (keys.length > 0) {
-      longTermStr = keys.map(k => `  • *${k}*: ${longTerm[k]}`).join('\n');
-    } else {
-      longTermStr = '  _No saved facts in database._';
-    }
+    const summary = loadSummary(chatJid);
 
-    return `🧠 *[DΞV7-V4.2] MEMORY AUDIT* 🧠\n` +
+    const shortTermStr = shortTerm.length === 0
+      ? 'No recent conversation in buffer.'
+      : shortTerm.map(m => `[${m.sender}]: ${m.content}`).join('\n');
+
+    const summaryStr = !summary.summary
+      ? 'No summarized context.'
+      : summary.summary;
+
+    const longTermStr = longTerm.length === 0
+      ? 'No long-term facts stored.'
+      : longTerm.map((fact, index) => `${index + 1}. ${fact}`).join('\n');
+
+    return `🧠 *[DΞV7-V4.2] CHAT MEMORY DUMP* 🧠\n` +
       `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
       `*⏳ ROLLING CONVERSATION BUFFER*\n` +
-      `_(Here is what I'm keeping in my head right now)_\n` +
+      `_(Recent messages kept in memory)_\n` +
       `${shortTermStr}\n\n` +
       `*📝 COMPRESSED MEMORY SUMMARY*\n` +
-      `_(Older context I consolidated so I don't forget)_\n` +
+      `_(Older context consolidated)_\n` +
       `${summaryStr}\n\n` +
       `*💾 LONG-TERM DATABASE*\n` +
       `_(Permanent facts I've locked away about you)_\n` +
@@ -402,19 +407,33 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     factToRemember = factToRemember.replace(/\b(my)\b/gi, `${senderName}'s`);
     factToRemember = factToRemember.replace(/\b(me|i)\b/gi, `${senderName}`);
 
-    let key = `fact_${Date.now()}`;
-    let val = factToRemember;
+    // If there's an "is" or "=" separator, clean it up but keep the whole fact
     const separatorMatch = factToRemember.match(/^(.+?)\s+(?:is|stands for|=)\s+(.+)$/i);
     if (separatorMatch) {
-      key = separatorMatch[1].trim();
-      val = separatorMatch[2].trim();
+      factToRemember = `${separatorMatch[1].trim()} is ${separatorMatch[2].trim()}`;
     }
 
-    const data = loadLongTerm(chatJid);
-    data[key] = val;
+    let data = loadLongTerm(chatJid);
+    if (!Array.isArray(data)) data = Object.values(data);
+    data.push(factToRemember);
     saveLongTerm(chatJid, data);
 
-    return `[DΞV7-V4.2]: 💾 *MEMORY SAVED!* Got it, I've locked that fact in my long-term database.\n🔑 *Key:* \`${key}\` = \`${val}\``;
+    return `[DΞV7-V4.2]: 💾 *MEMORY SAVED!* Got it, I've locked that fact in my long-term database.\nFact #${data.length}: \`${factToRemember}\``;
+  }
+
+  // Route 4.5: FORGET_MEMORY
+  if (intent.type === 'FORGET_MEMORY') {
+    let data = loadLongTerm(chatJid);
+    if (!Array.isArray(data)) data = Object.values(data);
+    const index = intent.index - 1; // Convert 1-based to 0-based
+    
+    if (index >= 0 && index < data.length) {
+      const removed = data.splice(index, 1);
+      saveLongTerm(chatJid, data);
+      return `[DΞV7-V4.2]: 🗑️ *MEMORY FORGOTTEN!* Removed Fact #${intent.index}: "${removed[0]}"`;
+    } else {
+      return `[DΞV7-V4.2]: ⚠️ *MEMORY NOT FOUND!* Fact #${intent.index} does not exist. Use /checkmem7 to see your facts.`;
+    }
   }
 
   // Route 5: SEARCH / CHAT
@@ -427,7 +446,14 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   }
 
   // Extract phone numbers and JIDs to query their profiles in real-time
-  const phoneRegex = /\+?\b\d{9,15}\b/g;
+  let phoneRegex;
+  if (/username|profile|bio|status|who is|check|lookup/i.test(displayContent)) {
+    // Eager matching if the prompt suggests looking up someone
+    phoneRegex = /\+?\b\d{9,15}\b/g;
+  } else {
+    // Strict matching (requires + prefix) to avoid interpreting random numbers as phones
+    phoneRegex = /\+\b\d{9,15}\b/g;
+  }
   const jidRegex = /\b\d+@(?:s\.whatsapp\.net|g\.us)\b/gi;
   const foundJids = new Set();
 
