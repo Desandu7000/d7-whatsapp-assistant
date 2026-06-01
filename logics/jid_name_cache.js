@@ -6,8 +6,10 @@ import * as log from './logger.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const cacheFilePath = path.join(__dirname, '..', 'memory', 'jid_to_name.json');
+const lidToJidFilePath = path.join(__dirname, '..', 'memory', 'lid_to_jid.json');
 
 let jidToNameCache = {};
+let lidToJidCache = {};
 
 // Load cache from disk
 function loadCache() {
@@ -16,8 +18,12 @@ function loadCache() {
             const data = fs.readFileSync(cacheFilePath, 'utf8');
             jidToNameCache = JSON.parse(data);
         }
+        if (fs.existsSync(lidToJidFilePath)) {
+            const data = fs.readFileSync(lidToJidFilePath, 'utf8');
+            lidToJidCache = JSON.parse(data);
+        }
     } catch (e) {
-        console.error('⚠️ [jid_name_cache] Failed to load JID name cache:', e);
+        console.error('⚠️ [jid_name_cache] Failed to load JID/LID cache:', e);
     }
 }
 
@@ -27,6 +33,14 @@ function saveCache() {
         fs.writeFileSync(cacheFilePath, JSON.stringify(jidToNameCache, null, 2), 'utf8');
     } catch (e) {
         console.error('⚠️ [jid_name_cache] Failed to save JID name cache:', e);
+    }
+}
+
+function saveLidCache() {
+    try {
+        fs.writeFileSync(lidToJidFilePath, JSON.stringify(lidToJidCache, null, 2), 'utf8');
+    } catch (e) {
+        console.error('⚠️ [jid_name_cache] Failed to save LID cache:', e);
     }
 }
 
@@ -40,7 +54,6 @@ loadCache();
  */
 export function cacheJidName(jid, pushName) {
     if (!jid || !pushName) return;
-    // Remove the trailing domain if needed, usually JIDs are like 1234@s.whatsapp.net
     const cleanJid = jid.split('@')[0];
     
     if (jidToNameCache[cleanJid] !== pushName) {
@@ -48,6 +61,35 @@ export function cacheJidName(jid, pushName) {
         saveCache();
         log.memory('cache_name', jid, `Mapped JID/GID to name: "${pushName}"`);
     }
+}
+
+/**
+ * Caches a mapping from a LID to a phone JID.
+ * @param {string} lid The LID JID
+ * @param {string} jid The phone JID
+ */
+export function cacheLidToJid(lid, jid) {
+    if (!lid || !jid) return;
+    const cleanLid = lid.split('@')[0];
+    const cleanJid = jid.split('@')[0];
+    
+    if (lidToJidCache[cleanLid] !== cleanJid) {
+        lidToJidCache[cleanLid] = cleanJid;
+        saveLidCache();
+        log.memory('cache_lid', lid, `Mapped LID to JID: "${cleanJid}"`);
+    }
+}
+
+/**
+ * Resolves a LID to a phone JID.
+ * @param {string} lid The LID JID
+ * @returns {string|null} The resolved phone JID or null
+ */
+export function resolveLidToJid(lid) {
+    if (!lid) return null;
+    const cleanLid = lid.split('@')[0];
+    const cleanJid = lidToJidCache[cleanLid];
+    return cleanJid ? `${cleanJid}@s.whatsapp.net` : null;
 }
 
 /**
@@ -75,8 +117,14 @@ export function resolveMentionsInText(text, mentionedJids) {
         const cleanJid = jid.split('@')[0];
         const name = resolveJidToName(jid);
         
-        // WhatsApp mentions appear as @number in the raw text, we replace that with @Name (number@domain)
-        const suffix = (cleanJid.includes('-') || cleanJid.length > 15) ? '@g.us' : '@s.whatsapp.net';
+        // Determine correct suffix depending on original domain
+        let suffix = '@s.whatsapp.net';
+        if (jid.endsWith('@lid')) {
+            suffix = '@lid';
+        } else if (jid.endsWith('@g.us') || cleanJid.includes('-') || cleanJid.length > 15) {
+            suffix = '@g.us';
+        }
+        
         const mentionRegex = new RegExp(`@${cleanJid}\\b`, 'g');
         resolvedText = resolvedText.replace(mentionRegex, `@${name} (${cleanJid}${suffix})`);
     }
@@ -91,4 +139,5 @@ export function resolveMentionsInText(text, mentionedJids) {
 export function getJidToNameCache() {
     return jidToNameCache;
 }
+
 

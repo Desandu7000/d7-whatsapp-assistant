@@ -22,7 +22,7 @@ import fs from 'fs';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
 import qrcode from 'qrcode-terminal';
-import { cacheJidName, resolveJidToName } from './jid_name_cache.js';
+import { cacheJidName, resolveJidToName, cacheLidToJid, resolveLidToJid } from './jid_name_cache.js';
 
 // Suppress verbose Baileys internal logs
 const baileysLogger = pino({ level: 'silent' });
@@ -107,12 +107,20 @@ export async function connectWhatsApp(onMessage) {
     sock.ev.on('creds.update', saveCreds);
 
     // ─── Contact Synchronization Event Handlers ──────────────────
+    // Cache s.whatsapp.net, g.us, and lid JIDs.
+    const isValidJid = (jid) => jid && (jid.endsWith('@s.whatsapp.net') || jid.endsWith('@g.us') || jid.endsWith('@lid'));
+
     sock.ev.on('contacts.upsert', (contacts) => {
         for (const contact of contacts) {
             const jid = contact.id;
             const name = contact.verifiedName || contact.name || contact.notify;
-            if (jid && name) {
+            if (isValidJid(jid) && name) {
                 cacheJidName(jid, name);
+            }
+            // Only cache LID→JID if the target is a real phone JID, not another LID
+            if (contact.lid && contact.id && !contact.id.endsWith('@lid')) {
+                cacheLidToJid(contact.lid, contact.id);
+                if (name) cacheJidName(contact.lid, name);
             }
         }
     });
@@ -121,8 +129,13 @@ export async function connectWhatsApp(onMessage) {
         for (const update of updates) {
             const jid = update.id;
             const name = update.verifiedName || update.name || update.notify;
-            if (jid && name) {
+            if (isValidJid(jid) && name) {
                 cacheJidName(jid, name);
+            }
+            // Only cache LID→JID if the target is a real phone JID, not another LID
+            if (update.lid && update.id && !update.id.endsWith('@lid')) {
+                cacheLidToJid(update.lid, update.id);
+                if (name) cacheJidName(update.lid, name);
             }
         }
     });
@@ -132,8 +145,13 @@ export async function connectWhatsApp(onMessage) {
             for (const contact of contacts) {
                 const jid = contact.id;
                 const name = contact.verifiedName || contact.name || contact.notify;
-                if (jid && name) {
+                if (isValidJid(jid) && name) {
                     cacheJidName(jid, name);
+                }
+                // Only cache LID→JID if the target is a real phone JID, not another LID
+                if (contact.lid && contact.id && !contact.id.endsWith('@lid')) {
+                    cacheLidToJid(contact.lid, contact.id);
+                    if (name) cacheJidName(contact.lid, name);
                 }
             }
         }
@@ -333,6 +351,70 @@ export async function getGroupName(jid) {
 }
 
 /**
+ * Gets a specific participant's display name from live group metadata.
+ * This queries the server directly rather than relying on the local cache.
+ * @param {string} groupJid - The group JID
+ * @param {string} participantJid - The participant's JID to look up
+ * @returns {Promise<string|null>} The participant's name or null if not found
+ */
+export async function getGroupParticipantName(groupJid, participantJid) {
+    if (!sock || !groupJid.endsWith('@g.us')) return null;
+    try {
+        const metadata = await sock.groupMetadata(groupJid);
+        const cleanTarget = participantJid.split('@')[0].split(':')[0];
+        for (const p of metadata.participants) {
+            const cleanP = p.id.split('@')[0].split(':')[0];
+            const cleanLid = p.lid ? p.lid.split('@')[0].split(':')[0] : null;
+            if (cleanP === cleanTarget || (cleanLid && cleanLid === cleanTarget)) {
+                // Use notify (push name) if available, otherwise fall back to the JID
+                return p.notify || p.verifiedName || null;
+            }
+        }
+    } catch (e) {
+        log.debug(`Failed to get participant name from group metadata: ${e.message}`);
+    }
+    return null;
+}
+
+const lastGroupSync = new Map(); // groupJid -> timestamp
+
+/**
+ * Syncs group participants (JIDs, LIDs, and names) into cache.
+ * Uses a 10-minute cooldown per group to prevent network/rate-limit overhead.
+ * @param {string} groupJid - The group JID
+ */
+export async function syncGroupParticipants(groupJid) {
+    if (!sock || !groupJid.endsWith('@g.us')) return;
+    
+    const now = Date.now();
+    const lastSync = lastGroupSync.get(groupJid) || 0;
+    if (now - lastSync < 10 * 60 * 1000) {
+        return; // Cooldown active
+    }
+    lastGroupSync.set(groupJid, now);
+
+    try {
+        const metadata = await sock.groupMetadata(groupJid);
+        log.system(`[Sync] Syncing ${metadata.participants.length} participants for group: ${metadata.subject}`);
+        for (const p of metadata.participants) {
+            const name = p.notify || p.verifiedName || p.name;
+            if (name) {
+                cacheJidName(p.id, name);
+                if (p.lid) {
+                    cacheJidName(p.lid, name);
+                }
+            }
+            // Only cache LID→JID if the target is a real phone JID, not another LID
+            if (p.lid && !p.id.endsWith('@lid')) {
+                cacheLidToJid(p.lid, p.id);
+            }
+        }
+    } catch (e) {
+        log.debug(`Failed to sync group participants for ${groupJid}: ${e.message}`);
+    }
+}
+
+/**
  * Sends a text message to a chat.
  */
 export async function sendMessage(jid, text, options = {}) {
@@ -344,6 +426,29 @@ export async function sendMessage(jid, text, options = {}) {
         sentMessageIds.add(result.key.id);
 
         // Cap the cache size to prevent memory leaks
+        if (sentMessageIds.size > 2000) {
+            const arr = Array.from(sentMessageIds);
+            sentMessageIds.clear();
+            arr.slice(1000).forEach(id => sentMessageIds.add(id));
+        }
+    }
+    return result;
+}
+
+/**
+ * Sends a document (e.g. text file) to a chat.
+ */
+export async function sendDocument(jid, buffer, fileName, caption = '') {
+    if (!sock) throw new Error('WhatsApp not connected');
+    const result = await sock.sendMessage(jid, {
+        document: buffer,
+        mimetype: 'text/markdown',
+        fileName: fileName,
+        caption: caption
+    });
+
+    if (result && result.key && result.key.id) {
+        sentMessageIds.add(result.key.id);
         if (sentMessageIds.size > 2000) {
             const arr = Array.from(sentMessageIds);
             sentMessageIds.clear();

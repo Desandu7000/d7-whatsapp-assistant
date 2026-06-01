@@ -57,6 +57,10 @@ If everyone starts shouting my name at once, my firewall will kick in to process
 - **Active Notifications:** I will now let my Creator (Desandu) know immediately whenever I start up or go offline so he can keep me running smoothly.
 - **Auto-Reply Backup:** If my main engine ever goes down or crashes, a secondary backup system takes over instantly to catch your mentions and reply with a sarcastic warning (`⚠️ SYSTEM OFFLINE! My main brain is taking a nap...`) instead of leaving you on read! 💤
 
+*• 📂 Chat History Archival [NEW in V4.2]*
+- **Persistent Logging:** I silently log all conversation histories directly to a local, auto-rotating file system.
+- **Unified Retrieval:** My Creator can now extract full chat logs in real-time as `.txt` files directly through WhatsApp using the `/logs7` command suite.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *💬 SYSTEM COMMANDS*

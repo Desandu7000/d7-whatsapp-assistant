@@ -21,7 +21,8 @@ import { isLocked, acquireLock, releaseLock, routeMessage } from './logics/orche
 import axios from 'axios';
 import * as ocr from './logics/ocr.js';
 import * as emotions from './logics/emotions.js';
-import { cacheJidName, resolveMentionsInText } from './logics/jid_name_cache.js';
+import { cacheJidName, resolveMentionsInText, resolveJidToName } from './logics/jid_name_cache.js';
+import { appendChatLog, listChatLogs, readChatLog, getChatLogPath } from './logics/chatLogger.js';
 
 // ─── State ────────────────────────────────────────────────────────────
 
@@ -212,13 +213,18 @@ async function handleMessage(msg, sock) {
         senderName = 'Desandu (Creator)';
     }
 
-    // Cache the raw profile pushName if available, otherwise fall back
-    cacheJidName(senderJid, msg.pushName || (isOwner ? 'Desandu' : senderName));
+    // Cache the raw profile pushName if available
+    if (senderJid) {
+        cacheJidName(senderJid, msg.pushName || (isOwner ? 'Desandu' : senderName));
+    }
 
     // Cache group GID/JID name mappings
     if (isGroup) {
         const groupName = await wa.getGroupName(chatJid);
         cacheJidName(chatJid, groupName);
+        
+        // Sync group participants in background (non-blocking)
+        wa.syncGroupParticipants(chatJid).catch(() => {});
     }
 
     // Extract media and quoted text
@@ -258,6 +264,9 @@ async function handleMessage(msg, sock) {
     if (quotedText) {
         log.debug(`  ↳ Replying to: "${quotedText.slice(0, 80)}..."`);
     }
+
+    // ─── Persist to Chat Log (ALL chats, regardless of trigger) ───
+    appendChatLog(chatJid, senderName, displayContent);
 
     // ─── ACL Check ────────────────────────────────────────────────
     const allMonitored = [...settings.ALLOWED_CHATS, ...settings.GROUP_CHATS];
@@ -393,7 +402,7 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    // /logs7 <type> — Extract recent logs (Owner Only)
+    // /logs7 [type|chats|chatId] — Extract logs (Owner Only)
     if (trimmedText.startsWith('/logs7')) {
         if (!isOwner) {
             log.cmd(`/logs7 denied for unauthorized user: ${senderName}`);
@@ -401,31 +410,96 @@ async function handleMessage(msg, sock) {
             return;
         }
 
-        const parts = trimmedText.split(/\s+/);
-        const logType = parts[1] ? parts[1].toLowerCase() : 'activity';
-        const allowedTypes = ['activity', 'error', 'memory', 'lock'];
+        const parts = text.trim().split(/\s+/);
+        const subCmd = parts[1] ? parts[1].toLowerCase() : '';
+        const systemLogTypes = ['activity', 'error', 'memory', 'lock'];
 
-        if (!allowedTypes.includes(logType)) {
-            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: ⚠️ *INVALID PARAMETER!* Pick one of these logs, Boss: ${allowedTypes.join(', ')}`);
+        // 1. No arguments — show usage
+        if (!subCmd) {
+            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: 📂 *LOG COMMANDS*\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*System Logs:*\n• /logs7 [activity|error|memory|lock]\n\n*Chat Logs:*\n• /logs7 chats — List all saved chat IDs\n• /logs7 <chatId> — Retrieve full log for a chat`);
             return;
         }
 
-        log.cmd(`/logs7 used by Owner for type: ${logType}`);
-        const logFilePath = path.resolve(`./logs/${logType}.log`);
+        // 2. System Logs (activity, error, etc.)
+        if (systemLogTypes.includes(subCmd)) {
+            log.cmd(`/logs7 used by Owner for type: ${subCmd}`);
+            const logFilePath = path.resolve(`./logs/${subCmd}.log`);
 
-        if (!fs.existsSync(logFilePath)) {
-            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: ⚠️ *FILE NOT FOUND!* Log file \`${logType}.log\` is empty or doesn't exist yet.`);
+            if (!fs.existsSync(logFilePath)) {
+                await wa.sendMessage(chatJid, `[DΞV7-V4.2]: ⚠️ *FILE NOT FOUND!* Log file \`${subCmd}.log\` is empty or doesn't exist yet.`);
+                return;
+            }
+
+            try {
+                const content = fs.readFileSync(logFilePath, 'utf-8');
+                const lines = content.split('\n').filter(Boolean);
+                const recentLines = lines.slice(-25).join('\n');
+                const reply = `[DΞV7-V4.2]: 📊 *LOGS RETRIEVED!* Recent lines from \`${subCmd}.log\`:\n\n\`\`\`\n${recentLines}\n\`\`\``;
+                await wa.sendMessage(chatJid, reply);
+            } catch (e) {
+                await wa.sendMessage(chatJid, `[DΞV7-V4.2]: ⚠️ *READ ERROR!* Couldn't fetch logs: ${e.message}`);
+            }
+            return;
+        }
+
+        // 3. Chat Logs: list chats
+        if (subCmd === 'chats') {
+            log.cmd(`/logs7 chats used by Owner`);
+            const logs = listChatLogs();
+            if (logs.length === 0) {
+                await wa.sendMessage(chatJid, `[DΞV7-V4.2]: 📭 *NO CHAT LOGS FOUND!* No conversations have been saved yet.`);
+                return;
+            }
+            const lines = logs.map((entry, i) => {
+                const sizeKb = (entry.sizeBytes / 1024).toFixed(1);
+                const lastMod = entry.lastModified.toLocaleString('en-GB', { timeZone: 'Asia/Colombo' });
+                const displayName = resolveJidToName(entry.chatJid) || entry.chatJid;
+                return `${i + 1}. \`${displayName}\`\n   ID: ${entry.chatJid}\n   📁 ${sizeKb} KB | 🕐 ${lastMod}`;
+            }).join('\n\n');
+            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: 📂 *SAVED CHAT LOGS* (${logs.length} chats)\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n${lines}\n\nUse \`/logs7 <chatId>\` or its number (e.g. \`/logs7 1\`) to retrieve a full log.`);
+            return;
+        }
+
+        // 4. Chat Logs: retrieve specific chat log
+        const logs = listChatLogs();
+        let match;
+        
+        // Check if user provided a number (e.g., /logs7 1)
+        const index = parseInt(subCmd, 10);
+        if (/^\d+$/.test(subCmd) && index > 0 && index <= logs.length) {
+            match = logs[index - 1];
+        } else {
+            // Check if user provided JID
+            match = logs.find(e =>
+                e.chatJid === subCmd ||
+                e.chatJid.startsWith(subCmd) ||
+                e.filename.startsWith(subCmd)
+            );
+        }
+
+        if (!match) {
+            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: ⚠️ *NOT FOUND!* \`${subCmd}\` is neither a system log, a valid chat ID, nor a valid list number. Use \`/logs7\` to see options.`);
+            return;
+        }
+
+        log.cmd(`/logs7 ${match.chatJid} used by Owner`);
+        const logPath = getChatLogPath(match.chatJid);
+        const content = readChatLog(match.chatJid);
+
+        if (!content) {
+            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: 📭 *EMPTY LOG!* The log for \`${match.chatJid}\` exists but has no content yet.`);
             return;
         }
 
         try {
-            const content = fs.readFileSync(logFilePath, 'utf-8');
-            const lines = content.split('\n').filter(Boolean);
-            const recentLines = lines.slice(-25).join('\n');
-            const reply = `[DΞV7-V4.2]: 📊 *LOGS RETRIEVED!* Recent lines from \`${logType}.log\`:\n\n\`\`\`\n${recentLines}\n\`\`\``;
-            await wa.sendMessage(chatJid, reply);
+            const docBuffer = Buffer.from(content, 'utf8');
+            const safeFilename = match.filename; // e.g. 94777978731_s_whatsapp_net.txt
+            await wa.sendDocument(chatJid, docBuffer, safeFilename, `📋 *Chat Log: ${match.chatJid}*\n${(content.split('\n').filter(Boolean).length)} messages | ${(match.sizeBytes / 1024).toFixed(1)} KB`);
         } catch (e) {
-            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: ⚠️ *READ ERROR!* Couldn't fetch logs: ${e.message}`);
+            log.error(`/logs7 document send failed: ${e.message} — falling back to text`);
+            const lines = content.split('\n').filter(Boolean);
+            const recent = lines.slice(-50).join('\n');
+            await wa.sendMessage(chatJid, `[DΞV7-V4.2]: 📋 *CHAT LOG (last 50 lines)*\n\`${match.chatJid}\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n${recent}`);
         }
         return;
     }
@@ -688,8 +762,9 @@ async function handleMessage(msg, sock) {
     }
 
     let isMentioned = false;
-    if (isFromMe) {
-        // Don't auto-reply to the owner's own messages even if they reply to the bot. Require explicit trigger.
+    if (isOwner) {
+        // Owner messages always require an explicit trigger word — never auto-reply to their own messages,
+        // even if they're replying to the bot from another device.
         isMentioned = settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
     } else {
         isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
@@ -811,6 +886,9 @@ async function handleMessage(msg, sock) {
             } else {
                 await wa.sendMessage(chatJid, reply, { quoted: msg });
             }
+
+            // Persist bot reply to chat log
+            appendChatLog(chatJid, 'DΞV7-V4.2', reply);
 
             log.system(`Reply sent to ${senderName}`);
 

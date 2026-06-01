@@ -146,7 +146,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     const cacheEntries = Object.entries(nameCache);
     if (cacheEntries.length > 0) {
         whatsappContext += `\n[RESOLVED WHATSAPP NAMES & IDS]:\n`;
-        whatsappContext += `You can resolve any WhatsApp JID (phone number) or GID (group ID) to their display name/username using this mapping if anyone asks:\n`;
+        whatsappContext += `CRITICAL: This cache is for reference ONLY. You may ONLY report a name from this list if the user asked about an ID that EXACTLY matches one of the entries below (digit-for-digit). Do NOT guess, approximate, or infer names for numbers that are not in this list. If a number is not found here AND not in the real-time lookup results, say you cannot find it.\n`;
         
         // Show up to 150 entries to avoid bloating the prompt context
         const limitedEntries = cacheEntries.slice(0, 150);

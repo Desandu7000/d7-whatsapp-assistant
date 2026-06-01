@@ -144,6 +144,8 @@ If you want to start, stop, or restart **only** the main bot (without affecting 
 
 ### Owner Commands (Strictly Creator Only)
 * `/logs7 [activity|error|memory|lock]` — Dumps recent lines from system logs.
+* `/logs7 chats` — Lists all saved chat history logs.
+* `/logs7 <chatId>` — Extracts and sends the full chat history of a specific conversation as a text file.
 
 ---
 

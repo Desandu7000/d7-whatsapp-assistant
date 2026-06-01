@@ -17,7 +17,7 @@ import * as log from './logger.js';
 import { generateReply } from './llm.js';
 import { performWebSearch } from './search.js';
 import * as wa from './whatsapp.js';
-import { resolveJidToName } from './jid_name_cache.js';
+import { resolveJidToName, cacheJidName, resolveLidToJid } from './jid_name_cache.js';
 import {
   addShortTerm,
   getShortTerm,
@@ -84,11 +84,15 @@ export function analyzeIntent(messageText, chatMode) {
     return { type: 'CHECK_MEMORY' };
   }
 
-  // Explicit Save Intent: "remember this: ...", "remember that ...", "save this: ..."
+  // Explicit Save Intent: "remember this: ...", "remember that ...", "save this: ...", "remember to call X Y"
   const savePatterns = [
     /\b(?:remember\s+this|save\s+this)\s*:\s*(.+)$/i,
     /\bremember\s+that\s+(.+)$/i,
-    /\bremember\s*:\s*(.+)$/i
+    /\bremember\s*:\s*(.+)$/i,
+    // Nickname patterns: "remember to call @X 'Y'", "call X Y from now on", "nickname X as Y"
+    /\bremember\s+to\s+call\s+(.+)$/i,
+    /\bcall\s+(.+?)\s+['"]([^'"]+)['"]\s+(?:from\s+now\s+on|always|forever)/i,
+    /\bnickname\s+(.+?)\s+(?:as|to)\s+['"]?([^'"]+)['"]?/i
   ];
   for (const pattern of savePatterns) {
     const match = messageText.match(pattern);
@@ -361,11 +365,6 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
   // Route: CHECK_MEMORY
   if (intent.type === 'CHECK_MEMORY') {
-    const hasAccess = isOwner || isMod;
-    if (!hasAccess) {
-      log.cmd(`/checkmem7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V4.2]: 🚫 *ACCESS DENIED!* Memory audits are restricted. My brain is private. 🧠🛡️`;
-    }
     const shortTerm = getShortTerm(chatJid);
     const longTerm = loadLongTerm(chatJid);
     const summary = loadSummary(chatJid);
@@ -449,18 +448,32 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   // Extract phone numbers and JIDs to query their profiles in real-time
   let phoneRegex;
   if (/username|profile|bio|status|who is|check|lookup/i.test(displayContent)) {
-    // Eager matching if the prompt suggests looking up someone
-    phoneRegex = /\+?\b\d{9,15}\b/g;
+    // Eager matching: 9 to 15 digits, optionally separated by spaces/dashes
+    phoneRegex = /\+?\b(?:\d[\s-]*){9,15}\b/g;
   } else {
-    // Strict matching (requires + prefix) to avoid interpreting random numbers as phones
-    phoneRegex = /\+\b\d{9,15}\b/g;
+    // Strict matching (requires + prefix)
+    phoneRegex = /\+(?:\d[\s-]*){9,15}\b/g;
   }
-  const jidRegex = /\b\d+@(?:s\.whatsapp\.net|g\.us)\b/gi;
-  const foundJids = new Set(mentionedJids);
+  const jidRegex = /\b\d+@(?:s\.whatsapp\.net|g\.us|lid)\b/gi;
+  const foundJids = new Set();
+
+  if (mentionedJids) {
+    mentionedJids.forEach(m => {
+      const lower = m.toLowerCase();
+      foundJids.add(lower);
+      const resolved = resolveLidToJid(lower);
+      if (resolved) foundJids.add(resolved.toLowerCase());
+    });
+  }
 
   const jidMatches = displayContent.match(jidRegex);
   if (jidMatches) {
-    jidMatches.forEach(m => foundJids.add(m.toLowerCase()));
+    jidMatches.forEach(m => {
+      const lower = m.toLowerCase();
+      foundJids.add(lower);
+      const resolved = resolveLidToJid(lower);
+      if (resolved) foundJids.add(resolved.toLowerCase());
+    });
   }
 
   const phoneMatches = displayContent.match(phoneRegex);
@@ -475,6 +488,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   if (foundJids.size > 0) {
     const list = Array.from(foundJids).slice(0, 3); // Max 3 queries to avoid rate-limiting or slowing down the pipeline
     realTimeProfileResults += `[REAL-TIME WHATSAPP PROFILE LOOKUP RESULTS]:\n`;
+    realTimeProfileResults += `[CRITICAL INSTRUCTION: You MUST ONLY report names that are explicitly provided in the lookup results below. If a number/JID does not appear in this block OR has no "Contact/Username" line, you MUST say you could not find that person's username — do NOT guess, infer, or use the RESOLVED WHATSAPP NAMES cache to fill in gaps. The cache may have incorrect or outdated entries for different numbers that look similar.]\n`;
     for (const targetJid of list) {
       if (targetJid.endsWith('@g.us')) {
         try {
@@ -486,14 +500,29 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       } else {
         try {
           const profile = await wa.fetchWhatsAppProfile(targetJid);
-          const cachedName = resolveJidToName(targetJid);
           const cleanTarget = targetJid.split('@')[0];
-          const hasCachedName = cachedName && cachedName !== cleanTarget;
+
+          // Try to get the actual name from group metadata (live server query)
+          let liveName = null;
+          if (isGroup) {
+            liveName = await wa.getGroupParticipantName(chatJid, targetJid);
+            if (liveName) {
+              // Update the cache with the fresh name from group metadata
+              cacheJidName(targetJid, liveName);
+            }
+          }
+
+          // Fall back to JID name cache ONLY if the cleaned JID is an exact match in cache
+          const cachedName = resolveJidToName(targetJid);
+          // Only use cached name if it's not just the raw number (i.e., a real name was stored)
+          const displayName = liveName || (cachedName !== cleanTarget ? cachedName : null);
 
           realTimeProfileResults += `- Phone/JID: ${cleanTarget} (${targetJid})\n`;
 
-          if (hasCachedName) {
-            realTimeProfileResults += `  Contact Name: "${cachedName}"\n`;
+          if (displayName) {
+            realTimeProfileResults += `  Contact/Username: "${displayName}"\n`;
+          } else {
+            realTimeProfileResults += `  Contact/Username: NOT FOUND IN CACHE OR LIVE DATA\n`;
           }
 
           if (profile.exists) {
@@ -511,15 +540,15 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
             } else {
               realTimeProfileResults += `  Is Business: No\n`;
             }
-          } else if (hasCachedName) {
-            // The API says not found, but we have a cached name from a previous interaction.
-            // This is common — WhatsApp privacy settings can block onWhatsApp() lookups.
-            realTimeProfileResults += `  Note: Real-time profile lookup could not verify this number, but the contact name "${cachedName}" is known from previous interactions. The user likely exists but has strict privacy settings.\n`;
+          } else if (displayName) {
+            realTimeProfileResults += `  Note: Real-time profile lookup could not fully verify this number, but the username "${displayName}" is known from group metadata or previous interactions.\n`;
           } else {
             realTimeProfileResults += `  Exists on WhatsApp: Could not verify (may have privacy restrictions or may not exist)\n`;
           }
         } catch (e) {
           log.error(`Orchestrator failed real-time lookup for JID ${targetJid}: ${e.message}`);
+          const cleanTarget = targetJid.split('@')[0];
+          realTimeProfileResults += `- Phone/JID: ${cleanTarget} (${targetJid})\n  Lookup Error: ${e.message}\n  Contact/Username: NOT FOUND\n`;
         }
       }
     }
@@ -587,11 +616,24 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   // Parse AUTONOMOUS SAVE_MEMORY instructions
   const memorySaveMatches = [...rawReply.matchAll(/\[SAVE_MEMORY:\s*(.+?)\s*=\s*(.+?)\]/gi)];
   if (memorySaveMatches.length > 0) {
-    const data = loadLongTerm(chatJid);
+    let data = loadLongTerm(chatJid);
+    // Normalize: long-term can be either array or object depending on write path
+    if (!Array.isArray(data)) {
+      // Convert object to array of "key: value" strings for consistency
+      data = Object.entries(data).map(([k, v]) => `${k}: ${v}`);
+    }
     for (const match of memorySaveMatches) {
       const key = match[1].trim();
       const val = match[2].trim();
-      data[key] = val;
+      const factString = `${key}: ${val}`;
+      // Avoid duplicates
+      if (!data.some(f => f.toLowerCase().startsWith(key.toLowerCase() + ':'))) {
+        data.push(factString);
+      } else {
+        // Update existing entry
+        const idx = data.findIndex(f => f.toLowerCase().startsWith(key.toLowerCase() + ':'));
+        if (idx !== -1) data[idx] = factString;
+      }
       log.memory('save', chatJid, `Autonomous memory saved: ${key} = ${val}`);
     }
     saveLongTerm(chatJid, data);
