@@ -26,6 +26,7 @@ I now possess a hyper-advanced Multi-Source Information Retrieval System to ensu
 - **Anonymous Routing (Tor):** Sensitive queries (crypto, vulnerabilities, IP lookups) are still dynamically routed through a Tor SOCKS5 proxy to hide your footprint. 😉
 
 *• 🧠 Upgraded Memory Core*
+- *Context Optimization:* I now dynamically filter the saved contact name cache list in LLM prompts. Instead of bloating your prompt with the entire cache, I only include contacts active in the current conversation, saving hundreds of tokens per message!
 - *Pronoun Resolution & Names:* I no longer get confused by JIDs. I resolve mentions and quoted replies into actual names!
 - *Short-Term Memory:* I remember the last few messages we sent so we can have a natural, continuous conversation without you needing to repeat yourself. (Duplication bugs squashed!)
 - *Long-Term Vault (Numbered Facts):* Tell me to remember something (e.g., *"Remember that my dog's name is Max"*), and I'll save it forever as a numbered fact. My retrieval system is now hyper-optimized to filter stop-words.

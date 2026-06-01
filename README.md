@@ -152,6 +152,7 @@ If you want to start, stop, or restart **only** the main bot (without affecting 
 ## 📅 Changelog
 
 ### v4.2
+* **Context & Token Optimization:** Added dynamic filtering of the contact name cache inside LLM prompts to prevent context bloat and empty replies, saving hundreds of tokens on every message.
 * **Emotion & Mode GIFs:** Added `flirty` emotion. Lowered cooldowns (30s-60s). Greetings trigger GIFs 100% of the time. Natively sends GIFs during `/mode7` transitions.
 * **Name Resolution:** Replaced ugly JIDs with actual names for user mentions and quoted replies.
 * **OCR Upgrades:** Can now run OCR on quoted media (images/PDFs) and strictly avoids hallucinating when there's no text.
