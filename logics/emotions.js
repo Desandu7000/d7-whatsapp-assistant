@@ -125,21 +125,23 @@ export function getEmotionMedia(emotion) {
  * @param {string} chatJid - The JID of the chat.
  * @returns {string|null} - The absolute path of the selected GIF, or null if no GIF should be sent.
  */
-export function evaluateMessage(text, chatJid) {
+export function evaluateMessage(userText, aiText, chatJid) {
     const msgCount = updateActivity(chatJid);
     const now = Date.now();
     const isBypassed = getDebugBypass(chatJid);
+    const combinedText = (userText + ' ' + aiText).toLowerCase();
 
     // 1. Distress Bypass Check
-    if (DISTRESS_PHRASES.test(text)) {
+    if (DISTRESS_PHRASES.test(combinedText)) {
         log.system(`[EMOTION] Severe distress detected in ${chatJid}! Bypassing cooldowns.`);
         cooldowns.set(chatJid, now);
         return getEmotionMedia('sad'); // Sends sad/supportive media natively
     }
 
     // 1.5. Greeting Override (Bypasses cooldown, 100% chance, no cooldown set)
-    if (HEURISTICS.greeting.test(text)) {
-        log.system(`[EMOTION] Greeting detected in ${chatJid}! Bypassing cooldowns.`);
+    // Only check greetings on the USER's message to prevent AI's "Yo" replies from triggering it
+    if (HEURISTICS.greeting.test(userText)) {
+        log.system(`[EMOTION] Greeting detected in user message for ${chatJid}! Bypassing cooldowns.`);
         return getEmotionMedia('greeting');
     }
 
@@ -156,7 +158,7 @@ export function evaluateMessage(text, chatJid) {
 
     const checks = ['sad', 'angry', 'flirty', 'lovely', 'laughing', 'respect'];
     for (const emotion of checks) {
-        if (HEURISTICS[emotion].test(text)) {
+        if (HEURISTICS[emotion].test(combinedText)) {
             detectedEmotion = emotion;
             break;
         }

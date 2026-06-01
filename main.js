@@ -742,7 +742,7 @@ async function handleMessage(msg, sock) {
             const reply = await routeMessage(msg, chatJid, senderName, augmentedContent, isOwner, isMod, isGroup, activeMode);
 
             // Emotion Engine Media Evaluation (Using both User msg and AI reply)
-            const emotionMedia = emotions.evaluateMessage(messageToCheck + ' ' + reply.toLowerCase(), chatJid);
+            const emotionMedia = emotions.evaluateMessage(messageToCheck, reply, chatJid);
             if (emotionMedia) {
                 await wa.sendVideo(chatJid, emotionMedia, reply, { gifPlayback: true, quoted: msg });
             } else {
