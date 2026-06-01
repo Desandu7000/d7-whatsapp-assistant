@@ -519,28 +519,39 @@ export async function fetchWhatsAppProfile(jid) {
 
     try {
         const cleanJid = jid.split('@')[0];
-        // 1. Verify existence on WhatsApp
-        const onWhatsAppResult = await sock.onWhatsApp(cleanJid);
-        if (!onWhatsAppResult || onWhatsAppResult.length === 0 || !onWhatsAppResult[0].exists) {
-            return result;
-        }
-        
-        result.exists = true;
-        result.jid = onWhatsAppResult[0].jid;
+        // Ensure JID has the correct domain suffix
+        const fullJid = jid.includes('@') ? jid : `${cleanJid}@s.whatsapp.net`;
+        result.jid = fullJid;
 
-        // 2. Fetch About (Status) bio
+        // 1. Try onWhatsApp check (can be unreliable due to privacy settings)
+        try {
+            const onWhatsAppResult = await sock.onWhatsApp(cleanJid);
+            if (onWhatsAppResult && onWhatsAppResult.length > 0 && onWhatsAppResult[0].exists) {
+                result.exists = true;
+                result.jid = onWhatsAppResult[0].jid;
+            }
+        } catch (e) {
+            log.debug(`onWhatsApp check failed for ${cleanJid}: ${e.message}`);
+        }
+
+        // 2. Fetch About (Status) bio — try directly even if onWhatsApp failed
         try {
             const statusObj = await sock.fetchStatus(result.jid);
-            if (statusObj) {
+            if (statusObj && statusObj.status) {
                 result.status = statusObj.status;
+                result.exists = true; // If we got a status, the user definitely exists
             }
         } catch (e) {
             log.debug(`Failed to fetch status for ${result.jid}: ${e.message}`);
         }
 
-        // 3. Fetch Profile Picture URL
+        // 3. Fetch Profile Picture URL — try directly even if onWhatsApp failed
         try {
-            result.profilePictureUrl = await sock.profilePictureUrl(result.jid, 'image');
+            const ppUrl = await sock.profilePictureUrl(result.jid, 'image');
+            if (ppUrl) {
+                result.profilePictureUrl = ppUrl;
+                result.exists = true; // If we got a profile pic, the user definitely exists
+            }
         } catch (e) {
             log.debug(`Failed to fetch profile picture for ${result.jid}: ${e.message}`);
         }
@@ -550,6 +561,7 @@ export async function fetchWhatsAppProfile(jid) {
             const biz = await sock.getBusinessProfile(result.jid);
             if (biz) {
                 result.isBusiness = true;
+                result.exists = true;
                 result.businessDetails = {
                     description: biz.description || '',
                     category: biz.category || '',

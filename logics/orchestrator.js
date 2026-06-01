@@ -315,11 +315,12 @@ async function runQaTests(payload, chatJid) {
 }
 
 /** Central router implementation */
-export async function routeMessage(msg, chatJid, senderName, displayContent, isOwner, isMod, isGroup, chatMode) {
+export async function routeMessage(msg, chatJid, senderName, displayContent, isOwner, isMod, isGroup, chatMode, mentionedJids = []) {
   diagnosticsState.totalRequests++;
   const startTime = Date.now();
 
-  const intent = analyzeIntent(displayContent, chatMode);
+  const messageText = displayContent.trim();
+  const intent = analyzeIntent(messageText, chatMode);
   log.queue('start', chatJid, `Intent: ${intent.type}`);
 
   // Route 1: CLEAR_MEMORY
@@ -455,7 +456,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     phoneRegex = /\+\b\d{9,15}\b/g;
   }
   const jidRegex = /\b\d+@(?:s\.whatsapp\.net|g\.us)\b/gi;
-  const foundJids = new Set();
+  const foundJids = new Set(mentionedJids);
 
   const jidMatches = displayContent.match(jidRegex);
   if (jidMatches) {
@@ -487,9 +488,16 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
           const profile = await wa.fetchWhatsAppProfile(targetJid);
           const cachedName = resolveJidToName(targetJid);
           const cleanTarget = targetJid.split('@')[0];
+          const hasCachedName = cachedName && cachedName !== cleanTarget;
+
           realTimeProfileResults += `- Phone/JID: ${cleanTarget} (${targetJid})\n`;
-          realTimeProfileResults += `  Exists on WhatsApp: ${profile.exists ? 'Yes' : 'No'}\n`;
+
+          if (hasCachedName) {
+            realTimeProfileResults += `  Contact Name: "${cachedName}"\n`;
+          }
+
           if (profile.exists) {
+            realTimeProfileResults += `  Exists on WhatsApp: Yes\n`;
             if (profile.status) {
               realTimeProfileResults += `  Profile Status (About Bio): "${profile.status}"\n`;
             }
@@ -503,9 +511,12 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
             } else {
               realTimeProfileResults += `  Is Business: No\n`;
             }
-          }
-          if (cachedName && cachedName !== cleanTarget) {
-            realTimeProfileResults += `  Cached Contact Name: "${cachedName}"\n`;
+          } else if (hasCachedName) {
+            // The API says not found, but we have a cached name from a previous interaction.
+            // This is common — WhatsApp privacy settings can block onWhatsApp() lookups.
+            realTimeProfileResults += `  Note: Real-time profile lookup could not verify this number, but the contact name "${cachedName}" is known from previous interactions. The user likely exists but has strict privacy settings.\n`;
+          } else {
+            realTimeProfileResults += `  Exists on WhatsApp: Could not verify (may have privacy restrictions or may not exist)\n`;
           }
         } catch (e) {
           log.error(`Orchestrator failed real-time lookup for JID ${targetJid}: ${e.message}`);

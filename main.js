@@ -463,7 +463,7 @@ async function handleMessage(msg, sock) {
     if (trimmedText === '/checkmem7') {
         log.cmd(`/checkmem7 used by ${senderName} in ${isGroup ? 'group' : 'DM'}`);
         const activeMode = chatModes.get(chatJid) || 'default';
-        const response = await routeMessage(msg, chatJid, senderName, text, isOwner, isMod, isGroup, activeMode);
+        const response = await routeMessage(msg, chatJid, senderName, text, isOwner, isMod, isGroup, activeMode, mentionedJids);
         await wa.sendMessage(chatJid, response);
         return;
     }
@@ -475,7 +475,7 @@ async function handleMessage(msg, sock) {
         if (canUse) {
             log.cmd(`${trimmedText} used by ${senderName} in ${isGroup ? 'group' : 'DM'}`);
             const activeMode = chatModes.get(chatJid) || 'default';
-            const response = await routeMessage(msg, chatJid, senderName, text, isOwner, isMod, isGroup, activeMode);
+            const response = await routeMessage(msg, chatJid, senderName, text, isOwner, isMod, isGroup, activeMode, mentionedJids);
             await wa.sendMessage(chatJid, response);
         } else {
             log.cmd(`${trimmedText} denied for ${senderName}`);
@@ -802,7 +802,7 @@ async function handleMessage(msg, sock) {
             await wa.sendComposing(chatJid);
 
             // Generate reply using the Central Tool Router (orchestrator)
-            const reply = await routeMessage(msg, chatJid, senderName, augmentedContent, isOwner, isMod, isGroup, activeMode);
+            const reply = await routeMessage(msg, chatJid, senderName, augmentedContent, isOwner, isMod, isGroup, activeMode, mentionedJids);
 
             // Emotion Engine Media Evaluation (Using both User msg and AI reply)
             const emotionMedia = emotions.evaluateMessage(messageToCheck, reply, chatJid);
