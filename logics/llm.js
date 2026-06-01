@@ -143,20 +143,42 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
     // Resolved WhatsApp names from cache database
     const nameCache = getJidToNameCache() || {};
-    const cacheEntries = Object.entries(nameCache);
+    let cacheEntries = Object.entries(nameCache);
     if (cacheEntries.length > 0) {
-        whatsappContext += `\n[RESOLVED WHATSAPP NAMES & IDS]:\n`;
-        whatsappContext += `CRITICAL: This cache is for reference ONLY. You may ONLY report a name from this list if the user asked about an ID that EXACTLY matches one of the entries below (digit-for-digit). Do NOT guess, approximate, or infer names for numbers that are not in this list. If a number is not found here AND not in the real-time lookup results, say you cannot find it.\n`;
+        // Only include names that are referenced in messageToCheck or recentHistory,
+        // or if the message asks about JIDs/lookups (contains '@', 'who is', 'name of', or 8+ digit numbers)
+        const hasNumberQuery = /\b\d{8,}\b/.test(messageToCheck) || 
+                              messageToCheck.includes('@') || 
+                              messageToCheck.toLowerCase().includes('who is') || 
+                              messageToCheck.toLowerCase().includes('name of');
         
-        // Show up to 150 entries to avoid bloating the prompt context
-        const limitedEntries = cacheEntries.slice(0, 150);
-        limitedEntries.forEach(([cleanJid, name]) => {
-            const suffix = (cleanJid.includes('-') || cleanJid.length > 15) ? '@g.us' : '@s.whatsapp.net';
-            whatsappContext += `- ID: ${cleanJid}${suffix} (also known as: ${cleanJid}) => Name/Username: ${name}\n`;
-        });
-        
-        if (cacheEntries.length > 150) {
-            whatsappContext += `- ... (and ${cacheEntries.length - 150} more entries)\n`;
+        if (!hasNumberQuery) {
+            // Keep only current sender JID, owner JID, and those found in text/history
+            const currentSenderClean = senderJid ? senderJid.split('@')[0] : '';
+            const ownerClean = settings.OWNER_JID ? settings.OWNER_JID.split('@')[0] : '';
+            
+            cacheEntries = cacheEntries.filter(([cleanJid]) => {
+                return cleanJid === currentSenderClean ||
+                       cleanJid === ownerClean ||
+                       messageToCheck.includes(cleanJid) ||
+                       recentHistory.includes(cleanJid);
+            });
+        }
+
+        if (cacheEntries.length > 0) {
+            whatsappContext += `\n[RESOLVED WHATSAPP NAMES & IDS]:\n`;
+            whatsappContext += `CRITICAL: This cache is for reference ONLY. You may ONLY report a name from this list if the user asked about an ID that EXACTLY matches one of the entries below (digit-for-digit). Do NOT guess, approximate, or infer names for numbers that are not in this list. If a number is not found here AND not in the real-time lookup results, say you cannot find it.\n`;
+            
+            // Show up to 150 entries to avoid bloating the prompt context
+            const limitedEntries = cacheEntries.slice(0, 150);
+            limitedEntries.forEach(([cleanJid, name]) => {
+                const suffix = (cleanJid.includes('-') || cleanJid.length > 15) ? '@g.us' : '@s.whatsapp.net';
+                whatsappContext += `- ID: ${cleanJid}${suffix} (also known as: ${cleanJid}) => Name/Username: ${name}\n`;
+            });
+            
+            if (cacheEntries.length > 150) {
+                whatsappContext += `- ... (and ${cacheEntries.length - 150} more entries)\n`;
+            }
         }
     }
     
