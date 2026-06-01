@@ -71,6 +71,16 @@ export function clearShortTerm(chatJid) {
   log.memory('clear_short_term', chatJid);
 }
 
+export function updateLastShortTerm(chatJid, newContent) {
+  const buf = shortTermBuffer.get(chatJid) || [];
+  if (buf.length > 0) {
+    const cleanContent = cleanTextForMemory(newContent);
+    buf[buf.length - 1].content = cleanContent;
+    shortTermBuffer.set(chatJid, buf);
+    log.memory('update_short_term', chatJid, `Updated last short-term message`);
+  }
+}
+
 /** Long‑term memory path helper */
 function getLongTermPath(chatJid) {
   const safeName = chatJid.replace(/[^a-zA-Z0-9_-]/g, '_');

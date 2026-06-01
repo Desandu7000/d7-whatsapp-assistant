@@ -5,9 +5,10 @@ _Yes, I got an upgrade. I'm smarter, faster, and slightly more tolerable now. He
 
 *🔥 WHAT'S NEW & IMPROVED?*
 
-*• 👁️ OCR Document Intelligence [NEW in V4.1]*
+*• 👁️ OCR & Quote Intelligence [NEW in V4.1]*
 - **Read Images & PDFs:** I can now extract text directly from images, memes, screenshots, and PDF documents! Just send the media and mention my name.
-- **Lightweight & Fast:** I use a lightning-fast native OCR pipeline that runs silently in the background, keeping memory clean and responses rapid.
+- **Quote Retrieval:** Quote any previous text message or media file (image, PDF, video, document) and ask me about it—I will recursively unwrap container messages, read the quoted content, and analyze it for you!
+- **Lightweight & Fast:** I use a native OCR pipeline that runs silently in the background, keeping memory clean and responses rapid.
 
 *• 🔍 Multi-Source Web Search Engine [NEW in V4.1]*
 I now possess a hyper-advanced Multi-Source Information Retrieval System to ensure I always get you the answers you need!

@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import * as log from './logger.js';
 import pino from 'pino';
+import { getContextInfo } from './whatsapp.js';
 
 const TEMP_DIR = path.resolve('downloads');
 
@@ -23,37 +24,57 @@ if (!fs.existsSync(TEMP_DIR)) {
  * @returns {Promise<string|null>} - Extracted text or null if no media/failed
  */
 export async function processMedia(msg, sock) {
-    const msgType = Object.keys(msg.message || {})[0];
+    const m = msg.message;
+    if (!m) return null;
 
-    // Support images and documents
     let isImage = false;
     let isPdf = false;
+    let targetMsg = msg;
 
-    if (msgType === 'imageMessage') {
-        isImage = true;
-    } else if (msgType === 'documentMessage') {
-        const doc = msg.message.documentMessage;
-        if (doc.mimetype === 'application/pdf') {
-            isPdf = true;
-        } else {
-            return null; // Unsupported document type
+    const checkMediaType = (messageContent) => {
+        if (!messageContent) return null;
+        if (messageContent.ephemeralMessage?.message) return checkMediaType(messageContent.ephemeralMessage.message);
+        if (messageContent.viewOnceMessage?.message) return checkMediaType(messageContent.viewOnceMessage.message);
+        if (messageContent.viewOnceMessageV2?.message) return checkMediaType(messageContent.viewOnceMessageV2.message);
+        if (messageContent.documentWithCaptionMessage?.message) return checkMediaType(messageContent.documentWithCaptionMessage.message);
+
+        if (messageContent.imageMessage) {
+            return { isImage: true, msgContent: messageContent };
         }
-    } else if (msgType === 'extendedTextMessage' && msg.message.extendedTextMessage.contextInfo?.quotedMessage) {
-        // Check if quoted message is an image or pdf
-        const quoted = msg.message.extendedTextMessage.contextInfo.quotedMessage;
-        if (quoted.imageMessage) {
-            isImage = true;
-            // To download quoted media, we need to wrap it in a mock message object
-            msg = { message: quoted };
-        } else if (quoted.documentMessage && quoted.documentMessage.mimetype === 'application/pdf') {
-            isPdf = true;
-            msg = { message: quoted };
-        } else {
-            return null;
+        if (messageContent.documentMessage) {
+            const doc = messageContent.documentMessage;
+            if (doc.mimetype === 'application/pdf') {
+                return { isPdf: true, msgContent: messageContent };
+            }
         }
+        return null;
+    };
+
+    // 1. Check if the message itself is a media message
+    let mediaInfo = checkMediaType(m);
+    if (mediaInfo) {
+        isImage = mediaInfo.isImage;
+        isPdf = mediaInfo.isPdf;
+        targetMsg = msg;
     } else {
+        // 2. Check if the message quotes a media message
+        const ctx = getContextInfo(msg);
+        if (ctx?.quotedMessage) {
+            mediaInfo = checkMediaType(ctx.quotedMessage);
+            if (mediaInfo) {
+                isImage = mediaInfo.isImage;
+                isPdf = mediaInfo.isPdf;
+                targetMsg = { message: mediaInfo.msgContent };
+            }
+        }
+    }
+
+    if (!isImage && !isPdf) {
         return null; // Not a media message
     }
+
+    // Ensure we use the correct wrapped object for download
+    msg = targetMsg;
 
     log.system(`[OCR] Detected ${isImage ? 'image' : 'PDF'} for processing...`);
 

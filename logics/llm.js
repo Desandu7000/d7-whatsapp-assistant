@@ -17,6 +17,7 @@ import path from 'path';
 import axios from 'axios';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
+import { getJidToNameCache } from './jid_name_cache.js';
 
 /**
  * Generates a reply from the local LM Studio server.
@@ -25,7 +26,7 @@ import * as log from './logger.js';
  * @param {string|null} searchData - Optional internet search results to feed to the model
  * @returns {Promise<string>}
  */
-export async function generateReply(contactName, recentHistory, searchData = null, chatMode = 'default', messageToCheck = '', isMedia = false) {
+export async function generateReply(contactName, recentHistory, searchData = null, chatMode = 'default', messageToCheck = '', isMedia = false, senderJid = '', chatJid = '', groupName = '', pushName = '') {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
         return '[DΞV7-V4.1]: I am offline. LM Studio URL is missing.';
@@ -119,6 +120,48 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
     // Build user prompt with memory context
     let userPrompt = `[SYSTEM CLOCK: The current local time in Sri Lanka is ${timeString} on ${dateString}. Do NOT search the web for the current time or date.]\n\n`;
+    
+    // WhatsApp Metadata
+    let whatsappContext = `[WHATSAPP METADATA]:\n`;
+    whatsappContext += `- Your name (AI): DΞV7\n`;
+    whatsappContext += `- Current user's WhatsApp display name: ${contactName}\n`;
+    if (pushName) {
+        whatsappContext += `- Current user's WhatsApp Profile PushName (Username): ${pushName}\n`;
+        whatsappContext += `- Note: If the user asks about their own name, username, profile name, or what they set in WhatsApp, you MUST answer with this Profile PushName (Username): "${pushName}". Do NOT use "${contactName}" (which is just an internal override / contact name).\n`;
+    }
+    if (senderJid) {
+        whatsappContext += `- Current user's WhatsApp JID: ${senderJid}\n`;
+    }
+    if (chatJid) {
+        whatsappContext += `- Chat JID/GID: ${chatJid}\n`;
+        const isGroup = chatJid.endsWith('@g.us');
+        whatsappContext += `- Chat Type: ${isGroup ? 'Group Chat' : 'Direct Message (DM)'}\n`;
+        if (isGroup && groupName) {
+            whatsappContext += `- Group Name: ${groupName}\n`;
+        }
+    }
+
+    // Resolved WhatsApp names from cache database
+    const nameCache = getJidToNameCache() || {};
+    const cacheEntries = Object.entries(nameCache);
+    if (cacheEntries.length > 0) {
+        whatsappContext += `\n[RESOLVED WHATSAPP NAMES & IDS]:\n`;
+        whatsappContext += `You can resolve any WhatsApp JID (phone number) or GID (group ID) to their display name/username using this mapping if anyone asks:\n`;
+        
+        // Show up to 150 entries to avoid bloating the prompt context
+        const limitedEntries = cacheEntries.slice(0, 150);
+        limitedEntries.forEach(([cleanJid, name]) => {
+            const suffix = (cleanJid.includes('-') || cleanJid.length > 15) ? '@g.us' : '@s.whatsapp.net';
+            whatsappContext += `- ID: ${cleanJid}${suffix} (also known as: ${cleanJid}) => Name/Username: ${name}\n`;
+        });
+        
+        if (cacheEntries.length > 150) {
+            whatsappContext += `- ... (and ${cacheEntries.length - 150} more entries)\n`;
+        }
+    }
+    whatsappContext += `\n`;
+
+    userPrompt += whatsappContext;
     userPrompt += `You are currently chatting with: ${contactName}\n\n`;
 
     userPrompt += `--- Recent Conversation ---\n${recentHistory}\n\n`;

@@ -81,7 +81,7 @@ class TaskQueue {
 
 const messageQueue = new TaskQueue();
 
-import { addShortTerm, getShortTerm, clearShortTerm, clearTempMemory } from './memory/memory.js';
+import { addShortTerm, getShortTerm, clearShortTerm, clearTempMemory, updateLastShortTerm } from './memory/memory.js';
 
 function addToBuffer(chatJid, sender, text) {
     if (memDisabledChats.has(chatJid)) return;
@@ -192,8 +192,14 @@ async function handleMessage(msg, sock) {
         senderName = 'Desandu (Creator)';
     }
 
-    // Cache the resolved sender name for future use
-    cacheJidName(senderJid, isOwner ? 'Desandu' : senderName);
+    // Cache the raw profile pushName if available, otherwise fall back
+    cacheJidName(senderJid, msg.pushName || (isOwner ? 'Desandu' : senderName));
+
+    // Cache group GID/JID name mappings
+    if (isGroup) {
+        const groupName = await wa.getGroupName(chatJid);
+        cacheJidName(chatJid, groupName);
+    }
 
     // Extract media and quoted text
     const mediaType = wa.detectMediaType(msg);
@@ -224,7 +230,8 @@ async function handleMessage(msg, sock) {
 
     // ─── Log Incoming Message ─────────────────────────────────────
     const chatLabel = isGroup ? `[GROUP: ${chatJid}]` : `[DM]`;
-    log.chat(`${senderName} (${senderJid}) ${chatLabel}`, displayContent);
+    const profileLabel = msg.pushName ? ` (profile: ${msg.pushName})` : '';
+    log.chat(`${senderName}${profileLabel} (${senderJid}) ${chatLabel}`, displayContent);
     if (quotedText) {
         log.debug(`  ↳ Replying to: "${quotedText.slice(0, 80)}..."`);
     }
@@ -695,14 +702,29 @@ async function handleMessage(msg, sock) {
             let augmentedContent = displayContent;
             
             // Check if the message contains an image/pdf, OR quotes an image/pdf
-            const quotedMsg = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
-            const isQuotedMedia = quotedMsg && (quotedMsg.imageMessage || (quotedMsg.documentMessage && quotedMsg.documentMessage.mimetype === 'application/pdf'));
+            const ctx = wa.getContextInfo(msg);
+            const quotedMsg = ctx?.quotedMessage;
+            
+            // Helper to recursively check if a message object is image or PDF
+            const isMediaObject = (obj) => {
+                if (!obj) return false;
+                if (obj.imageMessage) return true;
+                if (obj.documentMessage && obj.documentMessage.mimetype === 'application/pdf') return true;
+                if (obj.ephemeralMessage?.message) return isMediaObject(obj.ephemeralMessage.message);
+                if (obj.viewOnceMessage?.message) return isMediaObject(obj.viewOnceMessage.message);
+                if (obj.viewOnceMessageV2?.message) return isMediaObject(obj.viewOnceMessageV2.message);
+                if (obj.documentWithCaptionMessage?.message) return isMediaObject(obj.documentWithCaptionMessage.message);
+                return false;
+            };
+
+            const isQuotedMedia = isMediaObject(quotedMsg);
             
             if (mediaType === '[Photo]' || mediaType === '[Document]' || isQuotedMedia) {
                 await wa.sendMessage(chatJid, `[DΞV7-V4.1]: 👁️ *SCANNING MEDIA...* Give me a second...`);
                 const ocrText = await ocr.processMedia(msg, sock);
                 if (ocrText) {
-                    augmentedContent += `\n\n[System: OCR Extracted Text from attached/quoted media:\n"${ocrText}"]`;
+                    augmentedContent += `\n\nOCR Extracted Text:\n"${ocrText}"`;
+                    updateLastShortTerm(chatJid, augmentedContent);
                 } else {
                     augmentedContent += `\n\n[System: NOTE TO AI: The user provided an image, but it contains NO text. You do NOT have a vision model. You CANNOT see what is inside the picture. Apologize sarcastically and tell them you can only read text inside pictures.]`;
                 }

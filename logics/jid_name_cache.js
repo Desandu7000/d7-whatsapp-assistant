@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import * as log from './logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,6 +46,7 @@ export function cacheJidName(jid, pushName) {
     if (jidToNameCache[cleanJid] !== pushName) {
         jidToNameCache[cleanJid] = pushName;
         saveCache();
+        log.memory('cache_name', jid, `Mapped JID/GID to name: "${pushName}"`);
     }
 }
 
@@ -80,3 +82,12 @@ export function resolveMentionsInText(text, mentionedJids) {
     
     return resolvedText;
 }
+
+/**
+ * Returns the current JID to name cache object.
+ * @returns {Object} The JID to name cache map
+ */
+export function getJidToNameCache() {
+    return jidToNameCache;
+}
+

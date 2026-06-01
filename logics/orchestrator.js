@@ -417,8 +417,28 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   }
 
   // Route 5: SEARCH / CHAT
-  // 1. Gather all memory contexts
-  const shortTermHistory = getShortTerm(chatJid).map(m => `${m.sender}: ${m.content}`).join('\n');
+  // 1. Extract metadata and resolve names
+  const senderJid = wa.getSenderJid(msg);
+  const pushName = msg.pushName || '';
+  let groupName = '';
+  if (isGroup) {
+    groupName = await wa.getGroupName(chatJid);
+  }
+
+  // Gather all memory contexts
+  const shortTermList = getShortTerm(chatJid);
+  let shortTermHistory = '';
+  if (shortTermList.length > 0) {
+    const historyItems = shortTermList.map(m => ({ ...m }));
+    const lastItem = historyItems[historyItems.length - 1];
+    if (lastItem.sender === senderName) {
+      lastItem.content = displayContent; // Use raw displayContent (includes OCR and System notes)
+    }
+    shortTermHistory = historyItems.map(m => `${m.sender}: ${m.content}`).join('\n');
+  } else {
+    shortTermHistory = '';
+  }
+
   const summaryObj = loadSummary(chatJid);
   const relevantLongTerm = retrieveLongTerm(chatJid, displayContent);
 
@@ -441,7 +461,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   let searchResults = null;
   const mediaType = wa.detectMediaType(msg);
   const isMediaMsg = Boolean(mediaType);
-  let rawReply = await generateReply(senderName, enrichedHistory, searchResults, chatMode, displayContent, isMediaMsg);
+  let rawReply = await generateReply(senderName, enrichedHistory, searchResults, chatMode, displayContent, isMediaMsg, senderJid, chatJid, groupName, pushName);
 
   // Strip SEARCH instructions if any remains
   if (rawReply.includes('[SEARCH:')) {
@@ -459,7 +479,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       }
 
       const subResults = await performWebSearch(subQuery);
-      rawReply = await generateReply(senderName, enrichedHistory, subResults, chatMode, displayContent, isMediaMsg);
+      rawReply = await generateReply(senderName, enrichedHistory, subResults, chatMode, displayContent, isMediaMsg, senderJid, chatJid, groupName, pushName);
     }
   }
 

@@ -128,21 +128,66 @@ export async function connectWhatsApp(onMessage) {
 }
 
 /**
- * Extracts the text content from any Baileys message type.
- * Returns empty string for unsupported/media-only messages.
+ * Recursively extracts text from any Baileys message object structure.
  */
-export function extractMessageText(msg) {
-    const m = msg.message;
+export function getMessageText(m) {
     if (!m) return '';
-
+    if (typeof m === 'string') return m;
+    
+    // Unwrap container messages
+    if (m.ephemeralMessage?.message) return getMessageText(m.ephemeralMessage.message);
+    if (m.viewOnceMessage?.message) return getMessageText(m.viewOnceMessage.message);
+    if (m.viewOnceMessageV2?.message) return getMessageText(m.viewOnceMessageV2.message);
+    if (m.documentWithCaptionMessage?.message) return getMessageText(m.documentWithCaptionMessage.message);
+    
     return (
         m.conversation ||
         m.extendedTextMessage?.text ||
         m.imageMessage?.caption ||
         m.videoMessage?.caption ||
         m.documentMessage?.caption ||
+        m.templateButtonReplyMessage?.selectedDisplayText ||
+        m.buttonsResponseMessage?.selectedDisplayText ||
+        m.listResponseMessage?.title ||
         ''
     );
+}
+
+/**
+ * Extracts the text content from any Baileys message type.
+ * Returns empty string for unsupported/media-only messages.
+ */
+export function extractMessageText(msg) {
+    return getMessageText(msg.message);
+}
+
+/**
+ * Extracts contextInfo containing quoted messages or mentions from any message type,
+ * unwrapping ephemeral or view-once containers if present.
+ */
+export function getContextInfo(msg) {
+    const m = msg.message;
+    if (!m) return null;
+
+    const checkContext = (messageContent) => {
+        if (!messageContent) return null;
+        if (messageContent.ephemeralMessage?.message) return checkContext(messageContent.ephemeralMessage.message);
+        if (messageContent.viewOnceMessage?.message) return checkContext(messageContent.viewOnceMessage.message);
+        if (messageContent.viewOnceMessageV2?.message) return checkContext(messageContent.viewOnceMessageV2.message);
+        if (messageContent.documentWithCaptionMessage?.message) return checkContext(messageContent.documentWithCaptionMessage.message);
+
+        return (
+            messageContent.extendedTextMessage?.contextInfo ||
+            messageContent.imageMessage?.contextInfo ||
+            messageContent.videoMessage?.contextInfo ||
+            messageContent.documentMessage?.contextInfo ||
+            messageContent.audioMessage?.contextInfo ||
+            messageContent.stickerMessage?.contextInfo ||
+            null
+        );
+    };
+
+    return checkContext(m);
 }
 
 /**
@@ -153,37 +198,39 @@ export function detectMediaType(msg) {
     const m = msg.message;
     if (!m) return null;
 
-    if (m.viewOnceMessage || m.viewOnceMessageV2 || m.viewOnceMessageV2Extension) return '[View-Once Media]';
-    if (m.audioMessage || m.pttMessage) return '[Voice Note]';
-    if (m.videoMessage) return '[Video]';
-    if (m.stickerMessage) return '[Sticker]';
-    if (m.imageMessage) return '[Photo]';
-    if (m.documentMessage) return '[Document]';
+    const checkType = (messageContent) => {
+        if (!messageContent) return null;
+        if (messageContent.ephemeralMessage?.message) return checkType(messageContent.ephemeralMessage.message);
+        if (messageContent.viewOnceMessage?.message) return checkType(messageContent.viewOnceMessage.message);
+        if (messageContent.viewOnceMessageV2?.message) return checkType(messageContent.viewOnceMessageV2.message);
+        if (messageContent.documentWithCaptionMessage?.message) return checkType(messageContent.documentWithCaptionMessage.message);
 
-    return null;
+        if (messageContent.audioMessage || messageContent.pttMessage) return '[Voice Note]';
+        if (messageContent.videoMessage) return '[Video]';
+        if (messageContent.stickerMessage) return '[Sticker]';
+        if (messageContent.imageMessage) return '[Photo]';
+        if (messageContent.documentMessage) return '[Document]';
+
+        return null;
+    };
+
+    return checkType(m);
 }
 
 /**
  * Extracts quoted message text (if replying to a message).
  */
 export function extractQuotedText(msg) {
-    const ctx = msg.message?.extendedTextMessage?.contextInfo;
+    const ctx = getContextInfo(msg);
     if (!ctx?.quotedMessage) return null;
-
-    const q = ctx.quotedMessage;
-    return (
-        q.conversation ||
-        q.extendedTextMessage?.text ||
-        q.imageMessage?.caption ||
-        null
-    );
+    return getMessageText(ctx.quotedMessage) || null;
 }
 
 /**
  * Returns the JID of the user who sent the message being quoted.
  */
 export function getQuotedSenderJid(msg) {
-    const ctx = msg.message?.extendedTextMessage?.contextInfo;
+    const ctx = getContextInfo(msg);
     if (!ctx?.participant) return null;
     return ctx.participant;
 }
