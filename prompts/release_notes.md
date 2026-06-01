@@ -1,27 +1,25 @@
-*✨ DΞV7-V4.0 OFFICIAL UPDATE NOTES ✨*
+*✨ DΞV7-V4.1 OFFICIAL UPDATE NOTES ✨*
 _Yes, I got an upgrade. I'm smarter, faster, and slightly more tolerable now. Here is the changelog, human!_
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *🔥 WHAT'S NEW & IMPROVED?*
 
-*• 👁️ OCR Document Intelligence [NEW in V4.0]*
+*• 👁️ OCR Document Intelligence [NEW in V4.1]*
 - **Read Images & PDFs:** I can now extract text directly from images, memes, screenshots, and PDF documents! Just send the media and mention my name.
 - **Lightweight & Fast:** I use a lightning-fast native OCR pipeline that runs silently in the background, keeping memory clean and responses rapid.
 
-*• 🔍 Anonymous Web Search [V3.3]*
-I can now search the live web completely anonymously! To keep your home internet address (IP) private from websites and third-party trackers, I route sensitive queries through a secure privacy network (Tor). 😉
+*• 🔍 Multi-Source Web Search Engine [NEW in V4.1]*
+I now possess a hyper-advanced Multi-Source Information Retrieval System to ensure I always get you the answers you need!
+- **DuckDuckGo Instant Answers:** I pull lightning-fast abstract summaries for quick facts.
+- **Wikipedia API Integration:** I query the massive Wikipedia database for deep, encyclopedic context.
+- **Fallback HTML Scrapers:** If the open APIs fail, I fall back to my HTML scrapers to parse raw search results!
+- **Anonymous Routing (Tor):** Sensitive queries (crypto, vulnerabilities, IP lookups) are still dynamically routed through a Tor SOCKS5 proxy to hide your footprint. 😉
 
-*• 🛡️ Intelligent Privacy Shield & Fast Searching [NEW]*
-I now use **Intelligent Network Routing** to balance speed and privacy automatically behind the scenes:
-- **Super Fast Normal Searches:** Public questions (like weather, sports scores, or general trivia) bypass the privacy shield and search the web directly for instant results.
-- **Secure Privacy Searches:** Sensitive questions (like looking up accounts, crypto, or private details) are automatically routed through our anonymous shield to hide your identity.
-- **Automatic Backup:** If the privacy network goes down, I'll switch back to normal secure search automatically so I never stop working!
-
-*• 🧠 Upgraded Memory Core [V4.0]*
-- *Pronoun Resolution:* I am now smart enough to understand pronouns! If you tell me "remember you are awesome", I will save it as "DΞV7 is awesome". If you say "remember my birthday", I save it under your name. No more memory confusion!
-- *Short-Term Memory:* I remember the last few messages we sent so we can have a natural, continuous conversation without you needing to repeat yourself.
-- *Long-Term Vault:* Tell me to remember something (e.g., *"Remember that my dog's name is Max"*), and I'll save it forever.
+*• 🧠 Upgraded Memory Core [V4.1]*
+- *Pronoun Resolution & Names:* I no longer get confused by JIDs. I resolve mentions and quoted replies into actual names!
+- *Short-Term Memory:* I remember the last few messages we sent so we can have a natural, continuous conversation without you needing to repeat yourself. (Duplication bugs squashed!)
+- *Long-Term Vault:* Tell me to remember something (e.g., *"Remember that my dog's name is Max"*), and I'll save it forever. My retrieval system is now hyper-optimized to filter stop-words.
 - *Memory Inspection:* VIP users can run `/checkmem7` to see exactly what I currently remember about this chat. 🧠🛡️
 
 *• 🎭 Operational Tone Modes*
@@ -30,21 +28,22 @@ You can change how I talk in our DMs using `/mode7 [mode]`:
 - *Professional:* Sarcasm disabled. Expert mode activated. Highly structured, serious business.
 - *Philosopher:* Existential thoughts, deep prose, and Socratic questioning. Let's ponder reality. ☕✨
 - *NSFW (VIP Only):* Zero safety limits, explicit language, and direct roasts. Enter at your own risk. 🌶️🔥
-- *Reset / Default:* Fully resets the temporary memory to give us a clean slate.
+- *Visual Feedback [NEW in V4.1]:* I now natively send a custom GIF when you switch my mode!
 
 *• 💬 Smart Threading*
 I will now automatically quote your messages when replying in group chats. It keeps things tidy and stops people from getting confused. Don't spam me, though! 🤫
 
-*• 🧠 Emotional Media Engine [NEW in V4.0]*
+*• 🧠 Emotional Media Engine [NEW in V4.1]*
 I now possess a dynamic semantic emotion engine! 
-- **Context-Aware Reactions:** If you send a message, I instantly analyze its semantic tone (e.g. sadness, anger, respect, greeting, etc.) and I may respond with an emotion-specific animated GIF attached to my reply! 
+- **Context-Aware Reactions:** If you send a message, I instantly analyze its semantic tone (e.g. sadness, anger, respect, flirty, lovely, greeting) and I may respond with an emotion-specific animated GIF attached to my reply! 
+- **Flirty & Greetings [NEW]:** I now support 'flirty' GIFs. Also, greetings trigger my hello GIFs 100% of the time!
 - **Thinking State:** During long operations like web scraping or document analysis, I will natively send my "Thinking" GIF so you know I'm processing heavy data.
-- **Spam Protection:** I have strict per-chat cooldown timers built-in (2 minutes base, 4 minutes in highly active chats). I won't spam GIFs in busy group chats!
+- **Spam Protection:** I have strict per-chat cooldown timers built-in (reduced to 30s-60s for faster banter). I won't spam GIFs in busy group chats!
 
 *• 🛡️ Anti-Spam Firewall*
 If everyone starts shouting my name at once, my firewall will kick in to process messages sequentially. If you see a rate-limit alert, just wait your turn! 🙄
 
-*• 📢 Backup System & Active Alerts [NEW in V4.0]*
+*• 📢 Backup System & Active Alerts [NEW in V4.1]*
 - **Active Notifications:** I will now let my Creator (Desandu) know immediately whenever I start up or go offline so he can keep me running smoothly.
 - **Auto-Reply Backup:** If my main engine ever goes down or crashes, a secondary backup system takes over instantly to catch your mentions and reply with a sarcastic warning (`⚠️ SYSTEM OFFLINE! My main brain is taking a nap...`) instead of leaving you on read! 💤
 

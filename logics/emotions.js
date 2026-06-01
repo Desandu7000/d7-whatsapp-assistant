@@ -28,6 +28,7 @@ const mediaCache = {
     sad: [],
     angry: [],
     lovely: [],
+    flirty: [],
     laughing: [],
     respect: [],
     thinking: []
@@ -61,7 +62,8 @@ const HEURISTICS = {
     greeting: /(?<=^|[^a-zA-Z0-9])(hi|hii|hiii|hello|hey|yo|sup|hellooo|heyyy|whats up|what's up|greetings|gm|ge|gn|good morning|good afternoon|good evening|howdy|ayo|ayoo|wassup|wsg|heyo|heyy|heyoo|ello|hihi|namaste|konnichiwa|hola|bonjour|ahoy|bye|goodbye|see ya|cya|later|see you|take care|peace|ttyl|laterz|goodnight|night|nighty|byebye|tata|adios|cheerio|buhbye|catch you later|gotta go|im out|deuces)(?=$|[^a-zA-Z0-9])/i,
     sad: /(?<=^|[^a-zA-Z0-9])(sad|crying|cry|depressed|heartbroken|failed|died|lost|broke|hurts|pain|sorry|lonely|upset|miserable|devastated|crushed|hopeless|worthless|empty|numb|unhappy|unlucky|suffering|shattered|grief|mourn|mourning|torn|wrecked|gutted|aching|abandoned|rejected|betrayed|broken|messed up|screwed up|wasted|ruined|tragic|pathetic|terrible|awful|horrible|worst|miss him|miss her|miss them|gone forever|never coming back|give up|tired of life|so done|hate myself|i cant)(?=$|[^a-zA-Z0-9])/i,
     angry: /(?<=^|[^a-zA-Z0-9])(angry|mad|pissed|hate|fucking|bullshit|stupid|idiot|annoying|stfu|shut up|trash|furious|livid|raging|fuming|triggered|wtf|wth|fml|dumbass|asshole|bastard|moron|fool|clown|toxic|disgusting|pathetic|ridiculous|nonsense|garbage|useless|worthless|braindead|screw you|go away|leave me alone|piss off|get lost|drop dead|hukanawa|pakaya|balli|kariya|wesi|pissu|redda|modaya|kunu harpa|thoge amma|umbata hari|naraka|huththa|ponnaya|kellek wage)(?=$|[^a-zA-Z0-9])/i,
-    lovely: /(?<=^|[^a-zA-Z0-9])(love|beautiful|cute|sweet|amazing|miss you|hug|kiss|handsome|gorgeous|perfect|adorable|stunning|lovely|precious|darling|babe|baby|sweetheart|charming|angelic|dreamy|hottie|soulmate|crush|flirty|wink|blushing|heart|hearts|xoxo|muah|smooch|cuddle|snuggle|loveyou|ily|ilysm|prettiest|cutest|sweetest|my everything|my world|queen|goddess|prince|princess|treasure|enchanting|captivating|radiant|irresistible|breathtaking)(?=$|[^a-zA-Z0-9])/i,
+    lovely: /(?<=^|[^a-zA-Z0-9])(love|beautiful|cute|sweet|amazing|miss you|hug|kiss|handsome|gorgeous|perfect|adorable|stunning|lovely|precious|darling|babe|baby|sweetheart|charming|angelic|dreamy|soulmate|crush|blushing|heart|hearts|cuddle|snuggle|loveyou|ily|ilysm|prettiest|cutest|sweetest|my everything|my world|queen|goddess|prince|princess|treasure|enchanting|captivating|radiant|breathtaking)(?=$|[^a-zA-Z0-9])/i,
+    flirty: /(?<=^|[^a-zA-Z0-9])(flirty|wink|hottie|sexy|hot|horny|naughty|smash|daddy|mommy|xoxo|muah|smooch|irresistible|dating|girlfriend|boyfriend|romantic|make out|freaky|spicy|thicc|gyat)(?=$|[^a-zA-Z0-9])/i,
     laughing: /(?<=^|[^a-zA-Z0-9])(haha|hahaha|lmao|lol|rofl|dead|hilarious|funny|lmfao|hehe|hehehe|lolol|lollll|dying|im dead|bruhhh|bruh|wheeze|cackling|screaming|crying laughing|joke|jokes|comedy|clown|meme|savage|ded|💀|xd|xdd|kekw|kek|bahahaha|ahaha|ahahaha|hahaaa|loool|lmaoo|lmaooo|omg im dead|i cant breathe|stop it|too funny|so funny|funniest)(?=$|[^a-zA-Z0-9])/i,
     respect: /(?<=^|[^a-zA-Z0-9])(king|boss|respect|grind|hustle|success|goat|legend|proud|win|won|congrats|congratulations|well done|nice job|good job|awesome|bravo|kudos|good going|well played|champion|champ|hero|beast|monster|elite|iconic|sigma|alpha|based|unstoppable|dominant|fire|flames|masterpiece|genius|prodigy|slayer|warrior|inspiration|role model|mvp|top tier|world class|unbeatable|salute|props|big ups|gg|wp|lets go|massive w|dub|w king|absolute unit)(?=$|[^a-zA-Z0-9])/i
 };
@@ -70,10 +72,11 @@ const DISTRESS_PHRASES = /(?<=^|[^a-zA-Z0-9])(suicide|kill myself|want to die|en
 
 // ─── Probabilities ────────────────────────────────────────
 const PROBABILITIES = {
-    greeting: 0.40,
+    greeting: 1.0,
     sad: 0.25,
     angry: 0.10,
     lovely: 0.20,
+    flirty: 0.50,
     laughing: 0.25,
     respect: 0.35
 };
@@ -84,8 +87,8 @@ const cooldowns = new Map();
 // Tracks recent message counts per chat to determine activity levels
 const activityCache = new Map();
 
-const BASE_COOLDOWN_MS = 2 * 60 * 1000; // 2 mins
-const ACTIVE_COOLDOWN_MS = 4 * 60 * 1000; // 4 mins
+const BASE_COOLDOWN_MS = 30 * 1000; // 30 secs
+const ACTIVE_COOLDOWN_MS = 60 * 1000; // 1 min
 
 function updateActivity(chatJid) {
     const now = Date.now();
@@ -134,6 +137,12 @@ export function evaluateMessage(text, chatJid) {
         return getEmotionMedia('sad'); // Sends sad/supportive media natively
     }
 
+    // 1.5. Greeting Override (Bypasses cooldown, 100% chance, no cooldown set)
+    if (HEURISTICS.greeting.test(text)) {
+        log.system(`[EMOTION] Greeting detected in ${chatJid}! Bypassing cooldowns.`);
+        return getEmotionMedia('greeting');
+    }
+
     // 2. Cooldown Check
     const lastSent = cooldowns.get(chatJid) || 0;
     const requiredCooldown = msgCount > 10 ? ACTIVE_COOLDOWN_MS : BASE_COOLDOWN_MS;
@@ -145,7 +154,7 @@ export function evaluateMessage(text, chatJid) {
     // 3. Heuristic Semantic Scoring
     let detectedEmotion = null;
 
-    const checks = ['greeting', 'sad', 'angry', 'lovely', 'laughing', 'respect'];
+    const checks = ['sad', 'angry', 'flirty', 'lovely', 'laughing', 'respect'];
     for (const emotion of checks) {
         if (HEURISTICS[emotion].test(text)) {
             detectedEmotion = emotion;

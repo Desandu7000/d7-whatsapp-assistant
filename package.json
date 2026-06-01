@@ -1,6 +1,6 @@
 {
   "name": "dev7-whatsapp-assistant",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "DΞV7 — Event-driven WhatsApp AI Assistant powered by Baileys & LM Studio",
   "main": "main.js",
   "type": "module",

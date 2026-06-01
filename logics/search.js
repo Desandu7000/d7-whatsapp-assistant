@@ -4,6 +4,10 @@ import { SocksProxyAgent } from 'socks-proxy-agent';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
 
+// User-Agent for standard requests
+const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+const BOT_USER_AGENT = 'DEV7-Bot/4.1 (desandu@example.com)';
+
 /**
  * Checks if a search query contains sensitive keywords or patterns
  * that warrant routing through the Tor proxy for privacy.
@@ -13,8 +17,6 @@ import * as log from './logger.js';
  */
 function isSensitiveQuery(query) {
     const q = query.toLowerCase();
-    
-    // Keywords triggering Tor routing
     const sensitiveKeywords = [
         'exploit', 'bypass', 'leak', 'hacked', 'hack', 'cve', 'vulnerability',
         'torrent', 'onion', 'tor', 'private', 'anonymous', 'credential',
@@ -23,155 +25,130 @@ function isSensitiveQuery(query) {
         'adult', 'nsfw', 'vpn', 'proxy', 'ip address', 'whois', 'lookup',
         'dox', 'ssn', 'identity', 'financial', 'bank'
     ];
-
-    // Check if the query contains any of the sensitive keywords
     const hasSensitiveKeyword = sensitiveKeywords.some(keyword => q.includes(keyword));
-
-    // Or if the query contains personal data formats like emails or IP addresses
     const emailRegex = /[\w.-]+@[\w.-]+\.\w+/;
     const ipRegex = /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/;
-    const isRegSensitive = emailRegex.test(q) || ipRegex.test(q);
-
-    return hasSensitiveKeyword || isRegSensitive;
+    return hasSensitiveKeyword || emailRegex.test(q) || ipRegex.test(q);
 }
 
 /**
- * Performs a web search using a custom robust scraper (DuckDuckGo HTML)
- * Adaptive Networking: Intelligently routes sensitive queries through the Tor SOCKS5 proxy, 
- * while routing normal/public queries directly over high-speed clear-web.
- * 
- * @param {string} query - The search query
- * @returns {Promise<string>} - Formatted search results
+ * Multi-Source Web Search Engine
+ * Combines reliable APIs (Wikipedia & DDG Instant) with fallback HTML scrapers.
  */
 export async function performWebSearch(query) {
     const isTorEnabled = settings.TOR_ENABLED;
     const torProxyUrl = settings.TOR_PROXY_URL;
-
-    // Adaptive Routing Classification
     const sensitive = isSensitiveQuery(query);
-    let htmlData = null;
-    let usedMethod = '';
-
-    if (sensitive) {
-        log.system(`[Adaptive Router] Classified query as [SENSITIVE/RETRIEVAL]. Routing via Tor SOCKS5 proxy.`);
-        
-        if (isTorEnabled && torProxyUrl) {
-            const agent = new SocksProxyAgent(torProxyUrl);
-            
-            // 1. Try Tor Onion Search (native onion routing inside Tor)
-            try {
-                log.system(`Executing anonymous Tor Onion search for: "${query}"`);
-                const onionUrl = `http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/lite/`;
-                const response = await axios.post(onionUrl, `q=${encodeURIComponent(query)}`, {
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
-                    },
-                    httpAgent: agent,
-                    httpsAgent: agent,
-                    timeout: 7000 // Onion sites can sometimes take a moment
-                });
-                htmlData = response.data;
-                usedMethod = 'Tor Onion';
-                log.debug(`Tor Onion search successful.`);
-            } catch (onionError) {
-                log.warn(`Tor Onion search failed/unreachable: ${onionError.message}. Trying Tor Clear-web...`);
-            }
-
-            // 2. Try Tor Clear-web Search (if onion fails but Tor is running)
-            if (!htmlData) {
-                try {
-                    log.system(`Executing anonymous Tor Clear-web search for: "${query}"`);
-                    const clearUrl = `https://lite.duckduckgo.com/lite/`;
-                    const response = await axios.post(clearUrl, `q=${encodeURIComponent(query)}`, {
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
-                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
-                        },
-                        httpAgent: agent,
-                        httpsAgent: agent,
-                        timeout: 7000
-                    });
-                    htmlData = response.data;
-                    usedMethod = 'Tor Clear-web';
-                    log.debug(`Tor Clear-web search successful.`);
-                } catch (clearTorError) {
-                    log.warn(`Tor Clear-web search failed: ${clearTorError.message}. Falling back to direct search...`);
-                }
-            }
-        }
-    } else {
-        log.system(`[Adaptive Router] Classified query as [NORMAL/PUBLIC]. Routing via Direct Internet for speed.`);
+    
+    let agent = null;
+    if (sensitive && isTorEnabled && torProxyUrl) {
+        log.system(`[Adaptive Router] Classified query as [SENSITIVE]. Routing scrapers via Tor SOCKS5 proxy.`);
+        agent = new SocksProxyAgent(torProxyUrl);
     }
 
-    // 3. Fallback / Direct Route (if normal query, or if Tor failed/is disabled)
-    if (!htmlData) {
+    let resultsText = `[INTERNET SEARCH RESULTS FOR: "${query}"]\n`;
+    let foundResults = false;
+
+    // 1. DuckDuckGo Instant Answer API (Primary Fact Base)
+    try {
+        log.system(`Executing DuckDuckGo Instant Answer API for: "${query}"`);
+        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json`;
+        const ddgRes = await axios.get(ddgUrl, { headers: { 'User-Agent': BOT_USER_AGENT }, timeout: 5000 });
+        
+        if (ddgRes.data.AbstractText) {
+            resultsText += `\n[DuckDuckGo Encyclopedia]\nTitle: ${ddgRes.data.Heading}\nAbstract: ${ddgRes.data.AbstractText}\nSource: ${ddgRes.data.AbstractURL}\n`;
+            foundResults = true;
+        }
+        
+        const related = ddgRes.data.RelatedTopics?.filter(t => t.Text).slice(0, 2);
+        if (related && related.length > 0) {
+            resultsText += `\n[Related Concepts]\n`;
+            related.forEach((t, i) => {
+                resultsText += `${i+1}. ${t.Text}\n`;
+            });
+            foundResults = true;
+        }
+    } catch (e) {
+        log.warn(`DDG Instant API failed: ${e.message}`);
+    }
+
+    // 2. Wikipedia API (Deep Encyclopedic Fallback)
+    try {
+        log.system(`Executing Wikipedia API for: "${query}"`);
+        const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json`;
+        const wikiRes = await axios.get(wikiUrl, { headers: { 'User-Agent': BOT_USER_AGENT }, timeout: 5000 });
+        
+        const wikiResults = wikiRes.data?.query?.search?.slice(0, 2);
+        if (wikiResults && wikiResults.length > 0) {
+            resultsText += `\n[Wikipedia Results]\n`;
+            wikiResults.forEach((res, i) => {
+                // Strip HTML tags from Wikipedia snippet
+                const cleanSnippet = res.snippet.replace(/<[^>]+>/g, '');
+                resultsText += `Result ${i+1}: ${res.title}\nSnippet: ${cleanSnippet}\nURL: https://en.wikipedia.org/wiki/${encodeURIComponent(res.title)}\n\n`;
+            });
+            foundResults = true;
+        }
+    } catch (e) {
+        log.warn(`Wikipedia API failed: ${e.message}`);
+    }
+
+    // 3. Fallback: Direct Scraper (DuckDuckGo HTML Lite)
+    // Only run if APIs didn't yield robust results, or if it's sensitive (to force Tor testing)
+    if (!foundResults || sensitive) {
         try {
-            log.system(`Executing direct clear-web search for: "${query}"`);
-            const url = `https://lite.duckduckgo.com/lite/`;
-            const response = await axios.post(url, `q=${encodeURIComponent(query)}`, {
+            log.system(`Executing HTML Scraper fallback for: "${query}"`);
+            const scraperUrl = `https://lite.duckduckgo.com/lite/`;
+            const reqOptions = {
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
+                    'User-Agent': USER_AGENT
                 },
                 timeout: 8000
+            };
+            if (agent) {
+                reqOptions.httpAgent = agent;
+                reqOptions.httpsAgent = agent;
+            }
+
+            const response = await axios.post(scraperUrl, `q=${encodeURIComponent(query)}`, reqOptions);
+            const $ = cheerio.load(response.data);
+            const scrapedResults = [];
+
+            $('.result-link').each((i, el) => {
+                const title = $(el).text().trim();
+                let href = $(el).attr('href');
+                const snippet = $(el).closest('tr').next('tr').find('.result-snippet').text().trim();
+
+                if (href && href.includes('uddg=')) {
+                    const match = href.match(/uddg=([^&]+)/);
+                    if (match) {
+                        try { href = decodeURIComponent(match[1]); } catch (e) {}
+                    }
+                }
+                if (title && snippet) {
+                    scrapedResults.push({ title, link: href || '', snippet });
+                }
             });
-            htmlData = response.data;
-            usedMethod = sensitive ? 'Direct Clear-web (Tor Fallback)' : 'Direct Clear-web (Normal Route)';
-            log.debug(`Direct clear-web search successful.`);
-        } catch (directError) {
-            log.error(`Direct clear-web search failed: ${directError.message}`);
-            return `[SYSTEM ERROR: Web search failed because the internet connection is dead/offline. There is absolutely no web access. You must inform the user about this in your signature witty/sassy DΞV7 style, stating that the connection is dead and we are stuck on local mode until D7 decide to reboot his connection.
+
+            if (scrapedResults.length > 0) {
+                resultsText += `\n[Web Scraping Results]\n`;
+                scrapedResults.slice(0, 3).forEach((res, i) => {
+                    resultsText += `Result ${i+1}:\nTitle: ${res.title}\nDescription: ${res.snippet}\nSource URL: ${res.link}\n\n`;
+                });
+                foundResults = true;
+            }
+        } catch (scraperError) {
+            log.warn(`HTML Scraper failed: ${scraperError.message}`);
+        }
+    }
+
+    // 4. Ultimate Fallback / Dead Connection Handler
+    if (!foundResults) {
+        log.error(`All search vectors failed for "${query}". Returning Dead Connection error.`);
+        return `[SYSTEM ERROR: Web search failed because the internet connection is dead/offline or search providers blocked the request. There is absolutely no web access. You must inform the user about this in your signature witty/sassy DΞV7 style, stating that the connection is dead and we are stuck on local mode until D7 decides to reboot his connection.
 - If the sender is Desandu: reply using the exact style "Yo Desandu! The internet is dead right now. 🌍❌🔒 No live data means no search results for the ${query} or anything else. We're stuck on local mode until D7 decides to reboot his connection. 😏⚡" (adjusting the topic "${query}" if needed to read naturally, and greeting them with "Yo Desandu!").
 - If the sender is anyone else: reply with "No internet access here. We're running fully offline on D7's machine right now. 🌍❌🔒".]`;
-        }
     }
 
-    // Parse results
-    try {
-        const $ = cheerio.load(htmlData);
-        const results = [];
-
-        $('.result-link').each((i, el) => {
-            const title = $(el).text().trim();
-            let href = $(el).attr('href');
-            
-            const parentRow = $(el).closest('tr');
-            const snippetRow = parentRow.next('tr');
-            const snippet = snippetRow.find('.result-snippet').text().trim();
-
-            if (href && href.includes('uddg=')) {
-                const match = href.match(/uddg=([^&]+)/);
-                if (match) {
-                    try {
-                        href = decodeURIComponent(match[1]);
-                    } catch (e) {}
-                }
-            }
-            
-            if (title && snippet) {
-                results.push({
-                    title,
-                    link: href || '',
-                    snippet
-                });
-            }
-        });
-
-        if (results.length === 0) {
-            return `No internet search results found for "${query}" using ${usedMethod}.`;
-        }
-
-        let formatted = `[INTERNET SEARCH RESULTS (${usedMethod}) FOR: "${query}"]\n\n`;
-        results.slice(0, 3).forEach((res, i) => {
-            formatted += `Result ${i + 1}:\nTitle: ${res.title}\nDescription: ${res.snippet}\nSource URL: ${res.link}\n\n`;
-        });
-
-        log.debug(`Web search parsing completed successfully using ${usedMethod}.`);
-        return formatted.trim();
-
-    } catch (parseError) {
-        log.error(`Failed to parse search results HTML: ${parseError.message}`);
-        return `Failed to parse search results for "${query}".`;
-    }
+    return resultsText.trim();
 }

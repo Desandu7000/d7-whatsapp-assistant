@@ -107,17 +107,27 @@ export function saveLongTerm(chatJid, data) {
 
 export function retrieveLongTerm(chatJid, query) {
   const data = loadLongTerm(chatJid);
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+  const stopWords = new Set(['the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'how', 'what', 'why', 'who', 'where', 'when', 'my', 'your', 'his', 'her', 'their', 'our', 'it', 'to', 'for', 'with', 'about', 'in', 'of', 'i', 'you', 'he', 'she', 'we', 'they', 'am', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'can', 'could', 'should', 'would', 'may', 'might', 'must']);
+  const words = query.toLowerCase().split(/\W+/).filter(w => w.length > 2 && !stopWords.has(w));
   const results = [];
 
   for (const [key, val] of Object.entries(data)) {
     const keyLower = key.toLowerCase();
     const valLower = val.toLowerCase();
-    if (words.some(w => keyLower.includes(w) || valLower.includes(w))) {
-      results.push({ key, value: val });
+    let score = 0;
+    
+    for (const w of words) {
+        if (keyLower.includes(w)) score += 2;
+        if (valLower.includes(w)) score += 1;
+    }
+    
+    if (score > 0) {
+      results.push({ key, value: val, score });
     }
   }
-  return results;
+  
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, 4).map(r => ({ key: r.key, value: r.value }));
 }
 
 export function loadSummary(chatJid) {

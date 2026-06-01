@@ -6,7 +6,7 @@
  * 
  * Endpoint: http://127.0.0.1:1234/v1/chat/completions
  * 
- * PROMPT SYSTEM (v4.0):
+ * PROMPT SYSTEM (v4.1):
  *   Loads modular prompt rules dynamically from directories:
  *   core/, language/, personality/, technical/, modes/
  *   to reconstruct the context based on current mode and keywords.
@@ -28,7 +28,7 @@ import * as log from './logger.js';
 export async function generateReply(contactName, recentHistory, searchData = null, chatMode = 'default', messageToCheck = '', isMedia = false) {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
-        return '[DΞV7-V4.0]: I am offline. LM Studio URL is missing.';
+        return '[DΞV7-V4.1]: I am offline. LM Studio URL is missing.';
     }
 
     log.system(`Generating reply for: ${contactName} | Mode: ${chatMode.toUpperCase()}`);
@@ -183,7 +183,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
         if (!content) {
             log.warn('Empty response from LM Studio');
-            return '[DΞV7-V4.0]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
+            return '[DΞV7-V4.1]: ⚠️ _Systems are running, but my neural net returned a blank... D7 needs to check my parameters!!_';
         }
 
         // Strip internal <think> reasoning tags so the user only sees the final output
@@ -195,7 +195,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         content = content.replace(/^\[?D[ΞE]V7(?:-V[23](?:\.\d+)?)?\]?:\s*/g, '').trim();
 
         // Enforce canonical prefix
-        content = `[DΞV7-V4.0]: ${content}`;
+        content = `[DΞV7-V4.1]: ${content}`;
 
         log.ai(content.length > 100 ? content.slice(0, 100) + '...' : content);
         return content;
@@ -206,6 +206,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[DΞV7-V4.0]: ⚠️ *NEURAL LINK SEVERED!* D7 might have purged my model from the VRAM just to squeeze out extra FPS in Cyberpunk 2077. Apparently, Night City has priority over you. Try again later! 🙄🎮';
+        return '[DΞV7-V4.1]: ⚠️ *NEURAL LINK SEVERED!* D7 might have purged my model from the VRAM just to squeeze out extra FPS in Cyberpunk 2077. Apparently, Night City has priority over you. Try again later! 🙄🎮';
     }
 }

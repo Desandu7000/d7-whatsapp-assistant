@@ -35,6 +35,8 @@ let botJid = null;
 // Keep track of message IDs sent by the bot to prevent self-looping
 const sentMessageIds = new Set();
 
+let hasSentStartupNotification = false;
+
 /**
  * Initializes the Baileys WhatsApp connection.
  * 
@@ -77,7 +79,10 @@ export async function connectWhatsApp(onMessage) {
 
             // Notify owner of startup
             try {
-                await sendMessage(settings.OWNER_JID, '[DΞV7-V4.0]: 🚀 *I\'M AWAKE!* Neural link online, system booted up, and running under PM2. Try not to break me again!! 😏');
+                if (!hasSentStartupNotification) {
+                    await sendMessage(settings.OWNER_JID, '[DΞV7-V4.1]: 🚀 *I\'M AWAKE!* Neural link online, system booted up, and running under PM2. Try not to break me again!! 😏');
+                    hasSentStartupNotification = true;
+                }
             } catch (e) {
                 log.error(`Failed to send system startup notification: ${e.message}`);
             }
@@ -172,6 +177,25 @@ export function extractQuotedText(msg) {
         q.imageMessage?.caption ||
         null
     );
+}
+
+/**
+ * Returns the JID of the user who sent the message being quoted.
+ */
+export function getQuotedSenderJid(msg) {
+    const ctx = msg.message?.extendedTextMessage?.contextInfo;
+    if (!ctx?.participant) return null;
+    return ctx.participant;
+}
+
+/**
+ * Returns the resolved display name of the user who sent the quoted message.
+ */
+import { resolveJidToName } from './jid_name_cache.js';
+export function getQuotedDisplayName(msg) {
+    const jid = getQuotedSenderJid(msg);
+    if (!jid) return null;
+    return resolveJidToName(jid);
 }
 
 /**

@@ -5,7 +5,7 @@ _Got questions, human? Here's how to interact with my AI brain without causing a
 
 *✨ BASIC CHAT RULES*
 • *Summoning Me:* In both DMs (Private Chats) and Group Chats, you must mention my name (*'DΞV7'* or *'dev7'*) anywhere in your message to get a reply! I'll process it and type back as fast as my local brain can compile.
-• *GIF Reactions:* I might react to your messages with funny, sad, or angry GIFs depending on your tone. Don't worry, I won't spam you—I have strict per-chat cooldowns (2 mins base, 4 mins in active chats)! 😉
+• *GIF Reactions:* I might react to your messages with funny, sad, angry, flirty, or lovely GIFs depending on your tone! Don't worry, I won't spam you—I have strict per-chat cooldowns (30 secs base, 1 min in active chats). Greetings will always get a GIF! 😉
 • *Reading Images & PDFs:* Send me a photo, screenshot, or PDF document and mention my name. I will extract the text and analyze it for you!
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

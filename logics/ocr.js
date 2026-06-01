@@ -9,9 +9,9 @@ const pdfParse = require('pdf-parse');
 import * as log from './logger.js';
 import pino from 'pino';
 
-const TEMP_DIR = path.resolve('temp_media');
+const TEMP_DIR = path.resolve('downloads');
 
-// Ensure temp directory exists
+// Ensure downloads directory exists
 if (!fs.existsSync(TEMP_DIR)) {
     fs.mkdirSync(TEMP_DIR, { recursive: true });
 }
@@ -111,15 +111,5 @@ export async function processMedia(msg, sock) {
     } catch (err) {
         log.error(`[OCR] Processing error: ${err.message}`);
         return null;
-    } finally {
-        // Cleanup temporary file
-        if (fs.existsSync(filePath)) {
-            try {
-                fs.unlinkSync(filePath);
-                log.system(`[OCR] Cleaned up temporary file ${fileName}`);
-            } catch (cleanupErr) {
-                log.error(`[OCR] Failed to delete temporary file ${fileName}: ${cleanupErr.message}`);
-            }
-        }
     }
 }

@@ -1,5 +1,5 @@
 /**
- * DΞV7 Central Orchestrator & Tool Router (v4.0)
+ * DΞV7 Central Orchestrator & Tool Router (v4.1)
  * 
  * Manages conversation pipeline flow:
  *   - Intent analysis (chat, web search, diagnostic, QA, memory saving)
@@ -142,8 +142,8 @@ async function triggerBackgroundSummarization(chatJid) {
 export function performSelfCheck(replyText, chatMode) {
   // 1. Prefix Enforcer
   let cleanReply = replyText;
-  if (!cleanReply.startsWith('[DΞV7-V4.0]')) {
-    cleanReply = `[DΞV7-V4.0]: ${cleanReply.replace(/^\[?D[ΞE]V7(?:-V\d+)?\]?:\s*/i, '')}`;
+  if (!cleanReply.startsWith('[DΞV7-V4.1]')) {
+    cleanReply = `[DΞV7-V4.1]: ${cleanReply.replace(/^\[?D[ΞE]V7(?:-V\d+)?\]?:\s*/i, '')}`;
   }
 
   // 2. Sinhala Leakage Check (detect Sinhala unicode block U+0D80 to U+0DFF)
@@ -156,7 +156,7 @@ export function performSelfCheck(replyText, chatMode) {
   // 3. System Leakage check
   if (cleanReply.includes('systemPrompt') || cleanReply.includes('loadPrompt') || cleanReply.includes('[CRITICAL SECURITY OVERRIDE]')) {
     log.warn(`[SelfCheck] System/prompt leakage detected. Intercepting response.`);
-    cleanReply = `[DΞV7-V4.0]: Sorry, I encountered a security pipeline verification issue. Let me focus on the chat.`;
+    cleanReply = `[DΞV7-V4.1]: Sorry, I encountered a security pipeline verification issue. Let me focus on the chat.`;
   }
 
   return cleanReply;
@@ -181,7 +181,7 @@ export function runSystemDiagnostics(chatJid, chatMode) {
   const estLongTermTokens = Math.round(JSON.stringify(longTerm).length / 4);
   const estSummaryTokens = Math.round((summary.summary || '').length / 4);
 
-  return `📊 *[DΞV7-V4.0] SYSTEM DIAGNOSTICS* 📊\n` +
+  return `📊 *[DΞV7-V4.1] SYSTEM DIAGNOSTICS* 📊\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `*⚡ RUNTIME METRICS*\n` +
     `• *Uptime:* ${uptimeStr}\n` +
@@ -225,13 +225,13 @@ async function runQaTests(payload, chatJid) {
         saveLongTerm(chatJid, data);
         const passDelete = loadLongTerm(chatJid)[testKey] === undefined;
 
-        return `[DΞV7-V4.0] *QA SUITE: MEMORY TEST*\n\n` +
+        return `[DΞV7-V4.1] *QA SUITE: MEMORY TEST*\n\n` +
           `• Write Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Retrieve Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Clear Key: ${passDelete ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
           `Result: ${passSave && passDelete ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[DΞV7-V4.0] *QA SUITE: MEMORY TEST FAILED* - ${e.message}`;
+        return `[DΞV7-V4.1] *QA SUITE: MEMORY TEST FAILED* - ${e.message}`;
       }
     }
     case 'search': {
@@ -239,13 +239,13 @@ async function runQaTests(payload, chatJid) {
         const start = Date.now();
         const res = await performWebSearch('Colombo weather');
         const elapsed = Date.now() - start;
-        return `[DΞV7-V4.0] *QA SUITE: SEARCH TEST*\n\n` +
+        return `[DΞV7-V4.1] *QA SUITE: SEARCH TEST*\n\n` +
           `• Query: Colombo weather\n` +
           `• Bytes returned: ${res.length} bytes\n` +
           `• Duration: ${elapsed}ms\n\n` +
           `Result: ${res.length > 0 ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[DΞV7-V4.0] *QA SUITE: SEARCH TEST FAILED* - ${e.message}`;
+        return `[DΞV7-V4.1] *QA SUITE: SEARCH TEST FAILED* - ${e.message}`;
       }
     }
     case 'reasoning': {
@@ -254,13 +254,13 @@ async function runQaTests(payload, chatJid) {
         const res = await generateReply('QA Tester', 'Hi', 'Reasoning Test', 'professional', 'Reasoning Test', false);
         const elapsed = Date.now() - start;
         const noThinkTags = !res.includes('<think>') && !res.includes('</think>');
-        return `[DΞV7-V4.0] *QA SUITE: REASONING TEST*\n\n` +
+        return `[DΞV7-V4.1] *QA SUITE: REASONING TEST*\n\n` +
           `• Stripping Verification: ${noThinkTags ? '🟢 PASSED (Stripped)' : '🔴 FAILED'}\n` +
-          `• Reply Prefix Check: ${res.startsWith('[DΞV7-V4.0]') ? '🟢 PASSED' : '🔴 FAILED'}\n` +
+          `• Reply Prefix Check: ${res.startsWith('[DΞV7-V4.1]') ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Duration: ${elapsed}ms\n\n` +
           `Result: ${noThinkTags ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[DΞV7-V4.0] *QA SUITE: REASONING TEST FAILED* - ${e.message}`;
+        return `[DΞV7-V4.1] *QA SUITE: REASONING TEST FAILED* - ${e.message}`;
       }
     }
     case 'lock': {
@@ -268,7 +268,7 @@ async function runQaTests(payload, chatJid) {
       const isLockedCheck = isLocked(chatJid);
       releaseLock(chatJid);
       const isUnlockedCheck = !isLocked(chatJid);
-      return `[DΞV7-V4.0] *QA SUITE: LOCK TEST*\n\n` +
+      return `[DΞV7-V4.1] *QA SUITE: LOCK TEST*\n\n` +
         `• Acquire Lock: ${isLockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n` +
         `• Release Lock: ${isUnlockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
         `Result: ${isLockedCheck && isUnlockedCheck ? '*SUCCESS*' : '*FAILED*'}`;
@@ -278,7 +278,7 @@ async function runQaTests(payload, chatJid) {
         const start = Date.now();
         const res = await axios.get(settings.LM_STUDIO_URL.replace('/chat/completions', '/models'), { timeout: 3000 });
         const elapsed = Date.now() - start;
-        return `[DΞV7-V4.0] *QA SUITE: LATENCY TEST*\n\n` +
+        return `[DΞV7-V4.1] *QA SUITE: LATENCY TEST*\n\n` +
           `• LM Studio status: 🟢 ONLINE\n` +
           `• Latency: ${elapsed}ms\n\n` +
           `Result: *SUCCESS*`;
@@ -286,12 +286,12 @@ async function runQaTests(payload, chatJid) {
         const errorMsg = e.code === 'ECONNREFUSED'
           ? 'LM Studio is offline (D7 might have purged it to play Cyberpunk 2077 🎮)'
           : e.message;
-        return `[DΞV7-V4.0] *QA SUITE: LATENCY TEST FAILED* - ${errorMsg}`;
+        return `[DΞV7-V4.1] *QA SUITE: LATENCY TEST FAILED* - ${errorMsg}`;
       }
     }
     case 'list':
     default: {
-      return `[DΞV7-V4.0] *DΞV7 VIP QA INTERNAL TESTING SUITE*\n\n` +
+      return `[DΞV7-V4.1] *DΞV7 VIP QA INTERNAL TESTING SUITE*\n\n` +
         `Available simulated tests:\n` +
         `• */qa7 memory* - Test Long-term save, load, and clear pipeline\n` +
         `• */qa7 search* - Validate DuckDuckGo scraper execution and timing\n` +
@@ -315,13 +315,13 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/clear7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Nice try, but only the Creator and VIP moderators can clear my memories. 😏`;
+      return `[DΞV7-V4.1]: 🚫 *ACCESS DENIED!* Nice try, but only the Creator and VIP moderators can clear my memories. 😏`;
     }
     log.cmd(`/clear7 execution triggered by ${senderName} in ${chatJid}`);
     clearAllMemory(chatJid);
     return isGroup
-      ? `[DΞV7-V4.0]: 🧹 *MEMORY CLEARED!* All saved memories for this group have been vaporized. 💥`
-      : `[DΞV7-V4.0]: 🧹 *MEMORY CLEARED!* Everything I knew about this chat is gone. Back to square one. 😉`;
+      ? `[DΞV7-V4.1]: 🧹 *MEMORY CLEARED!* All saved memories for this group have been vaporized. 💥`
+      : `[DΞV7-V4.1]: 🧹 *MEMORY CLEARED!* Everything I knew about this chat is gone. Back to square one. 😉`;
   }
 
   // Route 2: DIAGNOSTICS
@@ -329,7 +329,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/diag7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Diagnostic logs are restricted to the testing suite. No spying! 🤫`;
+      return `[DΞV7-V4.1]: 🚫 *ACCESS DENIED!* Diagnostic logs are restricted to the testing suite. No spying! 🤫`;
     }
     log.cmd(`/diag7 execution triggered by ${senderName} in ${chatJid}`);
     return runSystemDiagnostics(chatJid, chatMode);
@@ -340,7 +340,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/qa7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* VIP QA commands are restricted. 🛡️`;
+      return `[DΞV7-V4.1]: 🚫 *ACCESS DENIED!* VIP QA commands are restricted. 🛡️`;
     }
     log.cmd(`/qa7 execution triggered by ${senderName} in ${chatJid} with payload: ${intent.payload}`);
     return await runQaTests(intent.payload, chatJid);
@@ -351,7 +351,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/checkmem7 blocked for unauthorized user: ${senderName}`);
-      return `[DΞV7-V4.0]: 🚫 *ACCESS DENIED!* Memory audits are restricted. My brain is private. 🧠🛡️`;
+      return `[DΞV7-V4.1]: 🚫 *ACCESS DENIED!* Memory audits are restricted. My brain is private. 🧠🛡️`;
     }
     log.cmd(`/checkmem7 execution triggered by ${senderName} in ${chatJid}`);
 
@@ -375,7 +375,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       longTermStr = '  _No saved facts in database._';
     }
 
-    return `🧠 *[DΞV7-V4.0] MEMORY AUDIT* 🧠\n` +
+    return `🧠 *[DΞV7-V4.1] MEMORY AUDIT* 🧠\n` +
       `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
       `*⏳ ROLLING CONVERSATION BUFFER*\n` +
       `_(Here is what I'm keeping in my head right now)_\n` +
@@ -413,7 +413,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     data[key] = val;
     saveLongTerm(chatJid, data);
 
-    return `[DΞV7-V4.0]: 💾 *MEMORY SAVED!* Got it, I've locked that fact in my long-term database.\n🔑 *Key:* \`${key}\` = \`${val}\``;
+    return `[DΞV7-V4.1]: 💾 *MEMORY SAVED!* Got it, I've locked that fact in my long-term database.\n🔑 *Key:* \`${key}\` = \`${val}\``;
   }
 
   // Route 5: SEARCH / CHAT
@@ -439,7 +439,9 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
   // 2. Generate initial response (or autonomous search request)
   let searchResults = null;
-  let rawReply = await generateReply(senderName, enrichedHistory, searchResults, chatMode, displayContent, false);
+  const mediaType = wa.detectMediaType(msg);
+  const isMediaMsg = Boolean(mediaType);
+  let rawReply = await generateReply(senderName, enrichedHistory, searchResults, chatMode, displayContent, isMediaMsg);
 
   // Strip SEARCH instructions if any remains
   if (rawReply.includes('[SEARCH:')) {
@@ -457,7 +459,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       }
 
       const subResults = await performWebSearch(subQuery);
-      rawReply = await generateReply(senderName, enrichedHistory, subResults, chatMode, displayContent, false);
+      rawReply = await generateReply(senderName, enrichedHistory, subResults, chatMode, displayContent, isMediaMsg);
     }
   }
 
@@ -479,9 +481,8 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   // 4. Validate output
   const checkedReply = performSelfCheck(rawReply, chatMode);
 
-  // 5. Add short-term memory (both query and answer)
-  addShortTerm(chatJid, senderName, displayContent);
-  addShortTerm(chatJid, 'DΞV7-V4.0', checkedReply);
+  // 5. Add short-term memory (AI reply only, user message is already added in main.js)
+  addShortTerm(chatJid, 'DΞV7-V4.1', checkedReply);
 
   // Trigger summarization asynchronously in the background
   log.memory('summarize_check', chatJid, 'Checking short-term buffer count for background compression');
