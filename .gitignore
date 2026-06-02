@@ -207,6 +207,7 @@ npm-debug.log*
 /memory/cache/
 /memory/snapshots/
 /memory/jid_to_name.json
+/memory/lid_to_jid.json
 *.db
 *.sqlite
 *.jsonl
