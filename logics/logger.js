@@ -1,5 +1,5 @@
 /**
- * Structured logging module for DΞV7 WhatsApp Assistant.
+ * Structured logging module for Eva WhatsApp Assistant.
  * Outputs color-coded console logs and writes to persistent log files.
  * 
  * Log format:

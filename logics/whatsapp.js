@@ -59,7 +59,7 @@ export async function connectWhatsApp(onMessage) {
         version,
         auth: state,
         logger: baileysLogger,
-        browser: ['DΞV7 Assistant', 'Chrome', '120.0.0'],
+        browser: ['Eva Assistant', 'Chrome', '120.0.0'],
         generateHighQualityLinkPreview: false,
         syncFullHistory: false,
     });
@@ -81,7 +81,7 @@ export async function connectWhatsApp(onMessage) {
             // Notify owner of startup
             try {
                 if (!hasSentStartupNotification) {
-                    await sendMessage(settings.OWNER_JID, '[DΞV7-V4.2]: 🚀 *I\'M AWAKE!* Neural link online, system booted up, and running under PM2. Try not to break me again!! 😏');
+                    await sendMessage(settings.OWNER_JID, '[Eva-pre1]: 🚀 *I\'M AWAKE!* System booted (Pre-release 1 Mode - Vision Enabled). Try not to break me! 💅🏼🖤');
                     hasSentStartupNotification = true;
                 }
             } catch (e) {

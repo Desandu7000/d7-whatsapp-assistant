@@ -1,5 +1,5 @@
 /**
- * Configuration settings for the DΞV7 WhatsApp AI Assistant v4.2
+ * Configuration settings for the Eva WhatsApp AI Assistant v1.0.0-pre1
  * 
  * MIGRATION NOTE: Contacts now use WhatsApp JIDs instead of display names.
  * Private chats:  <countrycode><number>@s.whatsapp.net  (e.g., 94771234567@s.whatsapp.net)
@@ -22,7 +22,7 @@ export default {
     LOGS_DIR: './logs',
 
     // ─── Owner Configuration ──────────────────────────────────────────
-    // The owner's primary WhatsApp JID (used to receive /contact7 alerts)
+    // The owner's primary WhatsApp JID (used to receive /contact alerts)
     OWNER_JID: '94777978731@s.whatsapp.net',
 
     // Any secondary JIDs or @lid identifiers that the owner uses
@@ -56,7 +56,7 @@ export default {
     // ─── Trigger Words ────────────────────────────────────────────────
     // Case-insensitive — required in ALL messages (private & group)
     MENTION_TRIGGERS: [
-        'DΞV7', 'dev7', 'D7', 'Desandu', 'Dessa', 'Desa', 'Desabandu'
+        'Eva', 'eva', 'Eva Brown'
     ],
 
     // ─── Reply Behavior ───────────────────────────────────────────────

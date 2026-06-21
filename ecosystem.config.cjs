@@ -1,11 +1,11 @@
-// PM2 ecosystem configuration for DΞV7 WhatsApp Assistant
+// PM2 ecosystem configuration for Eva WhatsApp Assistant
 // Usage: pm2 start ecosystem.config.cjs
 // Note: .cjs extension required because package.json uses "type": "module"
 
 module.exports = {
   apps: [
     {
-      name: 'dev7-v4',
+      name: 'eva-assistant',
       script: 'main.js',
       watch: false,
       autorestart: true,

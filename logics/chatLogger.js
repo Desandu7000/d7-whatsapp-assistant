@@ -1,5 +1,5 @@
 /**
- * DΞV7 Chat Logger
+ * Eva Chat Logger
  *
  * Stores per-chat conversation logs to disk under logs/chat_logs/.
  * One plain-text file per chat JID. Each entry is:

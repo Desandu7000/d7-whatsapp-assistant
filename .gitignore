@@ -215,3 +215,8 @@ npm-debug.log*
 
 # Tesseract OCR language data
 *.traineddata
+
+# Prompts Folder
+/prompts/
+/prompts/Eva_Brown.txt
+

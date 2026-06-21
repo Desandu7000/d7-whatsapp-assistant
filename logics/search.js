@@ -6,7 +6,7 @@ import * as log from './logger.js';
 
 // User-Agent for standard requests
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const BOT_USER_AGENT = 'DEV7-Bot/4.2 (desandu@example.com)';
+const BOT_USER_AGENT = 'Eva-Bot/1.0.0-pre1 (desandu@example.com)';
 
 /**
  * Checks if a search query contains sensitive keywords or patterns
@@ -145,7 +145,7 @@ export async function performWebSearch(query) {
     // 4. Ultimate Fallback / Dead Connection Handler
     if (!foundResults) {
         log.error(`All search vectors failed for "${query}". Returning Dead Connection error.`);
-        return `[SYSTEM ERROR: Web search failed because the internet connection is dead/offline or search providers blocked the request. There is absolutely no web access. You must inform the user about this in your signature witty/sassy DΞV7 style, stating that the connection is dead and we are stuck on local mode until D7 decides to reboot his connection.
+        return `[SYSTEM ERROR: Web search failed because the internet connection is dead/offline or search providers blocked the request. There is absolutely no web access. You must inform the user about this in your signature Eva style, stating that the connection is dead and we are stuck on local mode until D7 decides to reboot his connection.
 - If the sender is Desandu: reply using the exact style "Yo Desandu! The internet is dead right now. 🌍❌🔒 No live data means no search results for the ${query} or anything else. We're stuck on local mode until D7 decides to reboot his connection. 😏⚡" (adjusting the topic "${query}" if needed to read naturally, and greeting them with "Yo Desandu!").
 - If the sender is anyone else: reply with "No internet access here. We're running fully offline on D7's machine right now. 🌍❌🔒".]`;
     }

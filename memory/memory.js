@@ -1,22 +1,25 @@
 /**
- * DΞV7 Dual-Stage Memory System (v3.3)
+ * Eva Dual-Stage Memory System (v1.0.0-pre1)
  * 
  * Implements:
- *   - Short-term rolling buffer per chat (max 5 items)
+ *   - Short-term rolling buffer per chat
  *   - Clean-text logic to filter summon/trigger keywords
  *   - Keyword retrieval-based long-term facts memory
- *   - Background summarization handler to keep history lightweight
- *   - Centralized memory clearing helper (/clear7)
+ *   - Centralized memory clearing helper (/clear)
  */
 
 import fs from 'fs';
 import path from 'path';
+import settings from '../config/settings.js';
 import * as log from '../logics/logger.js';
 import { resolveJidToName } from '../logics/jid_name_cache.js';
 
-// Setup directories
+// Paths
 const longTermDir = path.resolve('./memory/long_term');
 const summariesDir = path.resolve('./memory/summaries');
+
+// In-memory path cache to avoid synchronous disk directory reads on every message
+const pathCache = new Map();
 
 [longTermDir, summariesDir].forEach(dir => {
   if (!fs.existsSync(dir)) {
@@ -31,9 +34,9 @@ const shortTermBuffer = new Map(); // chatJid -> [{sender, content, timestamp}]
 export function cleanTextForMemory(text) {
   if (!text) return '';
   // Strip common triggers and bot name/version formats
-  let clean = text.replace(/\[D[ΞE]V7-V[\d.]+\]:/gi, '');
-  clean = clean.replace(/\[DEV-V[\d.]+\]/gi, '');
-  clean = clean.replace(/\b(d[ξe]v7-v3\.2|d[ξe]v7-v3\.1|d[ξe]v7-v3|d[ξe]v7-v2|d[ξe]v7|dev7|d7|desandu|dessa|desa|desabandu)\b/gi, '');
+  let clean = text.replace(/\[Eva-pre\d+\]:/gi, '');
+  clean = clean.replace(/\[Eva-Beta\]:/gi, '');
+  clean = clean.replace(/\b(eva\s+brown|eva|desandu|d7)\b/gi, '');
   clean = clean.replace(/\[.*?\]/g, ''); // strip system prompt notes if any
   return clean.trim();
 }
@@ -46,8 +49,9 @@ export function addShortTerm(chatJid, senderName, content) {
   const buf = shortTermBuffer.get(chatJid) || [];
   buf.push(entry);
 
-  // Keep rolling buffer capped at 10 to prevent memory leaks if summarization fails
-  if (buf.length > 10) {
+  // Keep rolling buffer capped at buffer size settings to prevent memory leaks
+  const cap = settings.MESSAGE_BUFFER_SIZE || 7;
+  if (buf.length > cap) {
     buf.shift();
   }
   shortTermBuffer.set(chatJid, buf);
@@ -84,18 +88,29 @@ export function updateLastShortTerm(chatJid, newContent) {
 
 /** Finds an existing memory file by JID to maintain backward compatibility */
 function findExistingFile(dir, chatJid) {
+  const cacheKey = `${dir}:${chatJid}`;
+  if (pathCache.has(cacheKey)) {
+    return pathCache.get(cacheKey);
+  }
+
   if (!fs.existsSync(dir)) return null;
   const cleanJid = chatJid.split('@')[0];
   const oldFormat = chatJid.replace(/[^a-zA-Z0-9_-]/g, '_') + '.json';
   const files = fs.readdirSync(dir);
   
   // Check exact old format first
-  if (files.includes(oldFormat)) return path.join(dir, oldFormat);
+  if (files.includes(oldFormat)) {
+    const p = path.join(dir, oldFormat);
+    pathCache.set(cacheKey, p);
+    return p;
+  }
   
   // Check new format containing the clean JID
   for (const file of files) {
     if (file.includes(`_${cleanJid}.json`) || file === `${cleanJid}.json`) {
-      return path.join(dir, file);
+      const p = path.join(dir, file);
+      pathCache.set(cacheKey, p);
+      return p;
     }
   }
   return null;
@@ -112,16 +127,28 @@ function generateNewPath(dir, chatJid) {
 
 /** Long‑term memory path helper */
 function getLongTermPath(chatJid) {
+  const cacheKey = `${longTermDir}:${chatJid}`;
+  if (pathCache.has(cacheKey)) return pathCache.get(cacheKey);
+
   const existing = findExistingFile(longTermDir, chatJid);
   if (existing) return existing;
-  return generateNewPath(longTermDir, chatJid);
+
+  const newPath = generateNewPath(longTermDir, chatJid);
+  pathCache.set(cacheKey, newPath);
+  return newPath;
 }
 
 /** Summarized memory path helper */
 function getSummaryPath(chatJid) {
+  const cacheKey = `${summariesDir}:${chatJid}`;
+  if (pathCache.has(cacheKey)) return pathCache.get(cacheKey);
+
   const existing = findExistingFile(summariesDir, chatJid);
   if (existing) return existing;
-  return generateNewPath(summariesDir, chatJid);
+
+  const newPath = generateNewPath(summariesDir, chatJid);
+  pathCache.set(cacheKey, newPath);
+  return newPath;
 }
 
 export function loadLongTerm(chatJid) {
@@ -149,10 +176,11 @@ export function saveLongTerm(chatJid, data) {
   }
 }
 
+const STOP_WORDS = new Set(['the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'how', 'what', 'why', 'who', 'where', 'when', 'my', 'your', 'his', 'her', 'their', 'our', 'it', 'to', 'for', 'with', 'about', 'in', 'of', 'i', 'you', 'he', 'she', 'we', 'they', 'am', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'can', 'could', 'should', 'would', 'may', 'might', 'must']);
+
 export function retrieveLongTerm(chatJid, query) {
   const data = loadLongTerm(chatJid);
-  const stopWords = new Set(['the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'how', 'what', 'why', 'who', 'where', 'when', 'my', 'your', 'his', 'her', 'their', 'our', 'it', 'to', 'for', 'with', 'about', 'in', 'of', 'i', 'you', 'he', 'she', 'we', 'they', 'am', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'can', 'could', 'should', 'would', 'may', 'might', 'must']);
-  const words = query.toLowerCase().split(/\W+/).filter(w => w.length > 2 && !stopWords.has(w));
+  const words = query.toLowerCase().split(/\W+/).filter(w => w.length > 2 && !STOP_WORDS.has(w));
   const results = [];
 
   for (let i = 0; i < data.length; i++) {
@@ -212,10 +240,20 @@ export function clearAllMemory(chatJid) {
   clearShortTerm(chatJid);
 
   const ltPath = getLongTermPath(chatJid);
-  if (fs.existsSync(ltPath)) fs.unlinkSync(ltPath);
+  if (fs.existsSync(ltPath)) {
+    try {
+      fs.unlinkSync(ltPath);
+    } catch {}
+  }
+  pathCache.delete(`${longTermDir}:${chatJid}`);
 
   const sumPath = getSummaryPath(chatJid);
-  if (fs.existsSync(sumPath)) fs.unlinkSync(sumPath);
+  if (fs.existsSync(sumPath)) {
+    try {
+      fs.unlinkSync(sumPath);
+    } catch {}
+  }
+  pathCache.delete(`${summariesDir}:${chatJid}`);
 
   log.memory('clear_all', chatJid, 'Cleared all memory (short, long, summary)');
 }
