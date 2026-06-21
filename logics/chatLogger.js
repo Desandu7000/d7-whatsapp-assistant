@@ -28,10 +28,10 @@ function ensureDir() {
 
 /**
  * Sanitise a chat JID so it can be safely used as a filename.
- * e.g. "120363418483655429@g.us" → "120363418483655429_g.us"
+ * e.g. "120363418483655429@g.us" → "120363418483655429-g.us"
  */
 function jidToFilename(chatJid) {
-    return chatJid.replace(/[^a-zA-Z0-9_\-.]/g, '_');
+    return chatJid.replace('@', '-');
 }
 
 /** Return the absolute path to a chat's log file */
@@ -101,9 +101,7 @@ export function listChatLogs() {
                 // Reverse the filename sanitisation to reconstruct the JID (best-effort)
                 const chatJid = f
                     .replace(/\.md$/, '')
-                    .replace(/_g_us$/, '@g.us')
-                    .replace(/_s_whatsapp_net$/, '@s.whatsapp.net')
-                    .replace(/_lid$/, '@lid');
+                    .replace('-', '@');
                 return {
                     chatJid,
                     filename: f,

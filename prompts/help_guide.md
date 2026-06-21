@@ -38,6 +38,12 @@ _Here is how to interact with my AI assistant brain!_
 • `/mem [on|off]` — Enable/disable rolling memory tracking.
 • `/rawsearch <query>` — Perform a direct search query.
 
+*👑 Creator / Owner Commands:*
+• `/logs` — View system log commands list.
+• `/logs [activity|error|memory|lock]` — Dump last 25 lines of system logs.
+• `/logs chats` — List all saved chat logs.
+• `/logs <chatId>` — Send full conversation log as a document.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 _"Always here, always sharp. Proudly powered by D7!! 🗿"_
