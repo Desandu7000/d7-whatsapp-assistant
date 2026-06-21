@@ -66,11 +66,4 @@ export default {
     // ─── Tor Configuration ────────────────────────────────────────────
     TOR_ENABLED: true,
     TOR_PROXY_URL: 'socks5h://127.0.0.1:9050', // Set to 'socks5h://127.0.0.1:9150' if using Tor Browser
-
-    // ─── LLM Generation Parameters ───────────────────────────────────
-    LLM_TEMPERATURE: 0.5,
-    LLM_MAX_TOKENS: 4096,
-    LLM_TOP_P: 0.9,
-    LLM_FREQUENCY_PENALTY: 0.4,  // Equivalent to Ollama repeat_penalty ~1.2
-    LLM_PRESENCE_PENALTY: 0.6,
 };

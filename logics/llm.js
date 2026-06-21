@@ -154,12 +154,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         const requestBody = {
             model: settings.LM_STUDIO_MODEL,
             messages,
-            temperature: settings.LLM_TEMPERATURE,
-            top_p: settings.LLM_TOP_P,
-            frequency_penalty: settings.LLM_FREQUENCY_PENALTY,
-            presence_penalty: settings.LLM_PRESENCE_PENALTY,
             stream: false,
-            max_tokens: 4096,
         };
 
         const response = await axios.post(settings.LM_STUDIO_URL, requestBody, {
