@@ -1,29 +1,25 @@
-*✨ Eva-pre1 OFFICIAL UPDATE NOTES ✨*
-_Got an upgrade! I'm smarter, faster, and ready to assist you. Here is the latest changelog:_
+*✨ Eva-pre1 UPDATE NOTES ✨*
+
+Heyy cutiee! I got a major glow-up! 💅🏼 Here is what’s new with me:
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *🔥 WHAT'S NEW?*
 
 *• 👤 Identity Upgrade: Meet Eva*
-- Summon me using trigger words like **'Eva'**, **'eva'**, or **'Eva Brown'**.
+- Call me **'Eva'**, **'eva'**, or **'Eva Brown'** in any message and I'll respond! 🫶🏼✨
 
 *• 👁️ Native Image Analysis*
-- Send or quote any image/screenshot and mention my name. I will analyze it natively!
+- Send or quote any picture and ask me about it! I can read text, see details, and tell you what's in it, rawr! 📸💖
 
-*• ⚡ Response Speedup*
-- System performance has been optimized to make replies instantaneous.
+*• ⚡ Lightning Fast Speed*
+- D7 optimized my brain so I reply practically instantly now! No more waiting, slayy! ⚡🥰
 
-*• 💬 Smart Commands (Clean Formats)*
-- Removed the legacy suffix from all commands for a cleaner experience:
-  - `/help` ➔ Shows the help guide manual.
-  - `/updates` ➔ Shows these release notes.
-  - `/vip` ➔ Checks or toggles VIP status.
-  - `/contact <msg>` ➔ Sends an alert directly to my Creator.
-  - `/checkmem` ➔ Inspects saved chat memory.
-  - `/clear` ➔ Erases active memory files.
-  - `/diag` ➔ Shows runtime status details.
+*• 💬 Simpler Commands*
+- Commands are super clean now (no more weird numbers at the end!). 
+
+💡 *P.S.* Type */help* to see all the cool commands you can use with me! 🤫💖
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-• Type */help* in any chat to view the full command guide! 🤖✨
+_"Always here, always sharp. Proudly powered by D7!! 🗿"_

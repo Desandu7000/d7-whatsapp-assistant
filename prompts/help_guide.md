@@ -1,48 +1,48 @@
-*😇 Eva-pre1 USER MANUAL & HELP GUIDE 😇*
-_Here is how to interact with my AI assistant brain!_
+*😇 Eva-pre1 HELP GUIDE 😇*
+
+Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼✨
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*✨ BASIC CHAT RULES*
-• *Summoning Me:* Mention my name (*'Eva'*, *'eva'*, or *'Eva Brown'*) anywhere in your message to get a reply!
-• *GIF Reactions:* I can react to your messages with emotion-matching GIFs depending on the tone of our chat.
-• *Image Analysis:* Send a photo or screenshot and mention my name, or quote an image to have me look at it and describe it.
+*✨ TALKING TO ME*
+• *Summoning:* Just mention **'Eva'** anywhere in your message to get a reply! 🫶🏼
+• *GIF Reactions:* I'll react to your messages with cute emotion GIFs based on our chat vibe! 🥰🔥
+• *Image Vision:* Send any photo or screenshot and mention my name, and I'll analyze it for you! 📸
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*🧠 MEMORY SYSTEM*
-• *Short-Term Memory:* I remember recent messages in our conversation so our chat flows naturally.
-• *Long-Term Vault:* Ask me to remember important facts (e.g., "Remember my dog's name is Max"), and I'll save them.
-• *Forgetting Memories:* Delete facts by their number (e.g., "forget fact 2").
-• *Memory Inspection:* Use `/checkmem` to view what I currently remember about this chat.
-• *Wiping Memory:* `/clear` resets all memory databases (VIP/Admin restricted).
+*🧠 MY MEMORY VAULT*
+• *Recent Chat:* I remember recent messages so our chat flows naturally. 🗣️
+• *Remembering Facts:* Tell me to remember something (e.g. "Remember my birthday is April 20, 1889") and I'll lock it in my vault! 🔑
+• *Forgetting Facts:* If you change your mind, just say "forget fact 2" to delete it. 🧹
+• *Checking Memory:* Type */checkmem* to see everything I remember about this chat! 🧠
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*💬 SYSTEM COMMANDS MANUAL*
+*💬 SYSTEM COMMANDS*
 
 *📢 Commands for Everyone:*
-• `/help` — Show this user manual.
-• `/updates` — View latest release notes.
-• `/vip` — Check your VIP moderator status.
-• `/contact <message>` — Send an urgent alert to my Creator.
-• `/checkmem` — View everything remembered about this chat.
+• `/help` ➔ Shows this user manual guide. 📖
+• `/updates` ➔ See the latest updates and release notes. ✨
+• `/checkmem` ➔ Inspects everything I remember about this chat. 🧠
+• `/vip` ➔ Check your clearance / moderator status. 🛡️
+• `/contact <msg>` ➔ Send a direct notification alert to my Creator. 🚨
 
 *🛡️ VIP / Moderator Commands:*
-• `/vip [on|off]` — Toggle moderator status for testing.
-• `/gifdebug [on|off]` — Toggle GIF test modes.
-• `/clear` — Delete all saved memories for this chat.
-• `/diag` — View system diagnostic metrics.
-• `/qa <test>` — Run performance checks.
-• `/pause <mins>` — Temporarily pause responses in this chat.
-• `/mem [on|off]` — Enable/disable rolling memory tracking.
-• `/rawsearch <query>` — Perform a direct search query.
+• `/vip [on|off]` ➔ Toggle VIP status to test normal user limits.
+• `/gifdebug [on|off]` ➔ Force emotion GIFs to send every time (no cooldowns!).
+• `/clear` ➔ Erase all short-term, long-term, and summary memory for this chat.
+• `/mem [on|off]` ➔ Turn short-term memory on or off for this chat.
+• `/pause <mins>` ➔ Tell me to take a nap and pause responses for a few minutes.
+• `/diag` ➔ View system diagnostic metrics (RAM, speed, queues).
+• `/qa <test>` ➔ Run performance checks on my system.
+• `/rawsearch <query>` ➔ Run a direct search query to check search results.
 
 *👑 Creator / Owner Commands:*
-• `/logs` — View system log commands list.
-• `/logs [activity|error|memory|lock]` — Dump last 25 lines of system logs.
-• `/logs chats` — List all saved chat logs.
-• `/logs <chatId>` — Send full conversation log as a document.
+• `/logs` ➔ List available logs commands.
+• `/logs [activity|error|memory|lock]` ➔ Dump recent lines of system logs.
+• `/logs chats` ➔ List all saved chat JIDs.
+• `/logs <chatId>` ➔ Send full chat log as a file.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
