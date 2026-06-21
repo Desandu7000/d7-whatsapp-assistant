@@ -226,18 +226,17 @@ async function runQaTests(payload, chatJid) {
   switch (testName) {
     case 'memory': {
       try {
-        const testKey = `qa_test_${Date.now()}`;
-        const testVal = 'QA_VERIFIED_PERSISTENCE';
+        const testFact = `QA_VERIFIED_PERSISTENCE_${Date.now()}`;
         const data = loadLongTerm(chatJid);
-        data[testKey] = testVal;
+        data.push(testFact);
         saveLongTerm(chatJid, data);
 
-        const verification = loadLongTerm(chatJid)[testKey];
-        const passSave = verification === testVal;
+        const loaded = loadLongTerm(chatJid);
+        const passSave = loaded.includes(testFact);
 
-        delete data[testKey];
-        saveLongTerm(chatJid, data);
-        const passDelete = loadLongTerm(chatJid)[testKey] === undefined;
+        const filtered = loaded.filter(f => f !== testFact);
+        saveLongTerm(chatJid, filtered);
+        const passDelete = !loadLongTerm(chatJid).includes(testFact);
 
         return `[Eva-pre1] *QA SUITE: MEMORY TEST*\n\n` +
           `• Write Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
