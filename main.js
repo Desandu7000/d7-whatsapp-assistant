@@ -749,6 +749,8 @@ async function handleMessage(msg, sock) {
         return;
     }
 
+    log.debug(`[Trigger Check] cleanQuotedJid: ${cleanQuotedJid} | cleanBotJid: ${cleanBotJid} | quotedText: "${quotedText ? quotedText.slice(0, 30) : 'null'}" | isReplyingToBot: ${isReplyingToBot}`);
+
     const isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
 
     if (!isMentioned) {
