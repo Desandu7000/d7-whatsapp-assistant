@@ -4,8 +4,23 @@ import { SocksProxyAgent } from 'socks-proxy-agent';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
 
-// User-Agent for standard requests
-const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+// Full headers mimicking a real browser to bypass anti-bot blocks (e.g. 202 status codes)
+const FULL_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Accept-Encoding': 'gzip, deflate, br',
+    'Connection': 'keep-alive',
+    'Upgrade-Insecure-Requests': '1',
+    'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
+    'Sec-Ch-Ua-Mobile': '?0',
+    'Sec-Ch-Ua-Platform': '"Windows"',
+    'Sec-Fetch-Dest': 'document',
+    'Sec-Fetch-Mode': 'navigate',
+    'Sec-Fetch-Site': 'none',
+    'Sec-Fetch-User': '?1'
+};
+
 const BOT_USER_AGENT = 'Eva-Bot/1.0.0-pre1 (desandu@example.com)';
 
 /**
@@ -53,7 +68,16 @@ export async function performWebSearch(query) {
     try {
         log.system(`Executing DuckDuckGo Instant Answer API for: "${query}"`);
         const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json`;
-        const ddgRes = await axios.get(ddgUrl, { headers: { 'User-Agent': BOT_USER_AGENT }, timeout: 5000 });
+        
+        // Construct API headers: merge JSON expectation with standard user agent
+        const apiHeaders = { ...FULL_HEADERS, 'Accept': 'application/json', 'User-Agent': BOT_USER_AGENT };
+        const reqOptions = { headers: apiHeaders, timeout: 5000 };
+        if (agent) {
+            reqOptions.httpAgent = agent;
+            reqOptions.httpsAgent = agent;
+        }
+
+        const ddgRes = await axios.get(ddgUrl, reqOptions);
         
         if (ddgRes.data.AbstractText) {
             resultsText += `\n[DuckDuckGo Encyclopedia]\nTitle: ${ddgRes.data.Heading}\nAbstract: ${ddgRes.data.AbstractText}\nSource: ${ddgRes.data.AbstractURL}\n`;
@@ -92,17 +116,14 @@ export async function performWebSearch(query) {
         log.warn(`Wikipedia API failed: ${e.message}`);
     }
 
-    // 3. Fallback: Direct Scraper (DuckDuckGo HTML Lite)
+    // 3. Fallback: Direct Scraper (DuckDuckGo HTML GET)
     // Only run if APIs didn't yield robust results, or if it's sensitive (to force Tor testing)
     if (!foundResults || sensitive) {
         try {
-            log.system(`Executing HTML Scraper fallback for: "${query}"`);
-            const scraperUrl = `https://lite.duckduckgo.com/lite/`;
+            log.system(`Executing HTML Scraper fallback (GET html) for: "${query}"`);
+            const scraperUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
             const reqOptions = {
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'User-Agent': USER_AGENT
-                },
+                headers: FULL_HEADERS,
                 timeout: 8000
             };
             if (agent) {
@@ -110,14 +131,15 @@ export async function performWebSearch(query) {
                 reqOptions.httpsAgent = agent;
             }
 
-            const response = await axios.post(scraperUrl, `q=${encodeURIComponent(query)}`, reqOptions);
+            const response = await axios.get(scraperUrl, reqOptions);
             const $ = cheerio.load(response.data);
             const scrapedResults = [];
 
-            $('.result-link').each((i, el) => {
-                const title = $(el).text().trim();
-                let href = $(el).attr('href');
-                const snippet = $(el).closest('tr').next('tr').find('.result-snippet').text().trim();
+            $('.result__body').each((i, el) => {
+                const titleEl = $(el).find('.result__title a');
+                const title = titleEl.text().trim();
+                let href = titleEl.attr('href');
+                const snippet = $(el).find('.result__snippet').text().trim();
 
                 if (href && href.includes('uddg=')) {
                     const match = href.match(/uddg=([^&]+)/);
