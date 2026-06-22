@@ -16,16 +16,13 @@ import { resolveJidToName } from '../logics/jid_name_cache.js';
 
 // Paths
 const longTermDir = path.resolve('./memory/long_term');
-const summariesDir = path.resolve('./memory/summaries');
 
 // In-memory path cache to avoid synchronous disk directory reads on every message
 const pathCache = new Map();
 
-[longTermDir, summariesDir].forEach(dir => {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-});
+if (!fs.existsSync(longTermDir)) {
+  fs.mkdirSync(longTermDir, { recursive: true });
+}
 
 /** Short‑term rolling buffer per chat (max 5 messages for better continuity) */
 const shortTermBuffer = new Map(); // chatJid -> [{sender, content, timestamp}]
@@ -138,18 +135,7 @@ function getLongTermPath(chatJid) {
   return newPath;
 }
 
-/** Summarized memory path helper */
-function getSummaryPath(chatJid) {
-  const cacheKey = `${summariesDir}:${chatJid}`;
-  if (pathCache.has(cacheKey)) return pathCache.get(cacheKey);
 
-  const existing = findExistingFile(summariesDir, chatJid);
-  if (existing) return existing;
-
-  const newPath = generateNewPath(summariesDir, chatJid);
-  pathCache.set(cacheKey, newPath);
-  return newPath;
-}
 
 export function loadLongTerm(chatJid) {
   const filePath = getLongTermPath(chatJid);
@@ -201,39 +187,13 @@ export function retrieveLongTerm(chatJid, query) {
 }
 
 export function loadSummary(chatJid) {
-  const filePath = getSummaryPath(chatJid);
-  if (fs.existsSync(filePath)) {
-    try {
-      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-    } catch (e) {
-      log.error(`[Memory] Failed loading summary for ${chatJid}: ${e.message}`);
-    }
-  }
   return { summary: '' };
 }
 
-export function saveSummary(chatJid, text) {
-  const filePath = getSummaryPath(chatJid);
-  try {
-    fs.writeFileSync(filePath, JSON.stringify({ summary: text }, null, 2));
-    log.memory('save_summary', chatJid, 'Saved conversation summary');
-  } catch (e) {
-    log.error(`[Memory] Failed saving summary for ${chatJid}: ${e.message}`);
-  }
-}
+export function saveSummary(chatJid, text) {}
 
 export function clearTempMemory(chatJid) {
   clearShortTerm(chatJid);
-
-  const sumPath = getSummaryPath(chatJid);
-  if (fs.existsSync(sumPath)) {
-    try {
-      fs.unlinkSync(sumPath);
-      log.memory('clear_temp', chatJid, 'Cleared temporary summary memory');
-    } catch (e) {
-      log.error(`[Memory] Failed to delete summary file: ${e.message}`);
-    }
-  }
 }
 
 export function clearAllMemory(chatJid) {
@@ -247,13 +207,5 @@ export function clearAllMemory(chatJid) {
   }
   pathCache.delete(`${longTermDir}:${chatJid}`);
 
-  const sumPath = getSummaryPath(chatJid);
-  if (fs.existsSync(sumPath)) {
-    try {
-      fs.unlinkSync(sumPath);
-    } catch {}
-  }
-  pathCache.delete(`${summariesDir}:${chatJid}`);
-
-  log.memory('clear_all', chatJid, 'Cleared all memory (short, long, summary)');
+  log.memory('clear_all', chatJid, 'Cleared all memory (short, long)');
 }

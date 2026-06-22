@@ -58,11 +58,10 @@ export async function generateReply(contactName, recentHistory, searchData = nul
                     (settings.OWNER_ALIASES && settings.OWNER_ALIASES.includes(senderJid)) ||
                     (contactName && contactName.includes('Creator'));
 
-    whatsappContext += `- Your Creator / Developer: Desandu (also known as D7). He is the absolute developer of your systems and the one who built you. Desandu and D7 are the exact same person.\n`;
     if (isOwner) {
-        whatsappContext += `- Current user status: THIS IS YOUR CREATOR (Desandu / D7). You must recognize and treat this current user as your Boss and Developer. Address him directly as Boss, Creator, or D7, with your characteristic Eva warmth, loyalty, and playfulness! 💅🏼👑\n`;
+        whatsappContext += `- Current user is your Creator / Developer: Desandu (also known as D7). He is the absolute master who built you. You must recognize and treat this user as your Boss. Address him directly as Boss, Creator, or D7, with your characteristic Eva warmth and loyalty! 💅🏼👑\n`;
     } else {
-        whatsappContext += `- Current user status: Normal user (not your creator).\n`;
+        whatsappContext += `- Current user is a regular chat user named "${contactName}" (NOT your creator). Do NOT call them Boss, Creator, or D7 under any circumstances. Treat them as a normal friend.\n`;
     }
     if (chatJid) {
         whatsappContext += `- Chat JID/GID: ${chatJid}\n`;
