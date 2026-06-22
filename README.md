@@ -1,4 +1,4 @@
-# Event-Driven WhatsApp AI Assistant1
+# Event-Driven WhatsApp AI Assistant
 
 A production-grade, event-driven WhatsApp AI assistant built using the **Baileys** library, **LM Studio** (for local LLM inference), and an optimized **Dual-Stage Memory System**. 
 
