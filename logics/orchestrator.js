@@ -83,6 +83,13 @@ export function analyzeIntent(messageText) {
     return { type: 'CHECK_MEMORY' };
   }
 
+  // Nickname/Identity patterns: "call me X", "my name is X", "nickname me X"
+  const identityMatch = messageText.match(/\b(?:(?:can\s+you\s+)?call\s+me|my\s+name\s+is|nickname\s+me)\s+['"]?([^'"]+)['"]/i) ||
+                        messageText.match(/\b(?:(?:can\s+you\s+)?call\s+me|my\s+name\s+is|nickname\s+me)\s+([a-zA-Z0-9_\-]+)\b/i);
+  if (identityMatch) {
+    return { type: 'SAVE_MEMORY', payload: `i am ${identityMatch[1].trim()}` };
+  }
+
   // Explicit Save Intent: "remember this: ...", "remember that ...", "save this: ...", "remember to call X Y"
   const savePatterns = [
     /\b(?:remember\s+this|save\s+this)\s*:\s*(.+)$/i,
@@ -364,15 +371,10 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   if (intent.type === 'CHECK_MEMORY') {
     const shortTerm = getShortTerm(chatJid);
     const longTerm = loadLongTerm(chatJid);
-    const summary = loadSummary(chatJid);
 
     const shortTermStr = shortTerm.length === 0
       ? 'No recent conversation in buffer.'
       : shortTerm.map(m => `[${m.sender}]: ${m.content}`).join('\n');
-
-    const summaryStr = !summary.summary
-      ? 'No summarized context.'
-      : summary.summary;
 
     const longTermStr = longTerm.length === 0
       ? 'No long-term facts stored.'
@@ -383,9 +385,6 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       `*⏳ ROLLING CONVERSATION BUFFER*\n` +
       `_(Recent messages kept in memory)_\n` +
       `${shortTermStr}\n\n` +
-      `*📝 COMPRESSED MEMORY SUMMARY*\n` +
-      `_(Older context consolidated)_\n` +
-      `${summaryStr}\n\n` +
       `*💾 LONG-TERM DATABASE*\n` +
       `_(Permanent facts I've remembered about you)_\n` +
       `${longTermStr}\n` +
