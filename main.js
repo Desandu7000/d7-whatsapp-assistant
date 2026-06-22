@@ -961,7 +961,12 @@ async function handleMessage(msg, sock) {
             try {
                 const emotionMedia = emotions.evaluateMessage(messageToCheck, reply, chatJid);
                 if (emotionMedia) {
-                    await wa.sendVideo(chatJid, emotionMedia, reply, { gifPlayback: true, quoted: msg });
+                    const isVideo = /\.(mp4|gif)$/i.test(emotionMedia);
+                    if (isVideo) {
+                        await wa.sendVideo(chatJid, emotionMedia, reply, { gifPlayback: true, quoted: msg });
+                    } else {
+                        await wa.sendImage(chatJid, emotionMedia, reply, { quoted: msg });
+                    }
                 } else {
                     await wa.sendMessage(chatJid, reply, { quoted: msg });
                 }
