@@ -646,7 +646,7 @@ async function handleMessage(msg, sock) {
             await wa.sendMessage(chatJid, `[Eva-pre1]: 🔎 *WEB SCRAPING!* Bypassing my neural link... pulling raw search results for "${query}"... 🫶🏼`);
 
             try {
-                const searchResults = await performWebSearch(query);
+                const searchResults = await performWebSearch(query, chatJid);
                 await wa.sendMessage(chatJid, searchResults);
             } catch (e) {
                 await wa.sendMessage(chatJid, `[Eva-pre1]: ⚠️ *SCRAPER CRASHED!* Scraper choked: ${e.message}. Tell D7 to look at my code! 🥺`);

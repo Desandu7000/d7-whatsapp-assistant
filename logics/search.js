@@ -3,6 +3,8 @@ import * as cheerio from 'cheerio';
 import { SocksProxyAgent } from 'socks-proxy-agent';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
+import puppeteer from 'puppeteer';
+import * as wa from './whatsapp.js';
 
 // Crawler User-Agents to bypass anti-bot blocks
 const CRAWLER_USER_AGENTS = [
@@ -116,6 +118,82 @@ function extractArticleText(html) {
 }
 
 /**
+ * Last-resort headless browser search utilizing Puppeteer to bypass anti-bot blocks/CAPTCHAs.
+ */
+async function performSearchWithPuppeteer(searchQuery, useTor = false) {
+    log.system(`[Puppeteer Scraper] Launching headless browser for query: "${searchQuery}" (Tor: ${useTor})`);
+    
+    const isTorEnabled = settings.TOR_ENABLED;
+    const torProxyUrl = settings.TOR_PROXY_URL;
+    const args = ['--no-sandbox', '--disable-setuid-sandbox'];
+    
+    if (useTor && isTorEnabled && torProxyUrl) {
+        args.push(`--proxy-server=${torProxyUrl}`);
+    }
+    
+    let browser;
+    try {
+        browser = await puppeteer.launch({
+            headless: true,
+            args
+        });
+        const page = await browser.newPage();
+        
+        // Emulate realistic user headers and viewport
+        await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+        await page.setViewport({ width: 1280, height: 800 });
+        
+        const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
+        log.system(`[Puppeteer Scraper] Navigating to: ${url}`);
+        
+        await page.goto(url, { waitUntil: 'networkidle2', timeout: 20000 });
+        
+        // Check if results are rendered
+        try {
+            await page.waitForSelector('.result__body', { timeout: 6000 });
+        } catch (selectorErr) {
+            log.warn(`[Puppeteer Scraper] .result__body not found immediately. Waiting passive Cloudflare solve...`);
+            await new Promise(resolve => setTimeout(resolve, 5000));
+        }
+
+        const content = await page.content();
+        const $ = cheerio.load(content);
+        const results = [];
+        
+        $('.result__body').each((i, el) => {
+            const titleEl = $(el).find('.result__title a');
+            const title = titleEl.text().trim();
+            let href = titleEl.attr('href');
+            const snippet = $(el).find('.result__snippet').text().trim();
+
+            if (href && href.includes('uddg=')) {
+                const match = href.match(/uddg=([^&]+)/);
+                if (match) {
+                    try { href = decodeURIComponent(match[1]); } catch (e) {}
+                }
+            }
+            if (title && snippet && href && href.startsWith('http')) {
+                results.push({ title, link: href, snippet });
+            }
+        });
+        
+        log.system(`[Puppeteer Scraper] Scraped ${results.length} results.`);
+        return results;
+    } catch (err) {
+        log.error(`[Puppeteer Scraper] Error during search: ${err.message}`);
+        return [];
+    } finally {
+        if (browser) {
+            try {
+                await browser.close();
+            } catch (closeErr) {
+                log.error(`[Puppeteer Scraper] Error closing browser: ${closeErr.message}`);
+            }
+        }
+    }
+}
+
+/**
  * Checks if a search query contains sensitive keywords or patterns
  * that warrant routing through the Tor proxy for privacy.
  * 
@@ -174,7 +252,7 @@ function cleanQuery(query) {
  * Multi-Source Web Search Engine
  * Combines reliable APIs (Wikipedia & DDG Instant) with fallback HTML scrapers.
  */
-export async function performWebSearch(query) {
+export async function performWebSearch(query, chatJid = null) {
     const sensitive = isSensitiveQuery(query);
     const useTor = sensitive && settings.TOR_ENABLED && settings.TOR_PROXY_URL;
     
@@ -285,6 +363,28 @@ export async function performWebSearch(query) {
         }
     } catch (e) {
         log.warn(`DDG Instant API failed: ${e.message}`);
+    }
+
+    // 3.8. Puppeteer Fallback (last resort for CAPTCHAs)
+    if (foundUrls.size === 0) {
+        if (chatJid) {
+            try {
+                await wa.sendMessage(chatJid, `🤖 *[Eva-pre1] CAPTCHA DETECTED!* I'm launching a headless browser to solve the block. This might take a few seconds... Hang tight! 🤫💅🏼`);
+            } catch (sendErr) {
+                log.error(`Failed to send CAPTCHA alert: ${sendErr.message}`);
+            }
+        }
+        
+        try {
+            const pupResults = await performSearchWithPuppeteer(searchQuery, useTor);
+            if (pupResults && pupResults.length > 0) {
+                pupResults.slice(0, 3).forEach(res => {
+                    addUrlResult(res.title, res.link, res.snippet, 'Web Search (Puppeteer Fallback)');
+                });
+            }
+        } catch (pupErr) {
+            log.error(`Puppeteer fallback scraper failed: ${pupErr.message}`);
+        }
     }
 
     // 4. Dynamic Deep Article Scraper for Top Results

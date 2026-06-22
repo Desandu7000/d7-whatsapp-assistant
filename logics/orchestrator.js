@@ -266,7 +266,7 @@ async function runQaTests(payload, chatJid) {
     case 'search': {
       try {
         const start = Date.now();
-        const res = await performWebSearch('Colombo weather');
+        const res = await performWebSearch('Colombo weather', chatJid);
         const elapsed = Date.now() - start;
         return `[Eva-pre1] *QA SUITE: SEARCH TEST*\n\n` +
           `• Query: Colombo weather\n` +
@@ -613,7 +613,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
         log.error(`Failed to send sub-search status update: ${e.message}`);
       }
 
-      const subResults = await performWebSearch(subQuery);
+      const subResults = await performWebSearch(subQuery, chatJid);
       rawReply = await generateReply(senderName, enrichedHistory, subResults, displayContent, isMediaMsg, senderJid, chatJid, groupName, pushName, realTimeProfileResults, base64Image);
     }
   }
