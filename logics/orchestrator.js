@@ -83,9 +83,16 @@ export function analyzeIntent(messageText) {
     return { type: 'CHECK_MEMORY' };
   }
 
-  // Nickname/Identity patterns: "call me X", "my name is X", "nickname me X"
-  const identityMatch = messageText.match(/\b(?:(?:can\s+you\s+)?call\s+me|my\s+name\s+is|nickname\s+me)\s+['"]?([^'"]+)['"]/i) ||
-                        messageText.match(/\b(?:(?:can\s+you\s+)?call\s+me|my\s+name\s+is|nickname\s+me)\s+([a-zA-Z0-9_\-]+)\b/i);
+  // Nickname/Identity learning triggers:
+  // 1. "you can call him/her/them/me [name]" or "call him/her/them/me [name]"
+  const callMatch = messageText.match(/\b(?:you\s+can\s+)?call\s+(.+?)\s+(?:as\s+)?['"]?([^'"]+)['"]?$/i);
+  if (callMatch) {
+    return { type: 'SAVE_MEMORY', payload: `you can call ${callMatch[1].trim()} ${callMatch[2].trim()}` };
+  }
+
+  // 2. "my name is X" or "nickname me X"
+  const identityMatch = messageText.match(/\b(?:my\s+name\s+is|nickname\s+me)\s+['"]?([^'"]+)['"]/i) ||
+                        messageText.match(/\b(?:my\s+name\s+is|nickname\s+me)\s+([a-zA-Z0-9_\-]+)\b/i);
   if (identityMatch) {
     return { type: 'SAVE_MEMORY', payload: `i am ${identityMatch[1].trim()}` };
   }
