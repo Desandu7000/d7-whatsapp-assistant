@@ -369,7 +369,7 @@ export async function performWebSearch(query, chatJid = null) {
     if (foundUrls.size === 0) {
         if (chatJid) {
             try {
-                await wa.sendMessage(chatJid, `🤖 *[Eva-pre1] CAPTCHA DETECTED!* I'm launching a headless browser to solve the block. This might take a few seconds... Hang tight! 🤫💅🏼`);
+                await wa.sendMessage(chatJid, `🤖 *[Eva-pre2] CAPTCHA DETECTED!* I'm launching a headless browser to solve the block. This might take a few seconds... Hang tight! 🤫💅🏼`);
             } catch (sendErr) {
                 log.error(`Failed to send CAPTCHA alert: ${sendErr.message}`);
             }

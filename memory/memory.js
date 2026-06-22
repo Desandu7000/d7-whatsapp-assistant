@@ -1,5 +1,5 @@
 /**
- * Eva Dual-Stage Memory System (v1.0.0-pre1)
+ * Eva Dual-Stage Memory System (v1.0.0-pre2)
  * 
  * Implements:
  *   - Short-term rolling buffer per chat

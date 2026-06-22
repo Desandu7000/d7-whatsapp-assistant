@@ -5,7 +5,7 @@
  * 
  * Endpoint: http://127.0.0.1:1234/v1/chat/completions
  * 
- * PROMPT SYSTEM (v1.0.0-pre1):
+ * PROMPT SYSTEM (v1.0.0-pre2):
  *   Builds the user context dynamically, combining recent conversation 
  *   history, resolved names, and real-time profile lookup results.
  */
@@ -68,7 +68,7 @@ function detectUserGender(chatJid, contactName) {
 export async function generateReply(contactName, recentHistory, searchData = null, messageToCheck = '', isMedia = false, senderJid = '', chatJid = '', groupName = '', pushName = '', realTimeProfileResults = '', base64Image = null) {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
-        return '[Eva-pre1]: I am offline. LM Studio URL is missing.';
+        return '[Eva-pre2]: I am offline. LM Studio URL is missing.';
     }
 
     log.system(`Generating reply for: ${contactName} | Vision: ${base64Image ? 'YES' : 'NO'}`);
@@ -227,7 +227,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
         if (!content) {
             log.warn('Empty response from LM Studio');
-            return '[Eva-pre1]: ⚠️ _Systems are running, but my neural net returned a blank... check parameters!!_';
+            return '[Eva-pre2]: ⚠️ _Systems are running, but my neural net returned a blank... check parameters!!_';
         }
 
         // Strip internal <think> reasoning tags
@@ -239,7 +239,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         content = content.replace(/^\[?[Ee][Vv][Aa](?:-[a-zA-Z0-9]+)?\]?:\s*/g, '').trim();
 
         // Enforce canonical prefix
-        content = `[Eva-pre1]: ${content}`;
+        content = `[Eva-pre2]: ${content}`;
 
         log.ai(content.length > 100 ? content.slice(0, 100) + '...' : content);
         return content;
@@ -250,6 +250,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[Eva-pre1]: ⚠️ *NEURAL LINK SEVERED!* I cannot reach LM Studio. Check if the server is running. 🙄🎮';
+        return '[Eva-pre2]: ⚠️ *NEURAL LINK SEVERED!* I cannot reach LM Studio. Check if the server is running. 🙄🎮';
     }
 }

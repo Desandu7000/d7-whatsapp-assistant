@@ -1,4 +1,4 @@
-*😇 Eva-pre1 HELP GUIDE 😇*
+*😇 Eva-pre2 HELP GUIDE 😇*
 
 Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼✨
 
@@ -23,7 +23,7 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 
 *📢 Commands for Everyone:*
 • `/help` - Shows this user manual guide. 📖
-• `/updates` - See the latest updates and release notes. ✨
+• `/about` - Get information about me and my developers. ℹ️
 • `/checkmem` - Inspects everything I remember about this chat. 🧠
 • `/vip` - Check your clearance / moderator status. 🛡️
 • `/contact <msg>` - Send a direct notification alert to my Creator. 🚨 (He can reply directly back to you by quoting my notification!)

@@ -75,7 +75,7 @@ d7-whatsapp-assistant/
 ├── prompts/
 │   ├── Eva_Brown.txt          # Active system prompt profile
 │   ├── help_guide.md          # User manual (/help)
-│   └── release_notes.md       # Public updates notes (/updates)
+│   └── info.md                # Bot details & credits (/about)
 ├── logs/                      # Log files and active chats markdown logs
 ├── main.js                    # Bootstrapper and command processor
 ├── package.json
@@ -131,7 +131,7 @@ To control the assistant process:
 
 ### Public Commands (Works Everywhere, for Everyone)
 * `/help` — Summons the user manual and help guide.
-* `/updates` — Prints the latest version release notes to the chat.
+* `/about` — Prints information about the bot and developers.
 * `/vip` — Audits your current VIP/Moderator clearance status.
 * `/contact <msg>` — Dispatches an urgent alert directly to the Owner's device.
 

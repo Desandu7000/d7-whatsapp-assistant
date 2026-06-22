@@ -218,6 +218,6 @@ npm-debug.log*
 *.traineddata
 
 # Prompts Folder
-/prompts/
+/prompts/old/
 /prompts/Eva_Brown.txt
 
