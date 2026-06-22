@@ -26,7 +26,7 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 • `/updates` - See the latest updates and release notes. ✨
 • `/checkmem` - Inspects everything I remember about this chat. 🧠
 • `/vip` - Check your clearance / moderator status. 🛡️
-• `/contact <msg>` - Send a direct notification alert to my Creator. 🚨
+• `/contact <msg>` - Send a direct notification alert to my Creator. 🚨 (He can reply directly back to you by quoting my notification!)
 
 *🛡️ VIP / Moderator Commands:*
 • `/vip [on|off]` - Toggle VIP status to test normal user limits.

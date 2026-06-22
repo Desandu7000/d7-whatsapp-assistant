@@ -47,6 +47,38 @@ function isSensitiveQuery(query) {
 }
 
 /**
+ * Sanitizes and normalizes the search query to prevent triggering DuckDuckGo's 
+ * bot detection filters. Strips advanced search operators like site:, OR/AND, and quotes.
+ * 
+ * @param {string} query - The raw input query string
+ * @returns {string} - The cleaned human-like plain keyword search query
+ */
+function cleanQuery(query) {
+    if (!query) return '';
+    let q = query;
+    
+    // 1. Remove "site:xxx"
+    q = q.replace(/site:\s*[^\s]+/gi, '');
+    
+    // 2. Remove "filetype:xxx" or "ext:xxx"
+    q = q.replace(/(?:filetype|ext):\s*[^\s]+/gi, '');
+    
+    // 3. Remove double quotes
+    q = q.replace(/"/g, ' ');
+    
+    // 4. Remove standalone OR, AND, NOT (case-insensitive) and replace with space
+    q = q.replace(/\b(?:OR|AND|NOT)\b/g, ' ');
+    
+    // 5. Remove any other typical search operators/symbols that trigger bots (like colon, minus, plus when standalone)
+    q = q.replace(/[:+\-]/g, ' ');
+    
+    // 6. Normalize whitespace
+    q = q.replace(/\s+/g, ' ').trim();
+    
+    return q;
+}
+
+/**
  * Multi-Source Web Search Engine
  * Combines reliable APIs (Wikipedia & DDG Instant) with fallback HTML scrapers.
  */
@@ -54,6 +86,10 @@ export async function performWebSearch(query) {
     const isTorEnabled = settings.TOR_ENABLED;
     const torProxyUrl = settings.TOR_PROXY_URL;
     const sensitive = isSensitiveQuery(query);
+    
+    // Clean and normalize the query for request stability
+    const searchQuery = cleanQuery(query) || query;
+    log.system(`[Search Router] Original Query: "${query}" | Cleaned Query: "${searchQuery}"`);
     
     let agent = null;
     if (sensitive && isTorEnabled && torProxyUrl) {
@@ -66,8 +102,8 @@ export async function performWebSearch(query) {
 
     // 1. DuckDuckGo Instant Answer API (Primary Fact Base)
     try {
-        log.system(`Executing DuckDuckGo Instant Answer API for: "${query}"`);
-        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json`;
+        log.system(`Executing DuckDuckGo Instant Answer API for: "${searchQuery}"`);
+        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(searchQuery)}&format=json`;
         
         // Construct API headers: merge JSON expectation with standard user agent
         const apiHeaders = { ...FULL_HEADERS, 'Accept': 'application/json', 'User-Agent': BOT_USER_AGENT };
@@ -98,8 +134,8 @@ export async function performWebSearch(query) {
 
     // 2. Wikipedia API (Deep Encyclopedic Fallback)
     try {
-        log.system(`Executing Wikipedia API for: "${query}"`);
-        const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json`;
+        log.system(`Executing Wikipedia API for: "${searchQuery}"`);
+        const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&utf8=&format=json`;
         const wikiRes = await axios.get(wikiUrl, { headers: { 'User-Agent': BOT_USER_AGENT }, timeout: 5000 });
         
         const wikiResults = wikiRes.data?.query?.search?.slice(0, 2);
@@ -120,8 +156,8 @@ export async function performWebSearch(query) {
     // Only run if APIs didn't yield robust results, or if it's sensitive (to force Tor testing)
     if (!foundResults || sensitive) {
         try {
-            log.system(`Executing HTML Scraper fallback (GET html) for: "${query}"`);
-            const scraperUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+            log.system(`Executing HTML Scraper fallback (GET html) for: "${searchQuery}"`);
+            const scraperUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
             const reqOptions = {
                 headers: FULL_HEADERS,
                 timeout: 8000

@@ -21,6 +21,8 @@ import { isLocked, acquireLock, releaseLock, routeMessage } from './logics/orche
 import axios from 'axios';
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
 import pino from 'pino';
+import { spawnSync } from 'child_process';
+import ffmpegPath from 'ffmpeg-static';
 import * as emotions from './logics/emotions.js';
 import { cacheJidName, resolveMentionsInText, resolveJidToName } from './logics/jid_name_cache.js';
 import { appendChatLog, listChatLogs, readChatLog, getChatLogPath } from './logics/chatLogger.js';
@@ -95,6 +97,72 @@ function addToBuffer(chatJid, sender, text) {
 function getBufferAsHistory(chatJid) {
     const buffer = getShortTerm(chatJid);
     return buffer.map(m => `${m.sender}: ${m.content}`).join('\n');
+}
+
+async function extractVideoFrame(videoBuffer, msgId) {
+    const tempVideoPath = path.resolve(`./downloads/temp_vid_${msgId}.mp4`);
+    const tempFramePath = path.resolve(`./downloads/temp_frame_${msgId}.jpg`);
+    
+    // Ensure downloads dir exists
+    fs.mkdirSync(path.resolve('./downloads'), { recursive: true });
+    
+    // Write buffer to temp file
+    fs.writeFileSync(tempVideoPath, videoBuffer);
+    
+    try {
+        const result = spawnSync(ffmpegPath, [
+            '-y',
+            '-i', tempVideoPath,
+            '-ss', '00:00:00',
+            '-vframes', '1',
+            '-f', 'image2',
+            tempFramePath
+        ], { windowsHide: true });
+        
+        if (fs.existsSync(tempFramePath)) {
+            const frameBuffer = fs.readFileSync(tempFramePath);
+            return frameBuffer;
+        } else {
+            log.error(`FFmpeg failed to generate frame. Stderr: ${result.stderr?.toString()}`);
+            return null;
+        }
+    } catch (e) {
+        log.error(`FFmpeg execution crashed: ${e.message}`);
+        return null;
+    } finally {
+        // Clean up temp files
+        try { if (fs.existsSync(tempVideoPath)) fs.unlinkSync(tempVideoPath); } catch (_) {}
+        try { if (fs.existsSync(tempFramePath)) fs.unlinkSync(tempFramePath); } catch (_) {}
+    }
+}
+
+const MAPPINGS_FILE = path.resolve('./memory/alert_mappings.json');
+
+function loadAlertMappings() {
+    try {
+        if (fs.existsSync(MAPPINGS_FILE)) {
+            return JSON.parse(fs.readFileSync(MAPPINGS_FILE, 'utf-8'));
+        }
+    } catch (e) {
+        log.error(`Failed to load alert mappings: ${e.message}`);
+    }
+    return {};
+}
+
+function saveAlertMappings(mappings) {
+    try {
+        const keys = Object.keys(mappings);
+        if (keys.length > 200) {
+            const sortedKeys = keys.sort((a, b) => mappings[a].timestamp - mappings[b].timestamp);
+            for (let i = 0; i < 50; i++) {
+                delete mappings[sortedKeys[i]];
+            }
+        }
+        fs.mkdirSync(path.dirname(MAPPINGS_FILE), { recursive: true });
+        fs.writeFileSync(MAPPINGS_FILE, JSON.stringify(mappings, null, 2), 'utf-8');
+    } catch (e) {
+        log.error(`Failed to save alert mappings: ${e.message}`);
+    }
 }
 
 // ─── Message Handler (core routing logic) ─────────────────────────────
@@ -213,6 +281,36 @@ async function handleMessage(msg, sock) {
     // Extract media and quoted text
     const mediaType = wa.detectMediaType(msg);
     const quotedText = wa.extractQuotedText(msg);
+    const ctx = wa.getContextInfo(msg);
+
+    // Reply-to-Alert interceptor: check if owner is replying to a direct contact alert
+    if (isOwner && ctx?.stanzaId) {
+        const mappings = loadAlertMappings();
+        const alertInfo = mappings[ctx.stanzaId];
+        if (alertInfo) {
+            log.cmd(`Owner replying to contact alert ${ctx.stanzaId} from original chat ${alertInfo.chatJid}`);
+            const ownerReplyText = text.trim();
+            if (ownerReplyText) {
+                const forwardText = `[Eva-pre1]: ✉️ *REPLY FROM MY CREATOR:* ${ownerReplyText}`;
+                const quotePayload = {
+                    key: {
+                        remoteJid: alertInfo.chatJid,
+                        id: alertInfo.msgId,
+                        fromMe: alertInfo.senderJid === (wa.getBotJid() || settings.OWNER_JID)
+                    },
+                    message: {
+                        conversation: ""
+                    }
+                };
+                if (alertInfo.chatJid.endsWith('@g.us')) {
+                    quotePayload.key.participant = alertInfo.senderJid;
+                }
+                await wa.sendMessage(alertInfo.chatJid, forwardText, { quoted: quotePayload });
+                await wa.sendMessage(chatJid, `[Eva-pre1]: 🚀 *REPLY SENT!* Forwarded your message back to that chat, Boss! Slayy! 💅🏼🖤`);
+                return;
+            }
+        }
+    }
 
     // Build the display content (media label + text)
     let displayContent = '';
@@ -370,7 +468,18 @@ async function handleMessage(msg, sock) {
         }
 
         const ownerMessage = `🚨 *DIRECT CONTACT ALERT* 🚨\nFrom: ${senderName}\nChat: ${chatContext}\n\n*Message:*\n${contactMsg}`;
-        await wa.sendMessage(settings.OWNER_JID, ownerMessage);
+        const sentAlert = await wa.sendMessage(settings.OWNER_JID, ownerMessage);
+        
+        if (sentAlert && sentAlert.key && sentAlert.key.id) {
+            const mappings = loadAlertMappings();
+            mappings[sentAlert.key.id] = {
+                chatJid: chatJid,
+                msgId: msg.key.id,
+                senderJid: senderJid,
+                timestamp: Date.now()
+            };
+            saveAlertMappings(mappings);
+        }
 
         await wa.sendMessage(chatJid, `[Eva-pre1]: 🚨 *ALERT DISPATCHED!* Sent directly to D7's device! Hope he isn't sleeping, omgg 🙈💖`);
         return;
@@ -790,7 +899,28 @@ async function handleMessage(msg, sock) {
                             base64Image = thumbBuffer.toString('base64');
                             log.system(`Successfully extracted and encoded ${label.toLowerCase()} thumbnail to base64. length: ${base64Image.length}`);
                         } else {
-                            log.error(`No embedded thumbnail found for ${label.toLowerCase()}`);
+                            log.system(`No embedded thumbnail found for ${label.toLowerCase()}. Downloading file to extract first frame...`);
+                            const mediaMsgToDownload = isQuotedMedia ? { message: quotedMsg } : msg;
+                            const videoBuffer = await downloadMediaMessage(
+                                mediaMsgToDownload,
+                                'buffer',
+                                {},
+                                {
+                                    logger: pino({ level: 'silent' }),
+                                    reuploadRequest: sock.updateMediaMessage
+                                }
+                            );
+                            if (videoBuffer) {
+                                const frame = await extractVideoFrame(videoBuffer, msg.key.id || 'temp');
+                                if (frame) {
+                                    base64Image = frame.toString('base64');
+                                    log.system(`Successfully extracted and encoded first frame of ${label.toLowerCase()} to base64. length: ${base64Image.length}`);
+                                } else {
+                                    log.error(`Failed to extract first frame from ${label.toLowerCase()} buffer`);
+                                }
+                            } else {
+                                log.error(`Failed to download ${label.toLowerCase()} file for frame extraction`);
+                            }
                         }
                     } else {
                         const mediaMsgToDownload = isQuotedMedia ? { message: quotedMsg } : msg;

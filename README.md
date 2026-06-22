@@ -37,6 +37,10 @@ Instead of using fixed delays, the assistant sends a WhatsApp `composing` (typin
 ### 6. Google/DuckDuckGo Scraper
 Scrapes live web search snippets and links dynamically, sending progress updates to the user and forcing the LLM to cite URLs.
 
+### 7. Bidirectional Contact Alert Replies
+* When a user sends an alert using `/contact <msg>`, the bot delivers it to the owner's private chat.
+* The owner can simply quote and reply to the alert message in their own DM. The bot will automatically route and forward the reply back to the original sender's chat, quoting their original message. This allows the creator to manage alert responses without ever leaving their personal DM with the bot.
+
 ---
 
 ## 🛠️ Tech Stack

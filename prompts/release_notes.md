@@ -15,6 +15,9 @@ Heyy cutiee! I got a major glow-up! 💅🏼 Here is what’s new with me:
 *• ⚡ Lightning Fast Speed*
 - D7 optimized my brain so I reply practically instantly now! No more waiting, slayy! ⚡🥰
 
+*• 💬 Remote Alert Replies*
+- D7 can now reply to your `/contact` messages directly from his own private chat! His responses will get forwarded straight back to you in a flash, slayy! 🚨💅🏼
+
 *• 💬 Simpler Commands*
 - Commands are super clean now (no more weird numbers at the end!). 
 
