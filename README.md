@@ -10,7 +10,7 @@ The assistant is designed to run locally on consumer hardware, offering high-fid
 
 ### 1. Central Orchestrator & Tool Routing
 Every incoming message is parsed by an orchestrator to determine intent:
-* **`CHAT`**: Standard conversational flow.
+* **`CHAT`**: Standard conversational flow. Triggered by mentioning configured trigger words (e.g. *'Eva'*, *'evaa'*) or directly replying/quoting any of the bot's previous messages (prefixed with `[Eva-`).
 * **`SEARCH`**: Triggers DuckDuckGo scrapers to gather real-time data.
 * **`DIAGNOSTICS` / `QA_TEST`**: Evaluates system latency, memory allocation, and concurrency lock states.
 * **`SAVE_MEMORY` / `FORGET_MEMORY`**: Records and deletes user facts (e.g. *"remember my name is John"*).

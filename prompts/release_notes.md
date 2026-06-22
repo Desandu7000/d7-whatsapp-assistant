@@ -18,6 +18,9 @@ Heyy cutiee! I got a major glow-up! 💅🏼 Here is what’s new with me:
 *• 💬 Remote Alert Replies*
 - D7 can now reply to your `/contact` messages directly from his own private chat! His responses will get forwarded straight back to you in a flash, slayy! 🚨💅🏼
 
+*• 🧠 Smart Quote Replies*
+- Reply to any of my messages and I'll respond even if you forget to mention my name! (But don't worry, I won't butt in when you quote D7!) 🤫🫶🏼
+
 *• 💬 Simpler Commands*
 - Commands are super clean now (no more weird numbers at the end!). 
 

@@ -749,12 +749,7 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    let isMentioned = false;
-    if (isOwner) {
-        isMentioned = settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
-    } else {
-        isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
-    }
+    const isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
 
     if (!isMentioned) {
         log.debug(`No trigger in message from ${senderName}. Skipping.`);
