@@ -710,7 +710,11 @@ async function handleMessage(msg, sock) {
     const cleanQuotedJid = cleanJid(quotedSenderJid);
     const cleanBotJid = cleanJid(wa.getBotJid());
     
-    const isReplyingToBot = cleanQuotedJid && cleanQuotedJid === cleanBotJid && quotedText && quotedText.includes('[Eva-');
+    const isReplyingToBot = cleanQuotedJid && (
+        cleanQuotedJid === cleanBotJid ||
+        cleanQuotedJid === cleanJid(settings.OWNER_JID) ||
+        (settings.OWNER_ALIASES && settings.OWNER_ALIASES.some(alias => cleanJid(alias) === cleanQuotedJid))
+    ) && quotedText && quotedText.includes('[Eva-');
     
     const isReplyingToOwner = cleanQuotedJid && (
         cleanQuotedJid === cleanJid(settings.OWNER_JID) ||
