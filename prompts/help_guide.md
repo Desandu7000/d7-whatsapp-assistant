@@ -5,7 +5,7 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *✨ TALKING TO ME*
-• *Summoning:* Just mention **'Eva'** anywhere in your message to get a reply! 🫶🏼
+• *Summoning:* Just mention *'Eva'* (or *'Evaa'*) anywhere in your message to get a reply! 🫶🏼
 • *GIF Reactions:* I'll react to your messages with cute emotion GIFs based on our chat vibe! 🥰🔥
 • *Image Vision:* Send any photo or screenshot and mention my name, and I'll analyze it for you! 📸
 
@@ -22,27 +22,27 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 *💬 SYSTEM COMMANDS*
 
 *📢 Commands for Everyone:*
-• `/help` ➔ Shows this user manual guide. 📖
-• `/updates` ➔ See the latest updates and release notes. ✨
-• `/checkmem` ➔ Inspects everything I remember about this chat. 🧠
-• `/vip` ➔ Check your clearance / moderator status. 🛡️
-• `/contact <msg>` ➔ Send a direct notification alert to my Creator. 🚨
+• `/help` - Shows this user manual guide. 📖
+• `/updates` - See the latest updates and release notes. ✨
+• `/checkmem` - Inspects everything I remember about this chat. 🧠
+• `/vip` - Check your clearance / moderator status. 🛡️
+• `/contact <msg>` - Send a direct notification alert to my Creator. 🚨
 
 *🛡️ VIP / Moderator Commands:*
-• `/vip [on|off]` ➔ Toggle VIP status to test normal user limits.
-• `/gifdebug [on|off]` ➔ Force emotion GIFs to send every time (no cooldowns!).
-• `/clear` ➔ Erase all short-term, long-term, and summary memory for this chat.
-• `/mem [on|off]` ➔ Turn short-term memory on or off for this chat.
-• `/pause <mins>` ➔ Tell me to take a nap and pause responses for a few minutes.
-• `/diag` ➔ View system diagnostic metrics (RAM, speed, queues).
-• `/qa <test>` ➔ Run performance checks on my system.
-• `/rawsearch <query>` ➔ Run a direct search query to check search results.
+• `/vip [on|off]` - Toggle VIP status to test normal user limits.
+• `/gifdebug [on|off]` - Force emotion GIFs to send every time (no cooldowns!).
+• `/clear` - Erase all short-term, long-term, and summary memory for this chat.
+• `/mem [on|off]` - Turn short-term memory on or off for this chat.
+• `/pause <mins>` - Tell me to take a nap and pause responses for a few minutes.
+• `/diag` - View system diagnostic metrics (RAM, speed, queues).
+• `/qa <test>` - Run performance checks on my system.
+• `/rawsearch <query>` - Run a direct search query to check search results.
 
 *👑 Creator / Owner Commands:*
-• `/logs` ➔ List available logs commands.
-• `/logs [activity|error|memory|lock]` ➔ Dump recent lines of system logs.
-• `/logs chats` ➔ List all saved chat JIDs.
-• `/logs <chatId>` ➔ Send full chat log as a file.
+• `/logs` - List available logs commands.
+• `/logs [activity|error|memory|lock]` - Dump recent lines of system logs.
+• `/logs chats` - List all saved chat JIDs.
+• `/logs <chatId>` - Send full chat log as a file.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -56,7 +56,7 @@ export default {
     // ─── Trigger Words ────────────────────────────────────────────────
     // Case-insensitive — required in ALL messages (private & group)
     MENTION_TRIGGERS: [
-        'Eva', 'eva', 'Eva Brown'
+        'eva', 'eva brown', 'evaa'
     ],
 
     // ─── Reply Behavior ───────────────────────────────────────────────

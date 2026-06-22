@@ -7,7 +7,7 @@ Heyy cutiee! I got a major glow-up! 💅🏼 Here is what’s new with me:
 *🔥 WHAT'S NEW?*
 
 *• 👤 Identity Upgrade: Meet Eva*
-- Call me **'Eva'**, **'eva'**, or **'Eva Brown'** in any message and I'll respond! 🫶🏼✨
+- Call me *'Eva'* or *'Eva Brown'* in any message and I'll respond! 🫶🏼✨
 
 *• 👁️ Native Image Analysis*
 - Send or quote any picture and ask me about it! I can read text, see details, and tell you what's in it, rawr! 📸💖

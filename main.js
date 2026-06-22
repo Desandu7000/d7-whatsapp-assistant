@@ -609,7 +609,7 @@ async function handleMessage(msg, sock) {
     );
 
     const ownerNicknames = ['d7', 'desandu', 'dessa', 'desa', 'desabandu'];
-    const botNames = ['eva', 'eva brown'];
+    const botNames = ['eva', 'eva brown', 'evaa'];
 
     const isNicknameCalled = (text, nickname) => {
         const escapedNick = nickname.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');

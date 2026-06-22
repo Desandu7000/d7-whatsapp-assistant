@@ -105,7 +105,9 @@ export function analyzeIntent(messageText) {
     // Nickname patterns: "remember to call @X 'Y'", "call X Y from now on", "nickname X as Y"
     /\bremember\s+to\s+call\s+(.+)$/i,
     /\bcall\s+(.+?)\s+['"]([^'"]+)['"]\s+(?:from\s+now\s+on|always|forever)/i,
-    /\bnickname\s+(.+?)\s+(?:as|to)\s+['"]?([^'"]+)['"]?/i
+    /\bnickname\s+(.+?)\s+(?:as|to)\s+['"]?([^'"]+)['"]?/,
+    // General remember catch-all: "remember [fact]"
+    /\bremember\s+(.+)$/i
   ];
   for (const pattern of savePatterns) {
     const match = messageText.match(pattern);
