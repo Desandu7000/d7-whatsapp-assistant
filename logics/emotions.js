@@ -60,7 +60,7 @@ loadMediaCache();
 const HEURISTICS = {
     greeting: /(?<=^|[^a-zA-Z0-9])(hi|hii|hiii|hello|hey|yo|sup|hellooo|heyyy|whats up|what's up|greetings|gm|ge|gn|good morning|good afternoon|good evening|howdy|ayo|ayoo|wassup|wsg|heyo|heyy|heyoo|ello|hihi|namaste|konnichiwa|hola|bonjour|ahoy|bye|goodbye|see ya|cya|later|see you|take care|peace|ttyl|laterz|goodnight|night|nighty|byebye|tata|adios|cheerio|buhbye|catch you later|gotta go|im out|deuces)(?=$|[^a-zA-Z0-9])/i,
     sad: /(?<=^|[^a-zA-Z0-9])(sad|crying|cry|depressed|heartbroken|hurts|pain|sorry|lonely|upset|miserable|devastated|crushed|hopeless|worthless|empty|numb|unhappy|unlucky|suffering|shattered|grief|mourn|mourning|torn|wrecked|gutted|aching|abandoned|rejected|betrayed|broken|tragic|pathetic|terrible|awful|horrible|miss him|miss her|miss them|gone forever|never coming back|give up|tired of life|so done|hate myself|i cant)(?=$|[^a-zA-Z0-9])/i,
-    sassy: /(?<=^|[^a-zA-Z0-9])(angry|mad|pissed|hate|fucking|bullshit|stupid|idiot|annoying|stfu|shut up|trash|furious|livid|raging|fuming|triggered|wtf|wth|fml|dumbass|asshole|bastard|moron|fool|clown|toxic|disgusting|pathetic|ridiculous|nonsense|garbage|useless|worthless|braindead|screw you|go away|leave me alone|piss off|get lost|drop dead|hukanawa|pakaya|balli|kariya|wesi|pissu|redda|modaya|kunu harpa|thoge amma|umbata hari|naraka|huththa|ponnaya|kellek wage|sass|sassy|attitude|🙄|💅🏼|duh|whatever|please|shade|tea|spill|bitch|pleaseee|bruh)(?=$|[^a-zA-Z0-9])/i,
+    sassy: /(?<=^|[^a-zA-Z0-9])(angry|mad|pissed|hate|fucking|bullshit|stupid|idiot|annoying|stfu|shut up|trash|furious|livid|raging|fuming|triggered|wtf|wth|fml|dumbass|asshole|bastard|moron|fool|clown|toxic|disgusting|pathetic|ridiculous|nonsense|garbage|useless|worthless|braindead|screw you|go away|leave me alone|piss off|get lost|drop dead|hukanawa|pakaya|balli|kariya|wesi|pissu|redda|modaya|kunu harpa|thoge amma|umbata hari|naraka|huththa|ponnaya|kellek wage|sass|sassy|attitude|🙄|💅🏼|duh|whatever|shade|tea|spill|bitch)(?=$|[^a-zA-Z0-9])/i,
     lovely: /(?<=^|[^a-zA-Z0-9])(love|beautiful|cute|sweet|amazing|miss you|hug|kiss|handsome|gorgeous|perfect|adorable|stunning|lovely|precious|darling|babe|baby|sweetheart|charming|angelic|dreamy|soulmate|crush|blushing|heart|hearts|cuddle|snuggle|loveyou|ily|ilysm|prettiest|cutest|sweetest|my everything|my world|queen|goddess|prince|princess|treasure|enchanting|captivating|radiant|breathtaking|flirty|wink|hottie|sexy|hot|horny|naughty|smash|daddy|mommy|xoxo|muah|smooch|irresistible|dating|girlfriend|boyfriend|romantic|make out|freaky|spicy|thicc|gyat)(?=$|[^a-zA-Z0-9])/i,
     laughing: /(?<=^|[^a-zA-Z0-9])(haha|hahaha|lmao|lol|rofl|hilarious|funny|lmfao|hehe|hehehe|lolol|lollll|dying|im dead|bruhhh|bruh|wheeze|cackling|screaming|crying laughing|joke|jokes|comedy|clown|meme|savage|ded|💀|xd|xdd|kekw|kek|bahahaha|ahaha|ahahaha|hahaaa|loool|lmaoo|lmaooo|omg im dead|i cant breathe|stop it|too funny|so funny|funniest)(?=$|[^a-zA-Z0-9])/i,
     respect: /(?<=^|[^a-zA-Z0-9])(king|boss|respect|grind|hustle|success|goat|legend|proud|win|won|congrats|congratulations|well done|nice job|good job|awesome|bravo|kudos|good going|well played|champion|champ|hero|beast|monster|elite|iconic|sigma|alpha|based|unstoppable|dominant|fire|flames|masterpiece|genius|prodigy|slayer|warrior|inspiration|role model|mvp|top tier|world class|unbeatable|salute|props|big ups|gg|wp|lets go|massive w|dub|w king|absolute unit)(?=$|[^a-zA-Z0-9])/i,
@@ -72,12 +72,12 @@ const DISTRESS_PHRASES = /(?<=^|[^a-zA-Z0-9])(suicide|kill myself|want to die|en
 // ─── Probabilities ────────────────────────────────────────
 const PROBABILITIES = {
     greeting: 1.0,
-    sad: 0.25,
-    sassy: 0.15,
-    lovely: 0.35,
-    laughing: 0.25,
-    respect: 0.35,
-    shocked: 0.30
+    sad: 0.55,
+    sassy: 0.50,
+    lovely: 0.70,
+    laughing: 0.65,
+    respect: 0.65,
+    shocked: 0.60
 };
 
 // ─── Cooldown Tracking ────────────────────────────────────

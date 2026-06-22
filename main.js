@@ -579,8 +579,8 @@ async function handleMessage(msg, sock) {
         return;
     }
 
-    // /gifdebug [on|off] — Toggle GIF test modes (VIP Only)
-    if (trimmedText.startsWith('/gifdebug')) {
+    // /emodebug [on|off] — Toggle Emote test modes (VIP Only)
+    if (trimmedText.startsWith('/emodebug')) {
         const canUse = isOwner || isMod;
         if (canUse) {
             const parts = trimmedText.split(/\s+/);
@@ -588,22 +588,22 @@ async function handleMessage(msg, sock) {
                 const arg = parts[1].toLowerCase();
                 if (arg === 'on') {
                     emotions.setDebugBypass(chatJid, true);
-                    log.cmd(`/gifdebug enabled by ${senderName} in chat ${chatJid}`);
-                    await wa.sendMessage(chatJid, '[Eva-pre2]: 🎭 *GIF DEBUG MODE ON!* Cooldowns disabled! Emotion GIFs are now 100% guaranteed to trigger in this chat! Slayy! 🔥🥰');
+                    log.cmd(`/emodebug enabled by ${senderName} in chat ${chatJid}`);
+                    await wa.sendMessage(chatJid, '[Eva-pre2]: 🎭 *EMOTE DEBUG MODE ON!* Cooldowns disabled! Emotion media files are now 100% guaranteed to trigger in this chat! Slayy! 🔥🥰');
                 } else if (arg === 'off') {
                     emotions.setDebugBypass(chatJid, false);
-                    log.cmd(`/gifdebug disabled by ${senderName} in chat ${chatJid}`);
-                    await wa.sendMessage(chatJid, '[Eva-pre2]: 🎭 *GIF DEBUG MODE OFF!* Standard cooldowns and probability curves reactivated in this chat. 🛡️😊');
+                    log.cmd(`/emodebug disabled by ${senderName} in chat ${chatJid}`);
+                    await wa.sendMessage(chatJid, '[Eva-pre2]: 🎭 *EMOTE DEBUG MODE OFF!* Standard cooldowns and probability curves reactivated in this chat. 🛡️😊');
                 } else {
-                    await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *INVALID PARAMETER!* Use: /gifdebug [on|off]');
+                    await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *INVALID PARAMETER!* Use: /emodebug [on|off]');
                 }
             } else {
                 const isActive = emotions.getDebugBypass(chatJid);
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🎭 *GIF DEBUG MODE FOR THIS CHAT:* ${isActive ? '🟢 ON (No cooldowns, 100% chance)' : '🔴 OFF (Standard cooldowns)'}\n\nTo toggle: /gifdebug [on|off] 💅🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre2]: 🎭 *EMOTE DEBUG MODE FOR THIS CHAT:* ${isActive ? '🟢 ON (No cooldowns, 100% chance)' : '🔴 OFF (Standard cooldowns)'}\n\nTo toggle: /emodebug [on|off] 💅🏼`);
             }
         } else {
-            log.cmd(`/gifdebug denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try, but gif debug is restricted to VIP Moderators. 😘`);
+            log.cmd(`/emodebug denied for ${senderName}`);
+            await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try, but emote debug is restricted to VIP Moderators. 😘`);
         }
         return;
     }

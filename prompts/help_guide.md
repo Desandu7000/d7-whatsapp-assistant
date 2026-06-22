@@ -30,7 +30,7 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 
 *🛡️ VIP / Moderator Commands:*
 • `/vip [on|off]` - Toggle VIP status to test normal user limits.
-• `/gifdebug [on|off]` - Force emotion GIFs to send every time (no cooldowns!).
+• `/emodebug [on|off]` - Force emotion media to send every time (no cooldowns!).
 • `/clear` - Erase all short-term, long-term, and summary memory for this chat.
 • `/mem [on|off]` - Turn short-term memory on or off for this chat.
 • `/pause <mins>` - Tell me to take a nap and pause responses for a few minutes.

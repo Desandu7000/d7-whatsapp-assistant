@@ -143,7 +143,7 @@ To control the assistant process:
 * `/checkmem` — Views short-term and long-term memories for this chat.
 * `/diag` — Displays real-time diagnostic indicators (RAM usage, queue status, latency).
 * `/rawsearch <query>` — Runs a raw search request, bypassing the LLM.
-* `/gifdebug [on|off]` — Disables GIF cooldowns and forces 100% trigger rate in the **current chat**.
+* `/emodebug [on|off]` — Disables media cooldowns and forces 100% trigger rate in the **current chat**.
 
 ### Owner Commands (Strictly Creator Only)
 * `/logs [activity|error|memory|lock]` — Dumps recent lines from system logs.
