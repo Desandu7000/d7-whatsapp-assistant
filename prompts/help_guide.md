@@ -13,7 +13,7 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 
 *🧠 MY MEMORY VAULT*
 • *Recent Chat:* I remember recent messages so our chat flows naturally. 🗣️
-• *Remembering Facts:* Tell me to remember something (e.g. "Remember my birthday is April 20, 1889") and I'll lock it in my vault! 🔑
+• *Remembering Facts:* Tell me to remember something (e.g., "remember my gender is male", "remember my birthday is April 20") and I'll lock it in my vault! 🔑
 • *Forgetting Facts:* If you change your mind, just say "forget fact 2" to delete it. 🧹
 • *Checking Memory:* Type */checkmem* to see everything I remember about this chat! 🧠
 

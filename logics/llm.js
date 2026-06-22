@@ -16,6 +16,47 @@ import axios from 'axios';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
 import { getJidToNameCache } from './jid_name_cache.js';
+import { loadLongTerm } from '../memory/memory.js';
+
+/**
+ * Detects the user's gender from their long-term memory facts.
+ * @param {string} chatJid - The JID of the chat
+ * @param {string} contactName - The name of the user
+ * @returns {string|null} - 'male', 'female', or null
+ */
+function detectUserGender(chatJid, contactName) {
+    try {
+        const facts = loadLongTerm(chatJid);
+        if (!facts || facts.length === 0) return null;
+
+        const nameLower = contactName.toLowerCase();
+        
+        for (const fact of facts) {
+            const factLower = fact.toLowerCase();
+            if (factLower.includes('eva')) continue; // Skip facts about Eva herself
+
+            // Check if fact refers to the user specifically
+            const refersToUser = factLower.includes(nameLower) || 
+                                 factLower.startsWith('user') || 
+                                 factLower.startsWith('my gender') || 
+                                 factLower.startsWith('gender');
+            
+            if (refersToUser) {
+                // Check male pattern
+                if (/(?:gender\s*(?:is|:|=)\s*male)|(?:\b(?:i am|i'm|user is|is a|is)\s+(?:guy|boy|man|male)\b)/i.test(factLower)) {
+                    return 'male';
+                }
+                // Check female pattern
+                if (/(?:gender\s*(?:is|:|=)\s*female)|(?:\b(?:i am|i'm|user is|is a|is)\s+(?:girl|woman|female)\b)/i.test(factLower)) {
+                    return 'female';
+                }
+            }
+        }
+    } catch (err) {
+        log.error(`Failed to detect user gender from memory: ${err.message}`);
+    }
+    return null;
+}
 
 /**
  * Generates a reply from the local LM Studio server.
@@ -62,6 +103,16 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         whatsappContext += `- Current user is your Creator / Developer: Desandu (also known as D7). He is the absolute master who built you. You must recognize and treat this user as your Boss. Address him directly as Boss, Creator, or D7, with your characteristic Eva warmth and loyalty! 💅🏼👑\n`;
     } else {
         whatsappContext += `- Current user is a regular chat user named "${contactName}" (NOT your creator). Do NOT call them Boss, Creator, or D7 under any circumstances. Treat them as a normal friend.\n`;
+        
+        // Detect gender from long term memory
+        const userGender = detectUserGender(chatJid, contactName);
+        if (userGender === 'male') {
+            whatsappContext += `- Note: "${contactName}" is male (a boy/guy/man). Address them gender-appropriately or neutrally. Never refer to them as a girl or use feminine terms/pronouns for them.\n`;
+        } else if (userGender === 'female') {
+            whatsappContext += `- Note: "${contactName}" is female (a girl/woman). You can address them as a girl or use feminine terms/pronouns for them.\n`;
+        } else {
+            whatsappContext += `- Note: You do NOT know the gender of "${contactName}". Do NOT assume they are a girl/female, and do NOT use feminine-specific terms, pronouns, or slang like "girl", "girlie", "sis", "babe", "queen" when talking to or about them. Address them gender-neutrally (using their name or neutral terms), as they might be male.\n`;
+        }
     }
     if (chatJid) {
         whatsappContext += `- Chat JID/GID: ${chatJid}\n`;

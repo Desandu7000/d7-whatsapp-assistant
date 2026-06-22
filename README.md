@@ -34,8 +34,11 @@ Replaces static bot avatars with a dynamic, context-aware GIF engine:
 ### 5. Non-Blocking Real-Time Typing Presence
 Instead of using fixed delays, the assistant sends a WhatsApp `composing` (typing) status in the background during the LLM generation phase and turns it to `paused` once the message is sent. This removes artificial lag while keeping interactions lifelike.
 
-### 6. Google/DuckDuckGo Scraper
-Scrapes live web search snippets and links dynamically, sending progress updates to the user and forcing the LLM to cite URLs.
+### 6. Ultimate Web Search & Deep Article Scraper
+* **Search Engine Aggregator:** Integrates DuckDuckGo HTML Search and Wikipedia API natively.
+* **Crawler User-Agent Rotation:** Randomly rotates request headers using official search engine bots (`Googlebot`, `Bingbot`, `Yahoo! Slurp`, and `DuckDuckBot`) to bypass anti-bot blocks.
+* **Tor Proxy Retry Fallback:** Implements a robust `fetchWithRetry` request loop. If a request is blocked or fails on standard routing, it automatically retries via the Tor SOCKS5 proxy.
+* **Deep Article Crawler:** Dynamically parses top web search result links (e.g. Hiru News, Daily Mirror, Wikipedia, Quora) and uses content extraction heuristics to pull clean article paragraphs directly into the prompt context.
 
 ### 7. Bidirectional Contact Alert Replies
 * When a user sends an alert using `/contact <msg>`, the bot delivers it to the owner's private chat.

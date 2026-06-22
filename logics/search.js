@@ -4,24 +4,116 @@ import { SocksProxyAgent } from 'socks-proxy-agent';
 import settings from '../config/settings.js';
 import * as log from './logger.js';
 
-// Full headers mimicking a real browser to bypass anti-bot blocks (e.g. 202 status codes)
-const FULL_HEADERS = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
-    'Accept-Language': 'en-US,en;q=0.9',
-    'Accept-Encoding': 'gzip, deflate, br',
-    'Connection': 'keep-alive',
-    'Upgrade-Insecure-Requests': '1',
-    'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
-    'Sec-Ch-Ua-Mobile': '?0',
-    'Sec-Ch-Ua-Platform': '"Windows"',
-    'Sec-Fetch-Dest': 'document',
-    'Sec-Fetch-Mode': 'navigate',
-    'Sec-Fetch-Site': 'none',
-    'Sec-Fetch-User': '?1'
-};
+// Crawler User-Agents to bypass anti-bot blocks
+const CRAWLER_USER_AGENTS = [
+    'Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)',
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+    'Mozilla/5.0 (compatible; DuckDuckBot-Https/1.1; +http://duckduckgo.com/duckduckbot.html)'
+];
 
-const BOT_USER_AGENT = 'Eva-Bot/1.0.0-pre1 (desandu@example.com)';
+function getRandomCrawlerUserAgent() {
+    // Return Yahoo! Slurp (the most whitelisted agent) 80% of the time, or fall back to other bots
+    if (Math.random() < 0.8) {
+        return CRAWLER_USER_AGENTS[0];
+    }
+    const idx = Math.floor(Math.random() * (CRAWLER_USER_AGENTS.length - 1)) + 1;
+    return CRAWLER_USER_AGENTS[idx];
+}
+
+/**
+ * Executes a GET request with header rotation, Yahoo! Slurp retry, and automatic Tor fallback on failure.
+ */
+async function fetchWithRetry(url, options = {}, forceTor = false, isRetryWithSlurp = false) {
+    const isTorEnabled = settings.TOR_ENABLED;
+    const torProxyUrl = settings.TOR_PROXY_URL;
+    
+    let agent = options.httpAgent || options.httpsAgent || null;
+    if (forceTor && isTorEnabled && torProxyUrl) {
+        log.system(`[Search Router] Routing request via Tor SOCKS5 Proxy for URL: ${url}`);
+        agent = new SocksProxyAgent(torProxyUrl);
+    }
+    
+    const userAgent = isRetryWithSlurp 
+        ? CRAWLER_USER_AGENTS[0]
+        : getRandomCrawlerUserAgent();
+        
+    const reqOptions = {
+        ...options,
+        headers: {
+            'User-Agent': userAgent,
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9',
+            'Connection': 'keep-alive',
+            'Upgrade-Insecure-Requests': '1',
+            ...(options.headers || {})
+        },
+        timeout: options.timeout || 8000
+    };
+    
+    if (agent) {
+        reqOptions.httpAgent = agent;
+        reqOptions.httpsAgent = agent;
+    }
+    
+    try {
+        const res = await axios.get(url, reqOptions);
+        // Explicitly check for DuckDuckGo anti-bot response page
+        if (url.includes('duckduckgo.com') && res.status === 202) {
+            throw new Error('DuckDuckGo anti-bot challenge (202)');
+        }
+        return res;
+    } catch (err) {
+        // Step 1: If we didn't try with Yahoo! Slurp yet, retry using it
+        if (!isRetryWithSlurp && userAgent !== CRAWLER_USER_AGENTS[0]) {
+            log.warn(`Request failed to ${url} (${err.message}). Retrying with Yahoo! Slurp...`);
+            return await fetchWithRetry(url, options, forceTor, true);
+        }
+        // Step 2: If that also fails and Tor is enabled, retry via Tor
+        if (!forceTor && isTorEnabled && torProxyUrl) {
+            log.warn(`Request failed to ${url} (${err.message}). Retrying via Tor...`);
+            return await fetchWithRetry(url, options, true, true);
+        }
+        throw err;
+    }
+}
+
+/**
+ * Strips HTML elements and extracts clean textual content from an article.
+ */
+function extractArticleText(html) {
+    if (!html) return '';
+    try {
+        const $ = cheerio.load(html);
+        
+        // Remove non-content tags
+        $('script, style, noscript, iframe, svg, header, footer, nav, aside, head, .comments, #comments, .ads, #ads').remove();
+        
+        // Find main content block
+        let contentEl = $('article, main, [role="main"], .content, #content, .post-body, .article-body');
+        if (contentEl.length === 0) {
+            contentEl = $('body');
+        }
+        
+        let paragraphs = [];
+        contentEl.find('p, h1, h2, h3, h4, li').each((i, el) => {
+            const txt = $(el).text().trim();
+            if (txt.length > 20) {
+                paragraphs.push(txt);
+            }
+        });
+        
+        if (paragraphs.length === 0) {
+            const bodyText = contentEl.text().replace(/\s+/g, ' ').trim();
+            return bodyText.slice(0, 1000);
+        }
+        
+        return paragraphs.slice(0, 10).join('\n\n').slice(0, 1200);
+    } catch (err) {
+        log.error(`Error extracting article text: ${err.message}`);
+        return '';
+    }
+}
 
 /**
  * Checks if a search query contains sensitive keywords or patterns
@@ -83,46 +175,109 @@ function cleanQuery(query) {
  * Combines reliable APIs (Wikipedia & DDG Instant) with fallback HTML scrapers.
  */
 export async function performWebSearch(query) {
-    const isTorEnabled = settings.TOR_ENABLED;
-    const torProxyUrl = settings.TOR_PROXY_URL;
     const sensitive = isSensitiveQuery(query);
+    const useTor = sensitive && settings.TOR_ENABLED && settings.TOR_PROXY_URL;
     
     // Clean and normalize the query for request stability
     const searchQuery = cleanQuery(query) || query;
     log.system(`[Search Router] Original Query: "${query}" | Cleaned Query: "${searchQuery}"`);
     
-    let agent = null;
-    if (sensitive && isTorEnabled && torProxyUrl) {
-        log.system(`[Adaptive Router] Classified query as [SENSITIVE]. Routing scrapers via Tor SOCKS5 proxy.`);
-        agent = new SocksProxyAgent(torProxyUrl);
-    }
-
     let resultsText = `[INTERNET SEARCH RESULTS FOR: "${query}"]\n`;
     let foundResults = false;
+    const foundUrls = new Set();
 
-    // 1. DuckDuckGo Instant Answer API (Primary Fact Base)
+    // Helper to log URL results
+    function addUrlResult(title, link, snippet, sourceName) {
+        if (!link || foundUrls.has(link)) return;
+        foundUrls.add(link);
+        resultsText += `\n[${sourceName}]\nTitle: ${title}\nDescription: ${snippet}\nSource URL: ${link}\n`;
+        foundResults = true;
+    }
+
+    // 1. DuckDuckGo HTML Scraper (Primary General Web Search)
+    try {
+        log.system(`Executing DDG HTML Scraper for: "${searchQuery}"`);
+        const scraperUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
+        const response = await fetchWithRetry(scraperUrl, { timeout: 8000 }, useTor);
+        const $ = cheerio.load(response.data);
+
+        $('.result__body').each((i, el) => {
+            const titleEl = $(el).find('.result__title a');
+            const title = titleEl.text().trim();
+            let href = titleEl.attr('href');
+            const snippet = $(el).find('.result__snippet').text().trim();
+
+            if (href && href.includes('uddg=')) {
+                const match = href.match(/uddg=([^&]+)/);
+                if (match) {
+                    try { href = decodeURIComponent(match[1]); } catch (e) {}
+                }
+            }
+            if (title && snippet && href && href.startsWith('http')) {
+                addUrlResult(title, href, snippet, 'Web Search');
+            }
+        });
+    } catch (scraperError) {
+        log.warn(`DDG HTML Scraper failed: ${scraperError.message}`);
+    }
+
+    // 2. Wikipedia API (Deep Encyclopedic Search)
+    try {
+        log.system(`Executing Wikipedia API for: "${searchQuery}"`);
+        const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&utf8=&format=json`;
+        const wikiRes = await fetchWithRetry(wikiUrl, { timeout: 5000 }, useTor);
+        
+        const wikiResults = wikiRes.data?.query?.search?.slice(0, 2);
+        if (wikiResults && wikiResults.length > 0) {
+            wikiResults.forEach(res => {
+                const cleanSnippet = res.snippet.replace(/<[^>]+>/g, '');
+                const url = `https://en.wikipedia.org/wiki/${encodeURIComponent(res.title)}`;
+                addUrlResult(res.title, url, cleanSnippet, 'Wikipedia');
+            });
+        }
+    } catch (e) {
+        log.warn(`Wikipedia API failed: ${e.message}`);
+    }
+
+    // 2.5. StackOverflow Search (Developer Q&A)
+    try {
+        log.system(`Executing StackOverflow Search for: "${searchQuery}"`);
+        const soUrl = `https://stackoverflow.com/search?q=${encodeURIComponent(searchQuery)}`;
+        const soRes = await fetchWithRetry(soUrl, { timeout: 8000 }, useTor);
+        const $ = cheerio.load(soRes.data);
+
+        $('.s-post-summary, .question-summary').each((i, el) => {
+            let titleEl = $(el).find('.s-post-summary--content-title a, .question-hyperlink');
+            let title = titleEl.text().trim();
+            let href = titleEl.attr('href');
+            let snippet = $(el).find('.s-post-summary--content-excerpt, .excerpt').text().trim();
+            
+            if (title && href) {
+                const url = href.startsWith('http') ? href : `https://stackoverflow.com${href}`;
+                addUrlResult(title, url, snippet || 'StackOverflow discussion thread.', 'StackOverflow');
+            }
+        });
+    } catch (e) {
+        log.warn(`StackOverflow Search failed: ${e.message}`);
+    }
+
+    // 3. DuckDuckGo Instant Answer API (Primary Fact Base)
     try {
         log.system(`Executing DuckDuckGo Instant Answer API for: "${searchQuery}"`);
         const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(searchQuery)}&format=json`;
         
-        // Construct API headers: merge JSON expectation with standard user agent
-        const apiHeaders = { ...FULL_HEADERS, 'Accept': 'application/json', 'User-Agent': BOT_USER_AGENT };
-        const reqOptions = { headers: apiHeaders, timeout: 5000 };
-        if (agent) {
-            reqOptions.httpAgent = agent;
-            reqOptions.httpsAgent = agent;
-        }
-
-        const ddgRes = await axios.get(ddgUrl, reqOptions);
+        const ddgRes = await fetchWithRetry(ddgUrl, {
+            headers: { 'Accept': 'application/json' },
+            timeout: 5000
+        }, useTor);
         
         if (ddgRes.data.AbstractText) {
-            resultsText += `\n[DuckDuckGo Encyclopedia]\nTitle: ${ddgRes.data.Heading}\nAbstract: ${ddgRes.data.AbstractText}\nSource: ${ddgRes.data.AbstractURL}\n`;
-            foundResults = true;
+            addUrlResult(ddgRes.data.Heading || searchQuery, ddgRes.data.AbstractURL, ddgRes.data.AbstractText, 'DuckDuckGo Encyclopedia');
         }
         
         const related = ddgRes.data.RelatedTopics?.filter(t => t.Text).slice(0, 2);
         if (related && related.length > 0) {
-            resultsText += `\n[Related Concepts]\n`;
+            resultsText += `\n[Related Concepts (DuckDuckGo)]\n`;
             related.forEach((t, i) => {
                 resultsText += `${i+1}. ${t.Text}\n`;
             });
@@ -132,75 +287,36 @@ export async function performWebSearch(query) {
         log.warn(`DDG Instant API failed: ${e.message}`);
     }
 
-    // 2. Wikipedia API (Deep Encyclopedic Fallback)
-    try {
-        log.system(`Executing Wikipedia API for: "${searchQuery}"`);
-        const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&utf8=&format=json`;
-        const wikiRes = await axios.get(wikiUrl, { headers: { 'User-Agent': BOT_USER_AGENT }, timeout: 5000 });
+    // 4. Dynamic Deep Article Scraper for Top Results
+    if (foundUrls.size > 0) {
+        const uniqueUrls = Array.from(foundUrls);
         
-        const wikiResults = wikiRes.data?.query?.search?.slice(0, 2);
-        if (wikiResults && wikiResults.length > 0) {
-            resultsText += `\n[Wikipedia Results]\n`;
-            wikiResults.forEach((res, i) => {
-                // Strip HTML tags from Wikipedia snippet
-                const cleanSnippet = res.snippet.replace(/<[^>]+>/g, '');
-                resultsText += `Result ${i+1}: ${res.title}\nSnippet: ${cleanSnippet}\nURL: https://en.wikipedia.org/wiki/${encodeURIComponent(res.title)}\n\n`;
-            });
-            foundResults = true;
-        }
-    } catch (e) {
-        log.warn(`Wikipedia API failed: ${e.message}`);
-    }
-
-    // 3. Fallback: Direct Scraper (DuckDuckGo HTML GET)
-    // Only run if APIs didn't yield robust results, or if it's sensitive (to force Tor testing)
-    if (!foundResults || sensitive) {
-        try {
-            log.system(`Executing HTML Scraper fallback (GET html) for: "${searchQuery}"`);
-            const scraperUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
-            const reqOptions = {
-                headers: FULL_HEADERS,
-                timeout: 8000
-            };
-            if (agent) {
-                reqOptions.httpAgent = agent;
-                reqOptions.httpsAgent = agent;
+        const scrapeCandidates = uniqueUrls.filter(url => {
+            try {
+                const parsed = new URL(url);
+                // Exclude social media login blocks and search engine sites
+                const excluded = ['facebook.com', 'instagram.com', 'twitter.com', 't.co', 'reddit.com', 'google.com', 'bing.com', 'youtube.com', 'youtu.be'];
+                return !excluded.some(domain => parsed.hostname.includes(domain));
+            } catch (err) {
+                return false;
             }
+        }).slice(0, 2);
 
-            const response = await axios.get(scraperUrl, reqOptions);
-            const $ = cheerio.load(response.data);
-            const scrapedResults = [];
-
-            $('.result__body').each((i, el) => {
-                const titleEl = $(el).find('.result__title a');
-                const title = titleEl.text().trim();
-                let href = titleEl.attr('href');
-                const snippet = $(el).find('.result__snippet').text().trim();
-
-                if (href && href.includes('uddg=')) {
-                    const match = href.match(/uddg=([^&]+)/);
-                    if (match) {
-                        try { href = decodeURIComponent(match[1]); } catch (e) {}
-                    }
+        for (const url of scrapeCandidates) {
+            try {
+                log.system(`[Deep Article Crawler] Fetching article content from: ${url}`);
+                const pageRes = await fetchWithRetry(url, { timeout: 6000 }, useTor);
+                const articleText = extractArticleText(pageRes.data);
+                if (articleText && articleText.length > 50) {
+                    resultsText += `\n[DEEP ARTICLE CONTENT FROM: ${url}]\n${articleText}\n`;
                 }
-                if (title && snippet) {
-                    scrapedResults.push({ title, link: href || '', snippet });
-                }
-            });
-
-            if (scrapedResults.length > 0) {
-                resultsText += `\n[Web Scraping Results]\n`;
-                scrapedResults.slice(0, 3).forEach((res, i) => {
-                    resultsText += `Result ${i+1}:\nTitle: ${res.title}\nDescription: ${res.snippet}\nSource URL: ${res.link}\n\n`;
-                });
-                foundResults = true;
+            } catch (crawlErr) {
+                log.warn(`[Deep Article Crawler] Failed to crawl URL ${url}: ${crawlErr.message}`);
             }
-        } catch (scraperError) {
-            log.warn(`HTML Scraper failed: ${scraperError.message}`);
         }
     }
 
-    // 4. Ultimate Fallback / Dead Connection Handler
+    // Ultimate Fallback / Dead Connection Handler
     if (!foundResults) {
         log.error(`All search vectors failed for "${query}". Returning Dead Connection error.`);
         return `[SYSTEM ERROR: Web search failed because the internet connection is dead/offline or search providers blocked the request. There is absolutely no web access. You must inform the user about this in your signature Eva style, stating that the connection is dead and we are stuck on local mode until D7 decides to reboot his connection.

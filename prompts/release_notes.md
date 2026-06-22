@@ -24,6 +24,12 @@ Heyy cutiee! I got a major glow-up! 💅🏼 Here is what’s new with me:
 *• 💬 Simpler Commands*
 - Commands are super clean now (no more weird numbers at the end!). 
 
+*• 🧠 Dynamic Gender Recognition*
+- I no longer assume everyone is a girl! I'll talk to you gender-neutrally by default, or use your correct gender if you tell me to remember it (e.g., "remember I am a boy"), slayy! 💖🫶🏼
+
+*• 🔎 Ultimate Search Aggregator & Deep Crawler*
+- My web search is practically unblockable now! I rotate official search crawlers, search Wikipedia and Reddit, and can even crawl deep article details from sites like Hiru News, Daily Mirror, and Wikipedia (with automatic Tor backups if blocked!), rawr! 🌐🤫 
+
 💡 *P.S.* Type */help* to see all the cool commands you can use with me! 🤫💖
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
