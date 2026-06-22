@@ -86,8 +86,8 @@ const cooldowns = new Map();
 // Tracks recent message counts per chat to determine activity levels
 const activityCache = new Map();
 
-const BASE_COOLDOWN_MS = 30 * 1000; // 30 secs
-const ACTIVE_COOLDOWN_MS = 60 * 1000; // 1 min
+const BASE_COOLDOWN_MS = 10 * 1000; // 10 secs
+const ACTIVE_COOLDOWN_MS = 25 * 1000; // 25 secs
 
 function updateActivity(chatJid) {
     const now = Date.now();
@@ -155,7 +155,7 @@ export function evaluateMessage(userText, aiText, chatJid) {
     // 3. Heuristic Semantic Scoring
     let detectedEmotion = null;
 
-    const checks = ['sad', 'sassy', 'lovely', 'laughing', 'respect', 'shocked'];
+    const checks = ['lovely', 'laughing', 'respect', 'shocked', 'sad', 'sassy'];
     for (const emotion of checks) {
         if (HEURISTICS[emotion].test(combinedText)) {
             detectedEmotion = emotion;
