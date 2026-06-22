@@ -7,7 +7,7 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 *✨ TALKING TO ME*
 • *Summoning:* Just mention *'Eva'* (or *'Evaa'*) anywhere in your message to get a reply! 🫶🏼
 • *GIF Reactions:* I'll react to your messages with cute emotion GIFs based on our chat vibe! 🥰🔥
-• *Image Vision:* Send any photo or screenshot and mention my name, and I'll analyze it for you! 📸
+• *Media Vision:* Send or quote any photo, screenshot, sticker, or GIF and mention my name, and I'll analyze it for you! 📸
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -714,7 +714,7 @@ async function handleMessage(msg, sock) {
             
             const isMediaObject = (obj) => {
                 if (!obj) return false;
-                if (obj.imageMessage) return true;
+                if (obj.imageMessage || obj.stickerMessage || obj.videoMessage) return true;
                 if (obj.ephemeralMessage?.message) return isMediaObject(obj.ephemeralMessage.message);
                 if (obj.viewOnceMessage?.message) return isMediaObject(obj.viewOnceMessage.message);
                 if (obj.viewOnceMessageV2?.message) return isMediaObject(obj.viewOnceMessageV2.message);
@@ -722,29 +722,96 @@ async function handleMessage(msg, sock) {
                 return false;
             };
 
-            const isQuotedImage = isMediaObject(quotedMsg);
+            const hasSticker = (obj) => {
+                if (!obj) return false;
+                if (obj.stickerMessage) return true;
+                if (obj.ephemeralMessage?.message) return hasSticker(obj.ephemeralMessage.message);
+                if (obj.viewOnceMessage?.message) return hasSticker(obj.viewOnceMessage.message);
+                if (obj.viewOnceMessageV2?.message) return hasSticker(obj.viewOnceMessageV2.message);
+                if (obj.documentWithCaptionMessage?.message) return hasSticker(obj.documentWithCaptionMessage.message);
+                return false;
+            };
+
+            const hasVideo = (obj) => {
+                if (!obj) return false;
+                if (obj.videoMessage) return true;
+                if (obj.ephemeralMessage?.message) return hasVideo(obj.ephemeralMessage.message);
+                if (obj.viewOnceMessage?.message) return hasVideo(obj.viewOnceMessage.message);
+                if (obj.viewOnceMessageV2?.message) return hasVideo(obj.viewOnceMessageV2.message);
+                if (obj.documentWithCaptionMessage?.message) return hasVideo(obj.documentWithCaptionMessage.message);
+                return false;
+            };
+
+            const isGif = (obj) => {
+                if (!obj) return false;
+                if (obj.videoMessage?.gifPlayback) return true;
+                if (obj.ephemeralMessage?.message) return isGif(obj.ephemeralMessage.message);
+                if (obj.viewOnceMessage?.message) return isGif(obj.viewOnceMessage.message);
+                if (obj.viewOnceMessageV2?.message) return isGif(obj.viewOnceMessageV2.message);
+                if (obj.documentWithCaptionMessage?.message) return isGif(obj.documentWithCaptionMessage.message);
+                return false;
+            };
+
+            const extractEmbeddedThumbnail = (obj) => {
+                if (!obj) return null;
+                if (obj.videoMessage?.jpegThumbnail) return obj.videoMessage.jpegThumbnail;
+                if (obj.imageMessage?.jpegThumbnail) return obj.imageMessage.jpegThumbnail;
+                if (obj.ephemeralMessage?.message) return extractEmbeddedThumbnail(obj.ephemeralMessage.message);
+                if (obj.viewOnceMessage?.message) return extractEmbeddedThumbnail(obj.viewOnceMessage.message);
+                if (obj.viewOnceMessageV2?.message) return extractEmbeddedThumbnail(obj.viewOnceMessageV2.message);
+                if (obj.documentWithCaptionMessage?.message) return extractEmbeddedThumbnail(obj.documentWithCaptionMessage.message);
+                return null;
+            };
+
+            const isQuotedMedia = isMediaObject(quotedMsg);
             
-            if (mediaType === '[Photo]' || isQuotedImage) {
-                await wa.sendMessage(chatJid, `[Eva-pre1]: 👁️ *ANALYZING IMAGE...* Give me a second to look at this! 💅🏼`);
+            if (mediaType === '[Photo]' || mediaType === '[Sticker]' || mediaType === '[Video]' || isQuotedMedia) {
+                const quotedVideo = isQuotedMedia && hasVideo(quotedMsg);
+                const quotedGif = isQuotedMedia && isGif(quotedMsg);
+                const quotedSticker = isQuotedMedia && hasSticker(quotedMsg);
+                
+                const isVideo = mediaType === '[Video]' || quotedVideo;
+                const isSticker = mediaType === '[Sticker]' || quotedSticker;
+                const isActualGif = (mediaType === '[Video]' && (msg.message?.videoMessage?.gifPlayback || msg.message?.ephemeralMessage?.message?.videoMessage?.gifPlayback)) || quotedGif;
+                
+                let label = 'IMAGE';
+                if (isSticker) label = 'STICKER';
+                else if (isActualGif) label = 'GIF';
+                else if (isVideo) label = 'VIDEO PREVIEW';
+                
+                await wa.sendMessage(chatJid, `[Eva-pre1]: 👁️ *ANALYZING ${label}...* Give me a second to look at this! 💅🏼`);
+                
                 try {
-                    const mediaMsgToDownload = isQuotedImage ? { message: quotedMsg } : msg;
-                    const buffer = await downloadMediaMessage(
-                        mediaMsgToDownload,
-                        'buffer',
-                        {},
-                        {
-                            logger: pino({ level: 'silent' }),
-                            reuploadRequest: sock.updateMediaMessage
+                    if (isVideo) {
+                        const targetMsgObj = isQuotedMedia ? quotedMsg : msg.message;
+                        const thumb = extractEmbeddedThumbnail(targetMsgObj);
+                        if (thumb) {
+                            const thumbBuffer = Buffer.isBuffer(thumb) ? thumb : Buffer.from(thumb);
+                            base64Image = thumbBuffer.toString('base64');
+                            log.system(`Successfully extracted and encoded ${label.toLowerCase()} thumbnail to base64. length: ${base64Image.length}`);
+                        } else {
+                            log.error(`No embedded thumbnail found for ${label.toLowerCase()}`);
                         }
-                    );
-                    if (buffer) {
-                        base64Image = buffer.toString('base64');
-                        log.system(`Successfully downloaded and encoded image to base64. length: ${base64Image.length}`);
                     } else {
-                        log.error('Failed to download image buffer');
+                        const mediaMsgToDownload = isQuotedMedia ? { message: quotedMsg } : msg;
+                        const buffer = await downloadMediaMessage(
+                            mediaMsgToDownload,
+                            'buffer',
+                            {},
+                            {
+                                logger: pino({ level: 'silent' }),
+                                  reuploadRequest: sock.updateMediaMessage
+                            }
+                        );
+                        if (buffer) {
+                            base64Image = buffer.toString('base64');
+                            log.system(`Successfully downloaded and encoded ${label.toLowerCase()} to base64. length: ${base64Image.length}`);
+                        } else {
+                            log.error(`Failed to download ${label.toLowerCase()} buffer`);
+                        }
                     }
                 } catch (mediaErr) {
-                    log.error(`Failed to download media image: ${mediaErr.message}`);
+                    log.error(`Failed to download media ${label.toLowerCase()}: ${mediaErr.message}`);
                 }
             }
 

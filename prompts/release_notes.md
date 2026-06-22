@@ -9,8 +9,8 @@ Heyy cutiee! I got a major glow-up! 💅🏼 Here is what’s new with me:
 *• 👤 Identity Upgrade: Meet Eva*
 - Call me *'Eva'* or *'Eva Brown'* in any message and I'll respond! 🫶🏼✨
 
-*• 👁️ Native Image Analysis*
-- Send or quote any picture and ask me about it! I can read text, see details, and tell you what's in it, rawr! 📸💖
+*• 👁️ Native Media Analysis (Vision)*
+- Send or quote any picture, sticker, or GIF and ask me about it! I can read text, see details, and tell you what's in it, rawr! 📸💖
 
 *• ⚡ Lightning Fast Speed*
 - D7 optimized my brain so I reply practically instantly now! No more waiting, slayy! ⚡🥰
