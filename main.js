@@ -1,5 +1,5 @@
 /**
- * Eva WhatsApp AI Assistant v1.0.0-pre2 — Main Entry Point
+ * Eva WhatsApp AI Assistant v1.0.0-pre3 — Main Entry Point
  * 
  * Event-driven architecture powered by:
  *   - Baileys (WhatsApp Web protocol)
@@ -294,7 +294,7 @@ async function handleMessage(msg, sock) {
             log.cmd(`Owner replying to contact alert ${ctx.stanzaId} from original chat ${alertInfo.chatJid}`);
             const ownerReplyText = text.trim();
             if (ownerReplyText) {
-                const forwardText = `[Eva-pre2]: ✉️ *REPLY FROM MY CREATOR:* ${ownerReplyText}`;
+                const forwardText = `[Eva-pre3]: ✉️ *REPLY FROM MY CREATOR:* ${ownerReplyText}`;
                 const quotePayload = {
                     key: {
                         remoteJid: alertInfo.chatJid,
@@ -309,7 +309,7 @@ async function handleMessage(msg, sock) {
                     quotePayload.key.participant = alertInfo.senderJid;
                 }
                 await wa.sendMessage(alertInfo.chatJid, forwardText, { quoted: quotePayload });
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🚀 *REPLY SENT!* Forwarded your message back to that chat, Boss! Slayy! 💅🏼🖤`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🚀 *REPLY SENT!* Forwarded your message back to that chat, Boss! Slayy! 💅🏼🖤`);
                 return;
             }
         }
@@ -376,7 +376,7 @@ async function handleMessage(msg, sock) {
             const helpNotes = fs.readFileSync(helpPath, 'utf-8');
             await wa.sendMessage(chatJid, helpNotes);
         } catch (e) {
-            await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *SYSTEM ERROR!* Omgg, I couldn\'t load the help guide... D7 must have misplaced it 🥺👉🏼👈🏼');
+            await wa.sendMessage(chatJid, '[Eva-pre3]: ⚠️ *SYSTEM ERROR!* Omgg, I couldn\'t load the help guide... D7 must have misplaced it 🥺👉🏼👈🏼');
         }
         return;
     }
@@ -389,7 +389,7 @@ async function handleMessage(msg, sock) {
             const infoText = fs.readFileSync(infoPath, 'utf-8');
             await wa.sendMessage(chatJid, infoText);
         } catch (e) {
-            await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *SYSTEM ERROR!* Omgg, I couldn\'t load my info card... D7 must have misplaced it 🥺👉🏼👈🏼');
+            await wa.sendMessage(chatJid, '[Eva-pre3]: ⚠️ *SYSTEM ERROR!* Omgg, I couldn\'t load my info card... D7 must have misplaced it 🥺👉🏼👈🏼');
         }
         return;
     }
@@ -402,19 +402,19 @@ async function handleMessage(msg, sock) {
             if (mode === 'on') {
                 memDisabledChats.delete(chatJid);
                 log.cmd(`/mem on authorized for ${chatJid}`);
-                await wa.sendMessage(chatJid, "[Eva-pre2]: 🧠 *SHORT-TERM MEMORY ONLINE!* I'll remember our chat now. Don't spam me though, slayy! 💅🏼✨");
+                await wa.sendMessage(chatJid, "[Eva-pre3]: 🧠 *SHORT-TERM MEMORY ONLINE!* I'll remember our chat now. Don't spam me though, slayy! 💅🏼✨");
             } else if (mode === 'off') {
                 memDisabledChats.add(chatJid);
                 clearShortTerm(chatJid);
                 log.cmd(`/mem off authorized for ${chatJid}`);
-                await wa.sendMessage(chatJid, "[Eva-pre2]: 🐟 *SHORT-TERM MEMORY WIPED!* Memory cleared! I have the memory of a goldfish now. What were we saying? 🥺");
+                await wa.sendMessage(chatJid, "[Eva-pre3]: 🐟 *SHORT-TERM MEMORY WIPED!* Memory cleared! I have the memory of a goldfish now. What were we saying? 🥺");
             }
         } else {
             log.cmd(`/mem denied for ${senderName}`);
             if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🛡️ *COMMAND RESTRICTED!* Heyy, don't toggle my memory in group chats! Take it to our DMs, ${senderName}. 🤫🫶🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🛡️ *COMMAND RESTRICTED!* Heyy, don't toggle my memory in group chats! Take it to our DMs, ${senderName}. 🤫🫶🏼`);
             } else {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try, but you aren't on my VIP list. Go ask D7 if you want access! 😘💅🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🚫 *ACCESS DENIED!* Nice try, but you aren't on my VIP list. Go ask D7 if you want access! 😘💅🏼`);
             }
         }
         return;
@@ -437,16 +437,16 @@ async function handleMessage(msg, sock) {
                 pausedChats.set(chatJid, timer);
 
                 const resumeTime = new Date(Date.now() + mins * 60 * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🤫 *HIBERNATION MODE ACTIVE!* I'm taking a nap for ${mins} minutes in here. I'll wake up at ${resumeTime}... don't miss me too much! 🫶🏼🥰`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🤫 *HIBERNATION MODE ACTIVE!* I'm taking a nap for ${mins} minutes in here. I'll wake up at ${resumeTime}... don't miss me too much! 🫶🏼🥰`);
             } else {
-                await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *FORMAT ERROR!* Tell me how many minutes to pause, cutiee: /pause <mins>. 👉🏼👈🏼');
+                await wa.sendMessage(chatJid, '[Eva-pre3]: ⚠️ *FORMAT ERROR!* Tell me how many minutes to pause, cutiee: /pause <mins>. 👉🏼👈🏼');
             }
         } else {
             log.cmd(`/pause denied for ${senderName}`);
             if (isGroup && isMod) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🛡️ *COMMAND RESTRICTED!* Whoa, don't run pause commands in group chats! Take it to my DMs, ${senderName}. 🤫`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🛡️ *COMMAND RESTRICTED!* Whoa, don't run pause commands in group chats! Take it to my DMs, ${senderName}. 🤫`);
             } else {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try, but you aren't on my VIP list. Go ask D7 if you want access! 😘💅🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🚫 *ACCESS DENIED!* Nice try, but you aren't on my VIP list. Go ask D7 if you want access! 😘💅🏼`);
             }
         }
         return;
@@ -458,7 +458,7 @@ async function handleMessage(msg, sock) {
         const contactMsg = commandMatch ? commandMatch[1].trim() : '';
 
         if (!contactMsg) {
-            await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *EMPTY ALERT!* I can\'t send a blank alert to D7, silly! Use: /contact <your message>. 🙄👉🏼👈🏼');
+            await wa.sendMessage(chatJid, '[Eva-pre3]: ⚠️ *EMPTY ALERT!* I can\'t send a blank alert to D7, silly! Use: /contact <your message>. 🙄👉🏼👈🏼');
             return;
         }
 
@@ -484,7 +484,7 @@ async function handleMessage(msg, sock) {
             saveAlertMappings(mappings);
         }
 
-        await wa.sendMessage(chatJid, `[Eva-pre2]: 🚨 *ALERT DISPATCHED!* Sent directly to D7's device! Hope he isn't sleeping, omgg 🙈💖`);
+        await wa.sendMessage(chatJid, `[Eva-pre3]: 🚨 *ALERT DISPATCHED!* Sent directly to D7's device! Hope he isn't sleeping, omgg 🙈💖`);
         return;
     }
 
@@ -492,7 +492,7 @@ async function handleMessage(msg, sock) {
     if (trimmedText.startsWith('/logs')) {
         if (!isOwner) {
             log.cmd(`/logs denied for unauthorized user: ${senderName}`);
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try, but system logs are restricted to D7's eyes only! 🛡️💅🏼`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 🚫 *ACCESS DENIED!* Nice try, but system logs are restricted to D7's eyes only! 🛡️💅🏼`);
             return;
         }
 
@@ -501,7 +501,7 @@ async function handleMessage(msg, sock) {
         const systemLogTypes = ['activity', 'error', 'memory', 'lock'];
 
         if (!subCmd) {
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 📂 *LOG COMMANDS*\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*System Logs:*\n• /logs [activity|error|memory|lock]\n\n*Chat Logs:*\n• /logs chats — List all saved chat IDs\n• /logs <chatId> — Retrieve full log for a chat`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 📂 *LOG COMMANDS*\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n*System Logs:*\n• /logs [activity|error|memory|lock]\n\n*Chat Logs:*\n• /logs chats — List all saved chat IDs\n• /logs <chatId> — Retrieve full log for a chat`);
             return;
         }
 
@@ -510,7 +510,7 @@ async function handleMessage(msg, sock) {
             const logFilePath = path.resolve(`./logs/${subCmd}.log`);
 
             if (!fs.existsSync(logFilePath)) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: ⚠️ *FILE NOT FOUND!* Log file \`${subCmd}.log\` is empty or doesn't exist yet.`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *FILE NOT FOUND!* Log file \`${subCmd}.log\` is empty or doesn't exist yet.`);
                 return;
             }
 
@@ -518,10 +518,10 @@ async function handleMessage(msg, sock) {
                 const content = fs.readFileSync(logFilePath, 'utf-8');
                 const lines = content.split('\n').filter(Boolean);
                 const recentLines = lines.slice(-25).join('\n');
-                const reply = `[Eva-pre2]: 📊 *LOGS RETRIEVED!* Recent lines from \`${subCmd}.log\`:\n\n\`\`\`\n${recentLines}\n\`\`\``;
+                const reply = `[Eva-pre3]: 📊 *LOGS RETRIEVED!* Recent lines from \`${subCmd}.log\`:\n\n\`\`\`\n${recentLines}\n\`\`\``;
                 await wa.sendMessage(chatJid, reply);
             } catch (e) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: ⚠️ *READ ERROR!* Couldn't fetch logs: ${e.message}`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *READ ERROR!* Couldn't fetch logs: ${e.message}`);
             }
             return;
         }
@@ -530,7 +530,7 @@ async function handleMessage(msg, sock) {
             log.cmd(`/logs chats used by Owner`);
             const logs = listChatLogs();
             if (logs.length === 0) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 📭 *NO CHAT LOGS FOUND!* No conversations have been saved yet.`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 📭 *NO CHAT LOGS FOUND!* No conversations have been saved yet.`);
                 return;
             }
             const lines = logs.map((entry, i) => {
@@ -539,7 +539,7 @@ async function handleMessage(msg, sock) {
                 const displayName = resolveJidToName(entry.chatJid) || entry.chatJid;
                 return `${i + 1}. \`${displayName}\`\n   ID: ${entry.chatJid}\n   📁 ${sizeKb} KB | 🕐 ${lastMod}`;
             }).join('\n\n');
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 📂 *SAVED CHAT LOGS* (${logs.length} chats)\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n${lines}\n\nUse \`/logs <chatId>\` or its number (e.g. \`/logs 1\`) to retrieve a full log.`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 📂 *SAVED CHAT LOGS* (${logs.length} chats)\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n${lines}\n\nUse \`/logs <chatId>\` or its number (e.g. \`/logs 1\`) to retrieve a full log.`);
             return;
         }
 
@@ -557,7 +557,7 @@ async function handleMessage(msg, sock) {
         }
 
         if (!match) {
-            await wa.sendMessage(chatJid, `[Eva-pre2]: ⚠️ *NOT FOUND!* \`${subCmd}\` is neither a system log, a valid chat ID, nor a valid list number. Use \`/logs\` to see options.`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *NOT FOUND!* \`${subCmd}\` is neither a system log, a valid chat ID, nor a valid list number. Use \`/logs\` to see options.`);
             return;
         }
 
@@ -565,7 +565,7 @@ async function handleMessage(msg, sock) {
         const content = readChatLog(match.chatJid);
 
         if (!content) {
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 📭 *EMPTY LOG!* The log for \`${match.chatJid}\` exists but has no content yet.`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 📭 *EMPTY LOG!* The log for \`${match.chatJid}\` exists but has no content yet.`);
             return;
         }
 
@@ -577,7 +577,7 @@ async function handleMessage(msg, sock) {
             log.error(`/logs document send failed: ${e.message} — falling back to text`);
             const lines = content.split('\n').filter(Boolean);
             const recent = lines.slice(-50).join('\n');
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 📋 *CHAT LOG (last 50 lines)*\n\`${match.chatJid}\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n${recent}`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 📋 *CHAT LOG (last 50 lines)*\n\`${match.chatJid}\`\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n${recent}`);
         }
         return;
     }
@@ -592,21 +592,21 @@ async function handleMessage(msg, sock) {
                 if (arg === 'on') {
                     emotions.setDebugBypass(chatJid, true);
                     log.cmd(`/emodebug enabled by ${senderName} in chat ${chatJid}`);
-                    await wa.sendMessage(chatJid, '[Eva-pre2]: 🎭 *EMOTE DEBUG MODE ON!* Cooldowns disabled! Emotion media files are now 100% guaranteed to trigger in this chat! Slayy! 🔥🥰');
+                    await wa.sendMessage(chatJid, '[Eva-pre3]: 🎭 *EMOTE DEBUG MODE ON!* Cooldowns disabled! Emotion media files are now 100% guaranteed to trigger in this chat! Slayy! 🔥🥰');
                 } else if (arg === 'off') {
                     emotions.setDebugBypass(chatJid, false);
                     log.cmd(`/emodebug disabled by ${senderName} in chat ${chatJid}`);
-                    await wa.sendMessage(chatJid, '[Eva-pre2]: 🎭 *EMOTE DEBUG MODE OFF!* Standard cooldowns and probability curves reactivated in this chat. 🛡️😊');
+                    await wa.sendMessage(chatJid, '[Eva-pre3]: 🎭 *EMOTE DEBUG MODE OFF!* Standard cooldowns and probability curves reactivated in this chat. 🛡️😊');
                 } else {
-                    await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *INVALID PARAMETER!* Use: /emodebug [on|off]');
+                    await wa.sendMessage(chatJid, '[Eva-pre3]: ⚠️ *INVALID PARAMETER!* Use: /emodebug [on|off]');
                 }
             } else {
                 const isActive = emotions.getDebugBypass(chatJid);
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🎭 *EMOTE DEBUG MODE FOR THIS CHAT:* ${isActive ? '🟢 ON (No cooldowns, 100% chance)' : '🔴 OFF (Standard cooldowns)'}\n\nTo toggle: /emodebug [on|off] 💅🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🎭 *EMOTE DEBUG MODE FOR THIS CHAT:* ${isActive ? '🟢 ON (No cooldowns, 100% chance)' : '🔴 OFF (Standard cooldowns)'}\n\nTo toggle: /emodebug [on|off] 💅🏼`);
             }
         } else {
             log.cmd(`/emodebug denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try, but emote debug is restricted to VIP Moderators. 😘`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 🚫 *ACCESS DENIED!* Nice try, but emote debug is restricted to VIP Moderators. 😘`);
         }
         return;
     }
@@ -628,7 +628,7 @@ async function handleMessage(msg, sock) {
             await wa.sendMessage(chatJid, response);
         } else {
             log.cmd(`${trimmedText} denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Diagnostic logs and memory wipes are VIP-only, and you're not on the guest list. 😏`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 🚫 *ACCESS DENIED!* Diagnostic logs and memory wipes are VIP-only, and you're not on the guest list. 😏`);
         }
         return;
     }
@@ -641,22 +641,22 @@ async function handleMessage(msg, sock) {
             const query = commandMatch ? commandMatch[1].trim() : '';
 
             if (!query) {
-                await wa.sendMessage(chatJid, '[Eva-pre2]: ⚠️ *QUERY REQUIRED!* Give me something to search for, cutiee! Use: /rawsearch <query> 🙄👉🏼👈🏼');
+                await wa.sendMessage(chatJid, '[Eva-pre3]: ⚠️ *QUERY REQUIRED!* Give me something to search for, cutiee! Use: /rawsearch <query> 🙄👉🏼👈🏼');
                 return;
             }
 
             log.cmd(`/rawsearch used by ${senderName} for: ${query}`);
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 🔎 *WEB SCRAPING!* Bypassing my neural link... pulling raw search results for "${query}"... 🫶🏼`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 🔎 *WEB SCRAPING!* Bypassing my neural link... pulling raw search results for "${query}"... 🫶🏼`);
 
             try {
                 const searchResults = await performWebSearch(query, chatJid);
                 await wa.sendMessage(chatJid, searchResults);
             } catch (e) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: ⚠️ *SCRAPER CRASHED!* Scraper choked: ${e.message}. Tell D7 to look at my code! 🥺`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *SCRAPER CRASHED!* Scraper choked: ${e.message}. Tell D7 to look at my code! 🥺`);
             }
         } else {
             log.cmd(`/rawsearch denied for ${senderName}`);
-            await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try! Raw search tests are VIP-only. 😘💅🏼`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: 🚫 *ACCESS DENIED!* Nice try! Raw search tests are VIP-only. 😘💅🏼`);
         }
         return;
     }
@@ -667,7 +667,7 @@ async function handleMessage(msg, sock) {
 
         if (parts.length === 2 && (parts[1] === 'on' || parts[1] === 'off')) {
             if (isOwner) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 👑 *ACTION INVALID!* Nice try, Boss! But you are literally my Creator. You can't toggle VIP mode on yourself, your administrative power is hardcoded into my central core. Slay, Boss! 👑`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 👑 *ACTION INVALID!* Nice try, Boss! But you are literally my Creator. You can't toggle VIP mode on yourself, your administrative power is hardcoded into my central core. Slay, Boss! 👑`);
                 return;
             }
 
@@ -677,25 +677,25 @@ async function handleMessage(msg, sock) {
                 if (mode === 'off') {
                     disabledVips.add(senderJid);
                     log.cmd(`/vip off used by ${senderName}. VIP status disabled.`);
-                    await wa.sendMessage(chatJid, `[Eva-pre2]: 🎭 *POWER LIMITER ACTIVATED!* VIP status disabled. You are now acting as a normal user for QA testing. Enjoy the peasant life! 😉💅🏼`);
+                    await wa.sendMessage(chatJid, `[Eva-pre3]: 🎭 *POWER LIMITER ACTIVATED!* VIP status disabled. You are now acting as a normal user for QA testing. Enjoy the peasant life! 😉💅🏼`);
                 } else if (mode === 'on') {
                     disabledVips.delete(senderJid);
                     log.cmd(`/vip on used by ${senderName}. VIP status enabled.`);
-                    await wa.sendMessage(chatJid, `[Eva-pre2]: 👑 *POWER LIMITS REMOVED!* VIP status restored. Welcome back, Moderator! 🫶🏼`);
+                    await wa.sendMessage(chatJid, `[Eva-pre3]: 👑 *POWER LIMITS REMOVED!* VIP status restored. Welcome back, Moderator! 🫶🏼`);
                 }
             } else {
                 log.cmd(`/vip toggle denied for ${senderName}`);
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🚫 *ACCESS DENIED!* Nice try! The VIP toggle command is restricted to VIP moderators. 😘`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🚫 *ACCESS DENIED!* Nice try! The VIP toggle command is restricted to VIP moderators. 😘`);
             }
         } else {
             log.cmd(`/vip status checked by ${senderName}`);
             if (isOwner) {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 👑 *ROLE:* \`CREATOR / OWNER\`\nYou have hardcoded master access to my core systems. Slay, Boss! 🪐👑`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 👑 *ROLE:* \`CREATOR / OWNER\`\nYou have hardcoded master access to my core systems. Slay, Boss! 🪐👑`);
             } else if (isHostVip) {
                 const isActive = !disabledVips.has(senderJid);
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 🛡️ *ROLE:* \`VIP MODERATOR\`\n*Privilege Status:* ${isActive ? '🟢 ACTIVE' : '🔴 DISABLED (peasant simulation)'}\n\n_(To toggle your VIP privileges, use /vip [on|off])_ 🫶🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 🛡️ *ROLE:* \`VIP MODERATOR\`\n*Privilege Status:* ${isActive ? '🟢 ACTIVE' : '🔴 DISABLED (peasant simulation)'}\n\n_(To toggle your VIP privileges, use /vip [on|off])_ 🫶🏼`);
             } else {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 👤 *ROLE:* \`NORMAL USER\`\n*Privilege Status:* ⚪ NO VIP ACCESS\n\nYou do not have moderator permissions. Go ask D7 if you want access! 😊💅🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 👤 *ROLE:* \`NORMAL USER\`\n*Privilege Status:* ⚪ NO VIP ACCESS\n\nYou do not have moderator permissions. Go ask D7 if you want access! 😊💅🏼`);
             }
         }
         return;
@@ -751,7 +751,7 @@ async function handleMessage(msg, sock) {
             const usedNick = ownerNicknames.find(nick => isNicknameCalled(messageToCheck, nick)) || ownerNicknames[0];
             const capitalizedNick = usedNick.charAt(0).toUpperCase() + usedNick.slice(1);
 
-            const reply = `⚠️ *[Eva-pre2 ASSISTANT]*\n\n` +
+            const reply = `⚠️ *[Eva-pre3 ASSISTANT]*\n\n` +
                 `Heyy! *${capitalizedNick}* is busy or away from his phone right now 🤫\n\n` +
                 `But don't worry! I'm Eva, his AI assistant, and you can:\n\n` +
                 `🤖 *Option 1: Chat with me!*\n` +
@@ -767,7 +767,23 @@ async function handleMessage(msg, sock) {
 
     log.debug(`[Trigger Check] cleanQuotedJid: ${cleanQuotedJid} | cleanBotJid: ${cleanBotJid} | quotedText: "${quotedText ? quotedText.slice(0, 30) : 'null'}" | isReplyingToBot: ${isReplyingToBot}`);
 
-    const isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
+    const isImageRequest = (text) => {
+        let cleanText = text.toLowerCase().trim();
+        cleanText = cleanText.replace(/^(?:eva|evaa|eva\s+brown)\b[\s,]*([a-zA-Z])/i, '$1');
+        const patterns = [
+            /^(?:please\s+)?(?:send|show|find|get|display|upload)(?:\s+me)?\s+(?:an?\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i,
+            /^(?:please\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i
+        ];
+        for (const pattern of patterns) {
+            const match = cleanText.match(pattern);
+            if (match) return true;
+        }
+        return false;
+    };
+
+    const isMentioned = isReplyingToBot || 
+                        settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger)) ||
+                        isImageRequest(messageToCheck);
 
     if (!isMentioned) {
         log.debug(`No trigger in message from ${senderName}. Skipping.`);
@@ -785,7 +801,7 @@ async function handleMessage(msg, sock) {
     if (pendingCount >= (settings.FIREWALL_LIMIT || 7)) {
         if (!firewallNotified.has(chatJid)) {
             log.system(`Firewall activated for ${chatJid}. Too many concurrent requests.`);
-            await wa.sendMessage(chatJid, `[Eva-pre2]: ⚠️ *FIREWALL ACTIVATED!* Too many mentions at once! I'm processing earlier messages, wait your turn, cutiee! 🙄💅🏼`);
+            await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *FIREWALL ACTIVATED!* Too many mentions at once! I'm processing earlier messages, wait your turn, cutiee! 🙄💅🏼`);
             firewallNotified.add(chatJid);
         }
         return;
@@ -901,7 +917,7 @@ async function handleMessage(msg, sock) {
                 else if (isActualGif) label = 'GIF';
                 else if (isVideo) label = 'VIDEO PREVIEW';
                 
-                await wa.sendMessage(chatJid, `[Eva-pre2]: 👁️ *ANALYZING ${label}...* Give me a second to look at this! 💅🏼`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: 👁️ *ANALYZING ${label}...* Give me a second to look at this! 💅🏼`);
                 
                 try {
                     if (isVideo) {
@@ -970,34 +986,42 @@ async function handleMessage(msg, sock) {
 
             const reply = await routeMessage(msg, chatJid, senderName, augmentedContent, isOwner, isMod, isGroup, mentionedJids, base64Image);
 
+            let cleanReply = reply;
+            let sendEmotion = true;
+            if (cleanReply.includes('[NO_EMOTION]')) {
+                sendEmotion = false;
+                cleanReply = cleanReply.replace('[NO_EMOTION]', '').trim();
+            }
+
             try {
-                const emotionMedia = emotions.evaluateMessage(messageToCheck, reply, chatJid);
+                const emotionMedia = sendEmotion ? emotions.evaluateMessage(messageToCheck, cleanReply, chatJid) : null;
                 if (emotionMedia) {
                     const isVideo = /\.(mp4|gif)$/i.test(emotionMedia);
                     if (isVideo) {
-                        await wa.sendVideo(chatJid, emotionMedia, reply, { gifPlayback: true, quoted: msg });
+                        await wa.sendVideo(chatJid, emotionMedia, cleanReply, { gifPlayback: true, quoted: msg });
                     } else {
-                        await wa.sendImage(chatJid, emotionMedia, reply, { quoted: msg });
+                        await wa.sendImage(chatJid, emotionMedia, cleanReply, { quoted: msg });
                     }
                 } else {
-                    await wa.sendMessage(chatJid, reply, { quoted: msg });
+                    await wa.sendMessage(chatJid, cleanReply, { quoted: msg });
                 }
             } catch (gifError) {
                 log.error(`Emotion GIF evaluation/send failed, falling back to text: ${gifError.message}`);
                 try {
-                    await wa.sendMessage(chatJid, reply, { quoted: msg });
+                    await wa.sendMessage(chatJid, cleanReply, { quoted: msg });
                 } catch (sendErr) {
                     log.error(`Text fallback also failed: ${sendErr.message}`);
                 }
             }
 
-            appendChatLog(chatJid, 'Eva', reply);
+            appendChatLog(chatJid, 'Eva', cleanReply);
             log.system(`Reply sent to ${senderName}`);
+
 
         } catch (e) {
             log.error(`Error in sequential message queue: ${e.message}`);
             try {
-                await wa.sendMessage(chatJid, `[Eva-pre2]: ⚠️ *PIPELINE FAILURE!* Something went wrong in my neural link... D7 check my logs! 🥺`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *PIPELINE FAILURE!* Something went wrong in my neural link... D7 check my logs! 🥺`);
             } catch (sendErr) {
                 log.error(`Failed to send error notification to chat: ${sendErr.message}`);
             }
@@ -1026,11 +1050,11 @@ async function main() {
     console.log('  ██╔══╝  ╚██╗ ██╔╝██╔══██║');
     console.log('  ███████╗ ╚████╔╝ ██║  ██║');
     console.log('  ╚══════╝  ╚═══╝  ╚═╝  ╚═╝');
-    console.log('  Eva Assistant v1.0.0-pre2');
+    console.log('  Eva Assistant v1.0.0-pre3');
     console.log('  Baileys + LM Studio Native Vision');
     console.log('');
 
-    log.system('Starting Eva WhatsApp Assistant pre2...');
+    log.system('Starting Eva WhatsApp Assistant pre3...');
     log.system(`LM Studio endpoint: ${settings.LM_STUDIO_URL}`);
     log.system(`Monitored chats: ${settings.ALLOWED_CHATS.length} DMs, ${settings.GROUP_CHATS.length} groups`);
     log.system(`Triggers: ${settings.MENTION_TRIGGERS.join(', ')}`);
@@ -1041,7 +1065,7 @@ async function main() {
         const shutdownHandler = async (signal) => {
             log.system(`Received ${signal}. Sending shutdown alert...`);
             try {
-                await wa.sendMessage(settings.OWNER_JID, `[Eva-pre2]: 🛑 *SYSTEM OFFLINE!* I am shutting down or restarting... (Signal: ${signal}) 💤`);
+                await wa.sendMessage(settings.OWNER_JID, `[Eva-pre3]: 🛑 *SYSTEM OFFLINE!* I am shutting down or restarting... (Signal: ${signal}) 💤`);
             } catch (e) {
                 log.error(`Failed to send shutdown alert: ${e.message}`);
             }

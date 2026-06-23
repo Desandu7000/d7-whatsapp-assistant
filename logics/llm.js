@@ -5,7 +5,7 @@
  * 
  * Endpoint: http://127.0.0.1:1234/v1/chat/completions
  * 
- * PROMPT SYSTEM (v1.0.0-pre2):
+ * PROMPT SYSTEM (v1.0.0-pre3):
  *   Builds the user context dynamically, combining recent conversation 
  *   history, resolved names, and real-time profile lookup results.
  */
@@ -68,7 +68,7 @@ function detectUserGender(chatJid, contactName) {
 export async function generateReply(contactName, recentHistory, searchData = null, messageToCheck = '', isMedia = false, senderJid = '', chatJid = '', groupName = '', pushName = '', realTimeProfileResults = '', base64Image = null) {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
-        return '[Eva-pre2]: I am offline. LM Studio URL is missing.';
+        return '[Eva-pre3]: I am offline. LM Studio URL is missing.';
     }
 
     log.system(`Generating reply for: ${contactName} | Vision: ${base64Image ? 'YES' : 'NO'}`);
@@ -176,6 +176,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         userPrompt += `If the user explicitly asks you to search the web, if you need up-to-date information, live internet data, or if you don't know the answer, you MUST search the web. To search the web, your ENTIRE response must be exactly: [SEARCH: <your search query>]. Do not include any other text.\n\n`;
     }
 
+    userPrompt += `[IMAGE SEARCH]: If the user explicitly asks you to show, display, find, or search for a picture/image of something, you can trigger an image search by returning this exact tag in your response: [IMAGE_SEARCH: <your image search query>]. For example: [IMAGE_SEARCH: cute cat]. The system will automatically download and send that image to the user. You can also add some text response before or after the tag.\n\n`;
     userPrompt += `[AUTONOMOUS MEMORY]: If the user mentions an important personal fact, preference, or detail that you should remember for the future, you can silently save it to your long-term database by appending this exact tag at the very end of your response: [SAVE_MEMORY: key = value]. For example: [SAVE_MEMORY: User's Dog = Max].\n\n`;
     userPrompt += `Now, respond naturally to ${contactName}'s last message as Eva. Use ONLY English, German, or Russian, never Sinhala.\n\n`;
 
@@ -227,7 +228,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
         if (!content) {
             log.warn('Empty response from LM Studio');
-            return '[Eva-pre2]: ⚠️ _Systems are running, but my neural net returned a blank... check parameters!!_';
+            return '[Eva-pre3]: ⚠️ _Systems are running, but my neural net returned a blank... check parameters!!_';
         }
 
         // Strip internal <think> reasoning tags
@@ -239,7 +240,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         content = content.replace(/^\[?[Ee][Vv][Aa](?:-[a-zA-Z0-9]+)?\]?:\s*/g, '').trim();
 
         // Enforce canonical prefix
-        content = `[Eva-pre2]: ${content}`;
+        content = `[Eva-pre3]: ${content}`;
 
         log.ai(content.length > 100 ? content.slice(0, 100) + '...' : content);
         return content;
@@ -250,6 +251,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[Eva-pre2]: ⚠️ *NEURAL LINK SEVERED!* I cannot reach LM Studio. Check if the server is running. 🙄🎮';
+        return '[Eva-pre3]: ⚠️ *NEURAL LINK SEVERED!* I cannot reach LM Studio. Check if the server is running. 🙄🎮';
     }
 }

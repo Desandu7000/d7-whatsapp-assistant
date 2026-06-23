@@ -5,6 +5,9 @@ import settings from '../config/settings.js';
 import * as log from './logger.js';
 import puppeteer from 'puppeteer';
 import * as wa from './whatsapp.js';
+import fs from 'fs';
+import path from 'path';
+import google from 'googlethis';
 
 // Crawler User-Agents to bypass anti-bot blocks
 const CRAWLER_USER_AGENTS = [
@@ -426,3 +429,60 @@ export async function performWebSearch(query, chatJid = null) {
 
     return resultsText.trim();
 }
+
+/**
+ * Searches Google Images for a query, downloads the first successful image,
+ * and returns the local file path along with image metadata.
+ * 
+ * @param {string} query - Image search query
+ * @returns {Promise<{filepath: string, originUrl: string, title: string}|null>}
+ */
+export async function performImageSearchAndDownload(query) {
+    log.system(`[Image Search] Searching for image: "${query}"`);
+    try {
+        const images = await google.image(query, { safe: false });
+        if (!images || images.length === 0) {
+            log.warn(`[Image Search] No images found for query: "${query}"`);
+            return null;
+        }
+
+        for (let i = 0; i < Math.min(images.length, 5); i++) {
+            const img = images[i];
+            const imageUrl = img.url;
+            log.system(`[Image Search] Attempting to download image URL (${i+1}): ${imageUrl}`);
+            try {
+                const response = await axios.get(imageUrl, {
+                    responseType: 'arraybuffer',
+                    timeout: 8000,
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                    }
+                });
+
+                const contentType = response.headers['content-type'] || 'image/jpeg';
+                let ext = 'jpg';
+                if (contentType.includes('png')) ext = 'png';
+                else if (contentType.includes('gif')) ext = 'gif';
+                else if (contentType.includes('webp')) ext = 'webp';
+
+                const tempDir = path.resolve('./downloads');
+                fs.mkdirSync(tempDir, { recursive: true });
+                
+                const filename = `img_${Date.now()}.${ext}`;
+                const filepath = path.join(tempDir, filename);
+                
+                fs.writeFileSync(filepath, response.data);
+                log.system(`[Image Search] Image downloaded successfully to: ${filepath}`);
+                
+                return { filepath, originUrl: imageUrl, title: img.origin?.title || query };
+            } catch (dlErr) {
+                log.warn(`[Image Search] Failed to download image from ${imageUrl}: ${dlErr.message}. Trying next...`);
+            }
+        }
+        return null;
+    } catch (err) {
+        log.error(`[Image Search] Image search failed: ${err.message}`);
+        return null;
+    }
+}
+

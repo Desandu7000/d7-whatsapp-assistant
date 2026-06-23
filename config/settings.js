@@ -1,5 +1,5 @@
 /**
- * Configuration settings for the Eva WhatsApp AI Assistant v1.0.0-pre2
+ * Configuration settings for the Eva WhatsApp AI Assistant v1.0.0-pre3
  * 
  * MIGRATION NOTE: Contacts now use WhatsApp JIDs instead of display names.
  * Private chats:  <countrycode><number>@s.whatsapp.net  (e.g., 94771234567@s.whatsapp.net)
