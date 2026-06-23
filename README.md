@@ -143,4 +143,13 @@ This registers the processes in PM2:
 ---
 
 ## 🛡️ Security Policy
-Please refer to our [SECURITY.md](file:///d:/d7-whatsapp-assistant/SECURITY.md) file to report vulnerabilities securely and privately.
+Please refer to our [SECURITY.md](SECURITY.md) file to report vulnerabilities securely and privately.
+
+---
+
+## 📝 License
+**Proprietary / Closed Source.**
+
+Copyright (c) 2026 **Desandu Hettiarachchi (D7)**. All rights reserved.
+
+Unauthorized copying, modification, distribution, or use of this software is strictly prohibited. See [LICENSE](LICENSE) for full terms.
