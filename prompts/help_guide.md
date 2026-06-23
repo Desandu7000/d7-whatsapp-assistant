@@ -8,7 +8,7 @@ Heyy! Let's chat! Here is how you can use my AI brain and command me! 💅🏼�
 • *Summoning:* Mention *'Eva'* (or *'Evaa'*) anywhere in your message, OR simply reply directly to any of my messages to get a reply! 🫶🏼
 • *GIF Reactions:* I'll react to your messages with cute emotion GIFs based on our chat vibe! 🥰🔥
 • *Media Vision:* Send or quote any photo, screenshot, sticker, or GIF and mention my name, and I'll analyze it for you! 📸
-• *Image Search:* Ask me to search or send an image (e.g., *"send an image of a red rose"* or *"show a picture of Tokyo"*), and I'll automatically find it on the web and send it to you! 📷
+• *Image Search:* Ask me to search or send an image (e.g., *"Eva, send an image of a red rose"* or *"Eva, show a picture of Tokyo"*), and I'll automatically find it on the web and send it to you! 📷
 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

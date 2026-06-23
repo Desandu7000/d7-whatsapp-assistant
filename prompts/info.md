@@ -12,7 +12,7 @@ Heyy cutiee! Let me introduce myself, my awesome creator, and what's new in my l
 
 *🔥 LATEST UPDATES (pre3)*
 - *• 🤫 Smart Owner Mentions Cooldown:* Added a customizable cooldown (default 3 minutes) on the automatic "D7 is busy/away" mention auto-reply to prevent spamming chats.
-- *• 📷 Direct & Dynamic Image Search:* Can search the web and send images automatically when a user asks for it (e.g., *"send an image of..."*). Plus, searches and dynamically sends a visual reference image in parallel with normal web search results!
+- *• 📷 Direct & Dynamic Image Search:* Can search the web and send images automatically when summoned with an image request (e.g., *"Eva, send an image of a rose"*). Plus, searches and dynamically sends a visual reference image in parallel with normal web search results!
 - *• 🛡️ Anti-Self-Scrape Protection:* Fixed a bug where the bot would start downloading and analyzing its own emotion images when someone quoted them.
 
 

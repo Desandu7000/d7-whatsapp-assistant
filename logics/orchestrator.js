@@ -408,6 +408,8 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   }
 
   // Route: IMAGE_REQUEST
+  // Direct image search request: Downloads the image via Google Image crawler,
+  // sends it, and prompts the LLM to generate a natural response confirming it.
   if (intent.type === 'IMAGE_REQUEST') {
     const imageQuery = intent.payload;
     log.info(`[Router] User requested image search directly: ${imageQuery}`);
@@ -690,6 +692,8 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
 
       const subResults = await performWebSearch(subQuery, chatJid);
       
+      // Dynamically crawl Google Images for a visual reference to send alongside text search results.
+      // If found, it appends the [NO_EMOTION] flag to block the bot's standard GIF reactions.
       let searchImageMarker = '';
       try {
         const imgResult = await performImageSearchAndDownload(subQuery);

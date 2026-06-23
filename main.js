@@ -765,25 +765,11 @@ async function handleMessage(msg, sock) {
         }
     }
 
+    // ─── Trigger Check & Intent Parsing ───────────────────────────
     log.debug(`[Trigger Check] cleanQuotedJid: ${cleanQuotedJid} | cleanBotJid: ${cleanBotJid} | quotedText: "${quotedText ? quotedText.slice(0, 30) : 'null'}" | isReplyingToBot: ${isReplyingToBot}`);
 
-    const isImageRequest = (text) => {
-        let cleanText = text.toLowerCase().trim();
-        cleanText = cleanText.replace(/^(?:eva|evaa|eva\s+brown)\b[\s,]*([a-zA-Z])/i, '$1');
-        const patterns = [
-            /^(?:please\s+)?(?:send|show|find|get|display|upload)(?:\s+me)?\s+(?:an?\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i,
-            /^(?:please\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i
-        ];
-        for (const pattern of patterns) {
-            const match = cleanText.match(pattern);
-            if (match) return true;
-        }
-        return false;
-    };
-
-    const isMentioned = isReplyingToBot || 
-                        settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger)) ||
-                        isImageRequest(messageToCheck);
+    // The bot triggers on direct bot mention keyword or bot quote reply
+    const isMentioned = isReplyingToBot || settings.MENTION_TRIGGERS.some(trigger => isNicknameCalled(messageToCheck, trigger));
 
     if (!isMentioned) {
         log.debug(`No trigger in message from ${senderName}. Skipping.`);
@@ -901,6 +887,8 @@ async function handleMessage(msg, sock) {
                 return null;
             };
 
+            // Anti-Self-Scrape Protection: Check if quoted media was sent by the bot itself.
+            // If the bot quotes its own image/GIF replies, prevent it from running media analysis on them.
             const isQuotedMedia = isMediaObject(quotedMsg) && (cleanQuotedJid !== cleanBotJid);
             
             if (mediaType === '[Photo]' || mediaType === '[Sticker]' || mediaType === '[Video]' || isQuotedMedia) {
@@ -986,6 +974,8 @@ async function handleMessage(msg, sock) {
 
             const reply = await routeMessage(msg, chatJid, senderName, augmentedContent, isOwner, isMod, isGroup, mentionedJids, base64Image);
 
+            // Auto-Emotion Suppression: If a web/search image is sent, the orchestrator appends
+            // [NO_EMOTION] to the reply. We parse/strip it here to bypass the bot's own emotion GIF reactions.
             let cleanReply = reply;
             let sendEmotion = true;
             if (cleanReply.includes('[NO_EMOTION]')) {
