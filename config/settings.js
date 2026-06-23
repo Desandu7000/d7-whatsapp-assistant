@@ -23,7 +23,7 @@ export default {
 
     // ─── Owner Configuration ──────────────────────────────────────────
     // The owner's primary WhatsApp JID (used to receive /contact alerts)
-    OWNER_JID: '94777978731@s.whatsapp.net',
+    OWNER_JID: 'YOUR_PHONE_NUMBER@s.whatsapp.net', // Replace with your primary JID locally
 
     // Any secondary JIDs or @lid identifiers that the owner uses
     OWNER_ALIASES: ['122063490650342@lid'],

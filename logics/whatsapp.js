@@ -316,7 +316,7 @@ export function getSenderJid(msg) {
     const parts = rawJid.split('@');
     if (parts.length !== 2) return rawJid;
 
-    // Strip device ID (e.g., 94777978731:35 -> 94777978731)
+    // Strip device ID (e.g., 94771234567:35 -> 94771234567)
     const number = parts[0].split(':')[0];
 
     // Normalize legacy WhatsApp domain (@c.us -> @s.whatsapp.net)

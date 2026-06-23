@@ -94,7 +94,7 @@ npm install
 
 ### 2. Configure Settings
 Open `config/settings.js` and update your primary configurations:
-* **`OWNER_JID`**: Your primary WhatsApp ID (e.g., `94777978731@s.whatsapp.net`).
+* **`OWNER_JID`**: Your primary WhatsApp ID (e.g., `your-number@s.whatsapp.net`).
 * **`LM_STUDIO_URL`**: Your local completions endpoint (defaults to `http://127.0.0.1:1234/v1/chat/completions`).
 * **`OWNER_MENTION_COOLDOWN`**: Delay in seconds between "busy/away" mention responses (default: `180`).
 
