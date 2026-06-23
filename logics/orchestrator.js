@@ -689,7 +689,21 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       }
 
       const subResults = await performWebSearch(subQuery, chatJid);
+      
+      let searchImageMarker = '';
+      try {
+        const imgResult = await performImageSearchAndDownload(subQuery);
+        if (imgResult) {
+          await wa.sendImage(chatJid, imgResult.filepath, `📷 *Visual Reference for:* "${subQuery}"\nSource: ${imgResult.originUrl}`);
+          searchImageMarker = ' [NO_EMOTION]';
+          try { fs.unlinkSync(imgResult.filepath); } catch (_) {}
+        }
+      } catch (imgErr) {
+        log.error(`Failed to fetch dynamic search image: ${imgErr.message}`);
+      }
+
       rawReply = await generateReply(senderName, enrichedHistory, subResults, displayContent, isMediaMsg, senderJid, chatJid, groupName, pushName, realTimeProfileResults, base64Image);
+      rawReply += searchImageMarker;
     }
   }
 
@@ -723,6 +737,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
           if (!rawReply || rawReply === '[Eva-pre3]:') {
              rawReply = `[Eva-pre3]: I sent the image of *${imageQuery}* above! Slayy! 💅🏼✨`;
           }
+          rawReply += ' [NO_EMOTION]';
         } catch (sendImgErr) {
           log.error(`Failed to send searched image: ${sendImgErr.message}`);
           rawReply = `[Eva-pre3]: I found an image for "${imageQuery}" but failed to send it. 🥺`;
