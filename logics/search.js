@@ -459,7 +459,17 @@ export async function performImageSearchAndDownload(query) {
                     }
                 });
 
-                const contentType = response.headers['content-type'] || 'image/jpeg';
+                const contentType = response.headers['content-type'] || '';
+                if (!contentType.startsWith('image/') || contentType.includes('svg')) {
+                    log.warn(`[Image Search] Skipped URL because Content-Type is invalid or unsupported: ${contentType}`);
+                    continue;
+                }
+
+                if (!response.data || response.data.byteLength < 500) {
+                    log.warn(`[Image Search] Skipped URL because downloaded data is empty or too small (${response.data ? response.data.byteLength : 0} bytes)`);
+                    continue;
+                }
+
                 let ext = 'jpg';
                 if (contentType.includes('png')) ext = 'png';
                 else if (contentType.includes('gif')) ext = 'gif';

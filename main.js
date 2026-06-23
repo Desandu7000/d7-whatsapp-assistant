@@ -105,13 +105,13 @@ function getBufferAsHistory(chatJid) {
 async function extractVideoFrame(videoBuffer, msgId) {
     const tempVideoPath = path.resolve(`./downloads/temp_vid_${msgId}.mp4`);
     const tempFramePath = path.resolve(`./downloads/temp_frame_${msgId}.jpg`);
-    
+
     // Ensure downloads dir exists
     fs.mkdirSync(path.resolve('./downloads'), { recursive: true });
-    
+
     // Write buffer to temp file
     fs.writeFileSync(tempVideoPath, videoBuffer);
-    
+
     try {
         const result = spawnSync(ffmpegPath, [
             '-y',
@@ -121,7 +121,7 @@ async function extractVideoFrame(videoBuffer, msgId) {
             '-f', 'image2',
             tempFramePath
         ], { windowsHide: true });
-        
+
         if (fs.existsSync(tempFramePath)) {
             const frameBuffer = fs.readFileSync(tempFramePath);
             return frameBuffer;
@@ -134,8 +134,8 @@ async function extractVideoFrame(videoBuffer, msgId) {
         return null;
     } finally {
         // Clean up temp files
-        try { if (fs.existsSync(tempVideoPath)) fs.unlinkSync(tempVideoPath); } catch (_) {}
-        try { if (fs.existsSync(tempFramePath)) fs.unlinkSync(tempFramePath); } catch (_) {}
+        try { if (fs.existsSync(tempVideoPath)) fs.unlinkSync(tempVideoPath); } catch (_) { }
+        try { if (fs.existsSync(tempFramePath)) fs.unlinkSync(tempFramePath); } catch (_) { }
     }
 }
 
@@ -212,7 +212,7 @@ async function handleMessage(msg, sock) {
     if (secondsTimestamp > 0) {
         const now = Math.floor(Date.now() / 1000);
         const age = now - secondsTimestamp;
-        if (age > 60) { // Ignore messages older than 60 seconds (1 minute)
+        if (age > 300) { // Ignore messages older than 300 seconds (5 minutes)
             log.debug(`Skipped offline catch-up message (age: ${age}s)`);
             return;
         }
@@ -278,7 +278,7 @@ async function handleMessage(msg, sock) {
     if (isGroup) {
         const groupName = await wa.getGroupName(chatJid);
         cacheJidName(chatJid, groupName);
-        wa.syncGroupParticipants(chatJid).catch(() => {});
+        wa.syncGroupParticipants(chatJid).catch(() => { });
     }
 
     // Extract media and quoted text
@@ -472,7 +472,7 @@ async function handleMessage(msg, sock) {
 
         const ownerMessage = `🚨 *DIRECT CONTACT ALERT* 🚨\nFrom: ${senderName}\nChat: ${chatContext}\n\n*Message:*\n${contactMsg}`;
         const sentAlert = await wa.sendMessage(settings.OWNER_JID, ownerMessage);
-        
+
         if (sentAlert && sentAlert.key && sentAlert.key.id) {
             const mappings = loadAlertMappings();
             mappings[sentAlert.key.id] = {
@@ -712,13 +712,13 @@ async function handleMessage(msg, sock) {
     const quotedSenderJid = wa.getQuotedSenderJid(msg);
     const cleanQuotedJid = cleanJid(quotedSenderJid);
     const cleanBotJid = cleanJid(wa.getBotJid());
-    
+
     const isReplyingToBot = cleanQuotedJid && (
         cleanQuotedJid === cleanBotJid ||
         cleanQuotedJid === cleanJid(settings.OWNER_JID) ||
         (settings.OWNER_ALIASES && settings.OWNER_ALIASES.some(alias => cleanJid(alias) === cleanQuotedJid))
     ) && quotedText && quotedText.includes('[Eva-');
-    
+
     const isReplyingToOwner = cleanQuotedJid && (
         cleanQuotedJid === cleanJid(settings.OWNER_JID) ||
         (settings.OWNER_ALIASES && settings.OWNER_ALIASES.some(alias => cleanJid(alias) === cleanQuotedJid))
@@ -740,7 +740,7 @@ async function handleMessage(msg, sock) {
         const now = Date.now();
         const lastSent = lastBusyReplyTime.get(chatJid) || 0;
         const cooldownMs = (settings.OWNER_MENTION_COOLDOWN || 180) * 1000;
-        
+
         if (now - lastSent < cooldownMs) {
             log.system(`Owner nickname mentioned by ${senderName} in chat ${chatJid}, but cooldown is active (${Math.ceil((cooldownMs - (now - lastSent)) / 1000)}s remaining). Skipping busy reply.`);
         } else {
@@ -832,10 +832,10 @@ async function handleMessage(msg, sock) {
 
             let augmentedContent = displayContent;
             let base64Image = null;
-            
+
             const ctx = wa.getContextInfo(msg);
             const quotedMsg = ctx?.quotedMessage;
-            
+
             const isMediaObject = (obj) => {
                 if (!obj) return false;
                 if (obj.imageMessage || obj.stickerMessage || obj.videoMessage) return true;
@@ -890,23 +890,23 @@ async function handleMessage(msg, sock) {
             // Anti-Self-Scrape Protection: Check if quoted media was sent by the bot itself.
             // If the bot quotes its own image/GIF replies, prevent it from running media analysis on them.
             const isQuotedMedia = isMediaObject(quotedMsg) && (cleanQuotedJid !== cleanBotJid);
-            
+
             if (mediaType === '[Photo]' || mediaType === '[Sticker]' || mediaType === '[Video]' || isQuotedMedia) {
                 const quotedVideo = isQuotedMedia && hasVideo(quotedMsg);
                 const quotedGif = isQuotedMedia && isGif(quotedMsg);
                 const quotedSticker = isQuotedMedia && hasSticker(quotedMsg);
-                
+
                 const isVideo = mediaType === '[Video]' || quotedVideo;
                 const isSticker = mediaType === '[Sticker]' || quotedSticker;
                 const isActualGif = (mediaType === '[Video]' && (msg.message?.videoMessage?.gifPlayback || msg.message?.ephemeralMessage?.message?.videoMessage?.gifPlayback)) || quotedGif;
-                
+
                 let label = 'IMAGE';
                 if (isSticker) label = 'STICKER';
                 else if (isActualGif) label = 'GIF';
                 else if (isVideo) label = 'VIDEO PREVIEW';
-                
+
                 await wa.sendMessage(chatJid, `[Eva-pre3]: 👁️ *ANALYZING ${label}...* Give me a second to look at this! 💅🏼`);
-                
+
                 try {
                     if (isVideo) {
                         const targetMsgObj = isQuotedMedia ? quotedMsg : msg.message;
@@ -947,7 +947,7 @@ async function handleMessage(msg, sock) {
                             {},
                             {
                                 logger: pino({ level: 'silent' }),
-                                  reuploadRequest: sock.updateMediaMessage
+                                reuploadRequest: sock.updateMediaMessage
                             }
                         );
                         if (buffer) {
