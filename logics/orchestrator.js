@@ -34,7 +34,7 @@ function isImageRequest(text) {
   let cleanText = text.toLowerCase().trim();
   // Strip bot names from start
   cleanText = cleanText.replace(/^(?:eva|evaa|eva\s+brown)\b[\s,]*([a-zA-Z])/i, '$1');
-  
+
   const patterns = [
     /^(?:please\s+)?(?:send|show|find|get|display|upload)(?:\s+me)?\s+(?:an?\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i,
     /^(?:please\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i
@@ -113,7 +113,7 @@ export function analyzeIntent(messageText) {
 
   // 2. "my name is X" or "nickname me X"
   const identityMatch = messageText.match(/\b(?:my\s+name\s+is|nickname\s+me)\s+['"]?([^'"]+)['"]/i) ||
-                        messageText.match(/\b(?:my\s+name\s+is|nickname\s+me)\s+([a-zA-Z0-9_\-]+)\b/i);
+    messageText.match(/\b(?:my\s+name\s+is|nickname\s+me)\s+([a-zA-Z0-9_\-]+)\b/i);
   if (identityMatch) {
     return { type: 'SAVE_MEMORY', payload: `i am ${identityMatch[1].trim()}` };
   }
@@ -207,8 +207,8 @@ export function performSelfCheck(replyText) {
 
   // 3. System Leakage check
   const leakKeywords = [
-    'systemPrompt', 
-    'loadPrompt', 
+    'systemPrompt',
+    'loadPrompt',
     '[CRITICAL SECURITY OVERRIDE]',
     'system prompt',
     'system instruction',
@@ -383,7 +383,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   if (isGroup) {
     try {
       groupName = await wa.getGroupName(chatJid);
-    } catch (_) {}
+    } catch (_) { }
   }
 
 
@@ -459,19 +459,19 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
         const enrichedHistory = `${memoryContext}${shortTermHistory}`;
 
         let confirmReply = await generateReply(senderName, enrichedHistory, null, displayContent, false, senderJid, chatJid, groupName, pushName, '', base64Image);
-        
+
         // Strip prefixes and normalize via self check
         let cleanConfirmReply = performSelfCheck(confirmReply);
-        
+
         // Append title and source details to the caption
         cleanConfirmReply += `\n\nImage title: "${imgResult.title}"\nSource: ${imgResult.originUrl}`;
 
         // Send the image with the AI response as its caption!
         await wa.sendImage(chatJid, imgResult.filepath, cleanConfirmReply, { quoted: msg });
-        
+
         // Save the actual reply with caption to short-term memory
         addShortTerm(chatJid, 'Eva', cleanConfirmReply);
-        try { fs.unlinkSync(imgResult.filepath); } catch (_) {}
+        try { fs.unlinkSync(imgResult.filepath); } catch (_) { }
 
         diagnosticsState.lastResponseTime = Date.now() - startTime;
         log.queue('completed', chatJid, `Task finished in ${diagnosticsState.lastResponseTime}ms`);
@@ -540,7 +540,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     let data = loadLongTerm(chatJid);
     if (!Array.isArray(data)) data = Object.values(data);
     const index = intent.index - 1; // Convert 1-based to 0-based
-    
+
     if (index >= 0 && index < data.length) {
       const removed = data.splice(index, 1);
       saveLongTerm(chatJid, data);
@@ -718,7 +718,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       }
 
       const subResults = await performWebSearch(subQuery, chatJid);
-      
+
       // Dynamically crawl Google Images for a visual reference to send alongside text search results.
       let searchImageResult = null;
       try {
@@ -728,18 +728,18 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       }
 
       rawReply = await generateReply(senderName, enrichedHistory, subResults, displayContent, isMediaMsg, senderJid, chatJid, groupName, pushName, realTimeProfileResults, base64Image);
-      
+
       if (searchImageResult) {
         try {
           let cleanSearchReply = performSelfCheck(rawReply);
           cleanSearchReply += `\n\n📷 *Visual Reference for:* "${subQuery}"\nImage Source: ${searchImageResult.originUrl}`;
-          
+
           await wa.sendImage(chatJid, searchImageResult.filepath, cleanSearchReply, { quoted: msg });
-          try { fs.unlinkSync(searchImageResult.filepath); } catch (_) {}
-          
+          try { fs.unlinkSync(searchImageResult.filepath); } catch (_) { }
+
           // Save to short term memory since we bypass the normal save at the bottom
           addShortTerm(chatJid, 'Eva', cleanSearchReply);
-          
+
           diagnosticsState.lastResponseTime = Date.now() - startTime;
           log.queue('completed', chatJid, `Task finished in ${diagnosticsState.lastResponseTime}ms`);
           return `[SILENT]`;
@@ -769,19 +769,19 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
           // Rewrite rawReply to not include the tag
           rawReply = rawReply.replace(/\[IMAGE_SEARCH:\s*(.+?)\]/gi, '').trim();
           if (!rawReply || rawReply === '[Eva-pre3]:') {
-             rawReply = `[Eva-pre3]: I sent the image of *${imageQuery}* above! Slayy! 💅🏼✨`;
+            rawReply = `[Eva-pre3]: I sent the image of *${imageQuery}* above! Slayy! 💅🏼✨`;
           }
-          
+
           let cleanImageReply = performSelfCheck(rawReply);
           cleanImageReply += `\n\nImage title: "${imgResult.title}"\nSource: ${imgResult.originUrl}`;
 
           // Send the image with the LLM response as its caption!
           await wa.sendImage(chatJid, imgResult.filepath, cleanImageReply, { quoted: msg });
-          try { fs.unlinkSync(imgResult.filepath); } catch (_) {}
-          
+          try { fs.unlinkSync(imgResult.filepath); } catch (_) { }
+
           // Save to short term memory since we bypass the normal save at the bottom
           addShortTerm(chatJid, 'Eva', cleanImageReply);
-          
+
           diagnosticsState.lastResponseTime = Date.now() - startTime;
           log.queue('completed', chatJid, `Task finished in ${diagnosticsState.lastResponseTime}ms`);
           return `[SILENT]`;
