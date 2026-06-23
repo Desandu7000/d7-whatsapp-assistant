@@ -885,7 +885,7 @@ async function handleMessage(msg, sock) {
                 return null;
             };
 
-            const isQuotedMedia = isMediaObject(quotedMsg);
+            const isQuotedMedia = isMediaObject(quotedMsg) && (cleanQuotedJid !== cleanBotJid);
             
             if (mediaType === '[Photo]' || mediaType === '[Sticker]' || mediaType === '[Video]' || isQuotedMedia) {
                 const quotedVideo = isQuotedMedia && hasVideo(quotedMsg);
