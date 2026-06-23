@@ -62,6 +62,7 @@ export default {
     // ─── Reply Behavior ───────────────────────────────────────────────
     MESSAGE_BUFFER_SIZE: 7,      // Recent messages kept in-memory per chat
     FIREWALL_LIMIT: 7,           // Maximum concurrent active pipeline requests per chat
+    OWNER_MENTION_COOLDOWN: 180, // Cooldown in seconds for "busy/away" mention responses
 
     // ─── Tor Configuration ────────────────────────────────────────────
     TOR_ENABLED: true,

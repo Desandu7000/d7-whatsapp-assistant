@@ -86,8 +86,8 @@ const cooldowns = new Map();
 // Tracks recent message counts per chat to determine activity levels
 const activityCache = new Map();
 
-const BASE_COOLDOWN_MS = 10 * 1000; // 10 secs
-const ACTIVE_COOLDOWN_MS = 30 * 1000; // 30 secs
+const BASE_COOLDOWN_MS = 25 * 1000; // 25 secs
+const ACTIVE_COOLDOWN_MS = 45 * 1000; // 45 secs
 
 function updateActivity(chatJid) {
     const now = Date.now();

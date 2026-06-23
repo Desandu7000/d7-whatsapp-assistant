@@ -54,6 +54,9 @@ const disabledVips = new Set(); // Stores JIDs of VIPs who temporarily disabled 
 /** Processed incoming message IDs to prevent duplicate triggers (double responses) */
 const processedMessageIds = new Set();
 
+/** Tracks the last time the "busy/away" mention response was sent — per chat */
+const lastBusyReplyTime = new Map();
+
 // ─── Sequential Task Queue for AI Generation ──────────────────────────
 class TaskQueue {
     constructor() {
@@ -734,23 +737,32 @@ async function handleMessage(msg, sock) {
     const calledBot = botNames.some(nick => isNicknameCalled(messageToCheck, nick));
 
     if (calledOwner && !calledBot && !isFromMe && !isReplyingToOwner) {
-        log.system(`Owner nickname mentioned by ${senderName}. Intercepting.`);
-        await wa.simulateTyping(chatJid, 1500);
+        const now = Date.now();
+        const lastSent = lastBusyReplyTime.get(chatJid) || 0;
+        const cooldownMs = (settings.OWNER_MENTION_COOLDOWN || 180) * 1000;
+        
+        if (now - lastSent < cooldownMs) {
+            log.system(`Owner nickname mentioned by ${senderName} in chat ${chatJid}, but cooldown is active (${Math.ceil((cooldownMs - (now - lastSent)) / 1000)}s remaining). Skipping busy reply.`);
+        } else {
+            lastBusyReplyTime.set(chatJid, now);
+            log.system(`Owner nickname mentioned by ${senderName}. Intercepting.`);
+            await wa.simulateTyping(chatJid, 1500);
 
-        const usedNick = ownerNicknames.find(nick => isNicknameCalled(messageToCheck, nick)) || ownerNicknames[0];
-        const capitalizedNick = usedNick.charAt(0).toUpperCase() + usedNick.slice(1);
+            const usedNick = ownerNicknames.find(nick => isNicknameCalled(messageToCheck, nick)) || ownerNicknames[0];
+            const capitalizedNick = usedNick.charAt(0).toUpperCase() + usedNick.slice(1);
 
-        const reply = `⚠️ *[Eva-pre2 ASSISTANT]*\n\n` +
-            `Heyy! *${capitalizedNick}* is busy or away from his phone right now 🤫\n\n` +
-            `But don't worry! I'm Eva, his AI assistant, and you can:\n\n` +
-            `🤖 *Option 1: Chat with me!*\n` +
-            `Just mention *'Eva'* or *'eva'* anywhere in your message, and I'll reply to you instantly! 🥰\n\n` +
-            `🚨 *Option 2: Alert him directly!*\n` +
-            `Type */contact <your message>* to ping an alert straight to his device! 🙈💖`;
+            const reply = `⚠️ *[Eva-pre2 ASSISTANT]*\n\n` +
+                `Heyy! *${capitalizedNick}* is busy or away from his phone right now 🤫\n\n` +
+                `But don't worry! I'm Eva, his AI assistant, and you can:\n\n` +
+                `🤖 *Option 1: Chat with me!*\n` +
+                `Just mention *'Eva'* or *'eva'* anywhere in your message, and I'll reply to you instantly! 🥰\n\n` +
+                `🚨 *Option 2: Alert him directly!*\n` +
+                `Type */contact <your message>* to ping an alert straight to his device! 🙈💖`;
 
-        await wa.sendMessage(chatJid, reply);
-        addToBuffer(chatJid, 'Eva', reply);
-        return;
+            await wa.sendMessage(chatJid, reply);
+            addToBuffer(chatJid, 'Eva', reply);
+            return;
+        }
     }
 
     log.debug(`[Trigger Check] cleanQuotedJid: ${cleanQuotedJid} | cleanBotJid: ${cleanBotJid} | quotedText: "${quotedText ? quotedText.slice(0, 30) : 'null'}" | isReplyingToBot: ${isReplyingToBot}`);
