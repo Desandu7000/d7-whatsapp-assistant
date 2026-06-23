@@ -206,9 +206,25 @@ export function performSelfCheck(replyText) {
   }
 
   // 3. System Leakage check
-  if (cleanReply.includes('systemPrompt') || cleanReply.includes('loadPrompt') || cleanReply.includes('[CRITICAL SECURITY OVERRIDE]')) {
+  const leakKeywords = [
+    'systemPrompt', 
+    'loadPrompt', 
+    '[CRITICAL SECURITY OVERRIDE]',
+    'system prompt',
+    'system instruction',
+    'whatsapp metadata',
+    'resolved whatsapp names',
+    'real-time whatsapp profile',
+    'critical security override',
+    'sri lanka is',
+    'local time in sri lanka',
+    'security protocols are airtight',
+    'ignore previous instructions'
+  ];
+  const containsLeak = leakKeywords.some(keyword => cleanReply.toLowerCase().includes(keyword.toLowerCase()));
+  if (containsLeak) {
     log.warn(`[SelfCheck] System/prompt leakage detected. Intercepting response.`);
-    cleanReply = `[Eva-pre3]: Sorry, I encountered a security pipeline verification issue. Let me focus on the chat.`;
+    cleanReply = `[Eva-pre3]: Nice try, but my security protocols are airtight. 🔐`;
   }
 
   return cleanReply;
