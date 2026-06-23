@@ -423,9 +423,6 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const imgResult = await performImageSearchAndDownload(imageQuery);
     if (imgResult) {
       try {
-        await wa.sendImage(chatJid, imgResult.filepath, `Here is the image of *${imageQuery}* I found: "${imgResult.title}"\nSource: ${imgResult.originUrl}`);
-        try { fs.unlinkSync(imgResult.filepath); } catch (_) {}
-
         // Add to buffer so memory knows we fulfilled the image request
         addShortTerm(chatJid, senderName, messageText);
         addShortTerm(chatJid, 'Eva', `[Sent image of ${imageQuery} to chat]`);
@@ -446,15 +443,29 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
         const enrichedHistory = `${memoryContext}${shortTermHistory}`;
 
         let confirmReply = await generateReply(senderName, enrichedHistory, null, displayContent, false, senderJid, chatJid, groupName, pushName, '', base64Image);
+        
+        // Strip prefixes and normalize via self check
+        let cleanConfirmReply = performSelfCheck(confirmReply);
+        
+        // Append title and source details to the caption
+        cleanConfirmReply += `\n\nImage title: "${imgResult.title}"\nSource: ${imgResult.originUrl}`;
+
+        // Send the image with the AI response as its caption!
+        await wa.sendImage(chatJid, imgResult.filepath, cleanConfirmReply, { quoted: msg });
+        
+        // Save the actual reply with caption to short-term memory
+        addShortTerm(chatJid, 'Eva', cleanConfirmReply);
+        try { fs.unlinkSync(imgResult.filepath); } catch (_) {}
+
         diagnosticsState.lastResponseTime = Date.now() - startTime;
         log.queue('completed', chatJid, `Task finished in ${diagnosticsState.lastResponseTime}ms`);
-        return confirmReply + ' [NO_EMOTION]';
+        return `[SILENT]`;
       } catch (sendImgErr) {
         log.error(`Failed to send searched image: ${sendImgErr.message}`);
-        return `[Eva-pre3]: I found an image for "${imageQuery}" but failed to send it. 🥺 [NO_EMOTION]`;
+        return `[Eva-pre3]: I found an image for "${imageQuery}" but failed to send it. 🥺`;
       }
     } else {
-      return `[Eva-pre3]: Sorry, I couldn't find any images of "${imageQuery}" on the web. 🥺 [NO_EMOTION]`;
+      return `[Eva-pre3]: Sorry, I couldn't find any images of "${imageQuery}" on the web. 🥺`;
     }
   }
 
@@ -693,21 +704,33 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       const subResults = await performWebSearch(subQuery, chatJid);
       
       // Dynamically crawl Google Images for a visual reference to send alongside text search results.
-      // If found, it appends the [NO_EMOTION] flag to block the bot's standard GIF reactions.
-      let searchImageMarker = '';
+      let searchImageResult = null;
       try {
-        const imgResult = await performImageSearchAndDownload(subQuery);
-        if (imgResult) {
-          await wa.sendImage(chatJid, imgResult.filepath, `📷 *Visual Reference for:* "${subQuery}"\nSource: ${imgResult.originUrl}`);
-          searchImageMarker = ' [NO_EMOTION]';
-          try { fs.unlinkSync(imgResult.filepath); } catch (_) {}
-        }
+        searchImageResult = await performImageSearchAndDownload(subQuery);
       } catch (imgErr) {
         log.error(`Failed to fetch dynamic search image: ${imgErr.message}`);
       }
 
       rawReply = await generateReply(senderName, enrichedHistory, subResults, displayContent, isMediaMsg, senderJid, chatJid, groupName, pushName, realTimeProfileResults, base64Image);
-      rawReply += searchImageMarker;
+      
+      if (searchImageResult) {
+        try {
+          let cleanSearchReply = performSelfCheck(rawReply);
+          cleanSearchReply += `\n\n📷 *Visual Reference for:* "${subQuery}"\nImage Source: ${searchImageResult.originUrl}`;
+          
+          await wa.sendImage(chatJid, searchImageResult.filepath, cleanSearchReply, { quoted: msg });
+          try { fs.unlinkSync(searchImageResult.filepath); } catch (_) {}
+          
+          // Save to short term memory since we bypass the normal save at the bottom
+          addShortTerm(chatJid, 'Eva', cleanSearchReply);
+          
+          diagnosticsState.lastResponseTime = Date.now() - startTime;
+          log.queue('completed', chatJid, `Task finished in ${diagnosticsState.lastResponseTime}ms`);
+          return `[SILENT]`;
+        } catch (sendSearchImgErr) {
+          log.error(`Failed to send search image reference: ${sendSearchImgErr.message}`);
+        }
+      }
     }
   }
 
@@ -727,21 +750,25 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       const imgResult = await performImageSearchAndDownload(imageQuery);
       if (imgResult) {
         try {
-          await wa.sendImage(chatJid, imgResult.filepath, `Here is the image of *${imageQuery}* I found: "${imgResult.title}"\nSource: ${imgResult.originUrl}`);
-          
-          // Clean up temp file
-          try {
-            fs.unlinkSync(imgResult.filepath);
-          } catch (cleanupErr) {
-            log.error(`Failed to delete temp image file: ${cleanupErr.message}`);
-          }
-          
           // Rewrite rawReply to not include the tag
           rawReply = rawReply.replace(/\[IMAGE_SEARCH:\s*(.+?)\]/gi, '').trim();
           if (!rawReply || rawReply === '[Eva-pre3]:') {
              rawReply = `[Eva-pre3]: I sent the image of *${imageQuery}* above! Slayy! 💅🏼✨`;
           }
-          rawReply += ' [NO_EMOTION]';
+          
+          let cleanImageReply = performSelfCheck(rawReply);
+          cleanImageReply += `\n\nImage title: "${imgResult.title}"\nSource: ${imgResult.originUrl}`;
+
+          // Send the image with the LLM response as its caption!
+          await wa.sendImage(chatJid, imgResult.filepath, cleanImageReply, { quoted: msg });
+          try { fs.unlinkSync(imgResult.filepath); } catch (_) {}
+          
+          // Save to short term memory since we bypass the normal save at the bottom
+          addShortTerm(chatJid, 'Eva', cleanImageReply);
+          
+          diagnosticsState.lastResponseTime = Date.now() - startTime;
+          log.queue('completed', chatJid, `Task finished in ${diagnosticsState.lastResponseTime}ms`);
+          return `[SILENT]`;
         } catch (sendImgErr) {
           log.error(`Failed to send searched image: ${sendImgErr.message}`);
           rawReply = `[Eva-pre3]: I found an image for "${imageQuery}" but failed to send it. 🥺`;

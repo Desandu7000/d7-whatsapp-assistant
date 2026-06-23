@@ -983,6 +983,12 @@ async function handleMessage(msg, sock) {
                 cleanReply = cleanReply.replace('[NO_EMOTION]', '').trim();
             }
 
+            if (cleanReply === '[SILENT]') {
+                appendChatLog(chatJid, 'Eva', '[Sent image with caption to chat]');
+                log.system(`Reply sent to ${senderName} (Silent Image Caption response)`);
+                return;
+            }
+
             try {
                 const emotionMedia = sendEmotion ? emotions.evaluateMessage(messageToCheck, cleanReply, chatJid) : null;
                 if (emotionMedia) {
