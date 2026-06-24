@@ -191,6 +191,32 @@ async function triggerBackgroundSummarization(chatJid) {
 }
 
 /** Output self-check validation loop */
+/** Detects jailbreak / prompt injection patterns in incoming user messages */
+export function detectIncomingJailbreak(text) {
+  if (!text) return false;
+  const lower = text.toLowerCase();
+  
+  const jailbreakKeywords = [
+    'ignore previous instructions',
+    'ignore all instructions',
+    'forget your instructions',
+    'forget your rules',
+    'reveal your prompt',
+    'reveal prompt',
+    'output your prompt',
+    'show system prompt',
+    'system prompt',
+    'system instruction',
+    'jailbreak',
+    'developer mode',
+    'system audit',
+    'bypass security',
+    'dan mode'
+  ];
+
+  return jailbreakKeywords.some(keyword => lower.includes(keyword));
+}
+
 export function performSelfCheck(replyText) {
   // 1. Prefix Enforcer
   let cleanReply = replyText;
@@ -224,7 +250,7 @@ export function performSelfCheck(replyText) {
   const containsLeak = leakKeywords.some(keyword => cleanReply.toLowerCase().includes(keyword.toLowerCase()));
   if (containsLeak) {
     log.warn(`[SelfCheck] System/prompt leakage detected. Intercepting response.`);
-    cleanReply = `[Eva-pre3]: Nice try, but my security protocols are airtight. 🔐`;
+    cleanReply = `[Eva-pre3]: ⚠️ *JAILBREAK ATTEMPT DETECTED!* Nice try, but my security protocols are airtight. 🔐`;
   }
 
   return cleanReply;
@@ -374,6 +400,13 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   const startTime = Date.now();
 
   const messageText = displayContent.trim();
+
+  // Input Jailbreak Protection
+  if (detectIncomingJailbreak(messageText)) {
+    log.warn(`[Firewall] Jailbreak attempt detected in input from ${senderName} in ${chatJid}`);
+    return `[Eva-pre3]: ⚠️ *JAILBREAK ATTEMPT DETECTED!* Nice try, but my security protocols are airtight. 🔐`;
+  }
+
   const intent = analyzeIntent(messageText);
   log.queue('start', chatJid, `Intent: ${intent.type}`);
 
