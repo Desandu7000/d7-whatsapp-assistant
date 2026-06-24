@@ -706,7 +706,8 @@ async function handleMessage(msg, sock) {
         if (!jid) return null;
         const parts = jid.split('@');
         if (parts.length !== 2) return jid;
-        return parts[0].split(':')[0] + '@' + parts[1];
+        const domain = parts[1] === 'c.us' ? 's.whatsapp.net' : parts[1];
+        return parts[0].split(':')[0] + '@' + domain;
     };
 
     const quotedSenderJid = wa.getQuotedSenderJid(msg);
