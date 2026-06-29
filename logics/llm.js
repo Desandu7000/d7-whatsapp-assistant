@@ -30,17 +30,17 @@ function detectUserGender(chatJid, contactName) {
         if (!facts || facts.length === 0) return null;
 
         const nameLower = contactName.toLowerCase();
-        
+
         for (const fact of facts) {
             const factLower = fact.toLowerCase();
             if (factLower.includes('eva')) continue; // Skip facts about Eva herself
 
             // Check if fact refers to the user specifically
-            const refersToUser = factLower.includes(nameLower) || 
-                                 factLower.startsWith('user') || 
-                                 factLower.startsWith('my gender') || 
-                                 factLower.startsWith('gender');
-            
+            const refersToUser = factLower.includes(nameLower) ||
+                factLower.startsWith('user') ||
+                factLower.startsWith('my gender') ||
+                factLower.startsWith('gender');
+
             if (refersToUser) {
                 // Check male pattern
                 if (/(?:gender\s*(?:is|:|=)\s*male)|(?:\b(?:i am|i'm|user is|is a|is)\s+(?:guy|boy|man|male)\b)/i.test(factLower)) {
@@ -81,7 +81,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
     // Build user prompt with memory context and metadata
     let userPrompt = `[SYSTEM CLOCK: The current local time in Sri Lanka is ${timeString} on ${dateString}. Do NOT search the web for the current time or date.]\n\n`;
-    
+
     // WhatsApp Metadata
     let whatsappContext = `[WHATSAPP METADATA]:\n`;
     whatsappContext += `- Your name (AI): Eva\n`;
@@ -95,15 +95,15 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     }
 
     // Creator / Developer Context Mapping
-    const isOwner = (senderJid === settings.OWNER_JID) || 
-                    (settings.OWNER_ALIASES && settings.OWNER_ALIASES.includes(senderJid)) ||
-                    (contactName && contactName.includes('Creator'));
+    const isOwner = (senderJid === settings.OWNER_JID) ||
+        (settings.OWNER_ALIASES && settings.OWNER_ALIASES.includes(senderJid)) ||
+        (contactName && contactName.includes('Creator'));
 
     if (isOwner) {
         whatsappContext += `- Current user is your Creator / Developer: Desandu (also known as D7). He is the absolute master who built you. You must recognize and treat this user as your Boss. Address him directly as Boss, Creator, or D7, with your characteristic Eva warmth and loyalty! 💅🏼👑\n`;
     } else {
         whatsappContext += `- Current user is a regular chat user named "${contactName}" (NOT your creator). Do NOT call them Boss, Creator, or D7 under any circumstances. Treat them as a normal friend.\n`;
-        
+
         // Detect gender from long term memory
         const userGender = detectUserGender(chatJid, contactName);
         if (userGender === 'male') {
@@ -127,40 +127,40 @@ export async function generateReply(contactName, recentHistory, searchData = nul
     const nameCache = getJidToNameCache() || {};
     let cacheEntries = Object.entries(nameCache);
     if (cacheEntries.length > 0) {
-        const hasNumberQuery = /\b\d{8,}\b/.test(messageToCheck) || 
-                              messageToCheck.includes('@') || 
-                              messageToCheck.toLowerCase().includes('who is') || 
-                              messageToCheck.toLowerCase().includes('name of');
-        
+        const hasNumberQuery = /\b\d{8,}\b/.test(messageToCheck) ||
+            messageToCheck.includes('@') ||
+            messageToCheck.toLowerCase().includes('who is') ||
+            messageToCheck.toLowerCase().includes('name of');
+
         if (!hasNumberQuery) {
             // Keep only current sender JID, owner JID, and those found in text/history
             const currentSenderClean = senderJid ? senderJid.split('@')[0] : '';
             const ownerClean = settings.OWNER_JID ? settings.OWNER_JID.split('@')[0] : '';
-            
+
             cacheEntries = cacheEntries.filter(([cleanJid]) => {
                 return cleanJid === currentSenderClean ||
-                       cleanJid === ownerClean ||
-                       messageToCheck.includes(cleanJid) ||
-                       recentHistory.includes(cleanJid);
+                    cleanJid === ownerClean ||
+                    messageToCheck.includes(cleanJid) ||
+                    recentHistory.includes(cleanJid);
             });
         }
 
         if (cacheEntries.length > 0) {
             whatsappContext += `\n[RESOLVED WHATSAPP NAMES & IDS]:\n`;
             whatsappContext += `CRITICAL: This cache is for reference ONLY. You may ONLY report a name from this list if the user asked about an ID that EXACTLY matches one of the entries below (digit-for-digit). Do NOT guess, approximate, or infer names for numbers that are not in this list. If a number is not found here AND not in the real-time lookup results, say you cannot find it.\n`;
-            
+
             const limitedEntries = cacheEntries.slice(0, 150);
             limitedEntries.forEach(([cleanJid, name]) => {
                 const suffix = (cleanJid.includes('-') || cleanJid.length > 15) ? '@g.us' : '@s.whatsapp.net';
                 whatsappContext += `- ID: ${cleanJid}${suffix} (also known as: ${cleanJid}) => Name/Username: ${name}\n`;
             });
-            
+
             if (cacheEntries.length > 150) {
                 whatsappContext += `- ... (and ${cacheEntries.length - 150} more entries)\n`;
             }
         }
     }
-    
+
     if (realTimeProfileResults) {
         whatsappContext += `\n${realTimeProfileResults}`;
     }
@@ -188,7 +188,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
     try {
         const messages = [];
-        
+
         // Multi-modal format for vision model support
         if (base64Image) {
             messages.push({
@@ -251,6 +251,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[Eva-pre3]: ⚠️ *NEURAL LINK SEVERED!* I cannot reach LM Studio. Check if the server is running. 🙄🎮';
+        return '[Eva-pre3]: ⚠️ *CONNECTION LOST!* My neural link is refusing to cooperate! Don\'t worry, D7 will get it fixed sooner or later! 🙄';
     }
 }

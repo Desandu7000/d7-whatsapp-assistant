@@ -1018,7 +1018,7 @@ async function handleMessage(msg, sock) {
         } catch (e) {
             log.error(`Error in sequential message queue: ${e.message}`);
             try {
-                await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *PIPELINE FAILURE!* Something went wrong in my neural link... D7 check my logs! 🥺`);
+                await wa.sendMessage(chatJid, `[Eva-pre3]: ⚠️ *BRAIN SHORT-CIRCUIT!* I think I just short-circuited... Don't worry, D7 will get it fixed sooner or later! 🥺`);
             } catch (sendErr) {
                 log.error(`Failed to send error notification to chat: ${sendErr.message}`);
             }
