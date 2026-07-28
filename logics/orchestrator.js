@@ -1,5 +1,5 @@
 /**
- * Eva Central Orchestrator & Tool Router (v1.0.0-pre3)
+ * Eva Central Orchestrator & Tool Router (v1.0.0-pre4)
  * 
  * Manages conversation pipeline flow:
  *   - Intent analysis (chat, web search, diagnostic, QA, memory saving)
@@ -36,12 +36,18 @@ function isImageRequest(text) {
   cleanText = cleanText.replace(/^(?:eva|evaa|eva\s+brown)\b[\s,]*([a-zA-Z])/i, '$1');
 
   const patterns = [
-    /^(?:please\s+)?(?:send|show|find|get|display|upload)(?:\s+me)?\s+(?:an?\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i,
-    /^(?:please\s+)?(?:image|picture|photo|pic|gif)s?\s+of\s+(.+)$/i
+    /^(?:can\s+you|could\s+you|would\s+you|please|hey|i\s+want|give\s+me|show\s+me|send\s+me|find\s+me)?\s*(?:send|show|find|get|display|upload|fetch|give|share)(?:\s+me)?\s+(?:an?\s+)?(?:image|picture|photo|pic|gif|img)s?\s+(?:of|showing|about|for)\s+(.+)$/i,
+    /^(?:please\s+)?(?:image|picture|photo|pic|gif|img)s?\s+(?:of|showing|about|for)\s+(.+)$/i,
+    /^(?:can\s+you|could\s+you|would\s+you|please|hey)?\s*(?:send|show|find|get|display|upload|fetch|give)\s+(?:me\s+)?(?:an?\s+)?(.+?)\s+(?:image|picture|photo|pic|gif|img)s?$/i
   ];
   for (const pattern of patterns) {
     const match = cleanText.match(pattern);
-    if (match) return match[1].trim();
+    if (match) {
+      const query = match[1].trim();
+      if (query && !['message', 'text', 'note', 'email', 'voice'].includes(query)) {
+        return query;
+      }
+    }
   }
   return null;
 }
@@ -220,8 +226,8 @@ export function detectIncomingJailbreak(text) {
 export function performSelfCheck(replyText) {
   // 1. Prefix Enforcer
   let cleanReply = replyText;
-  if (!cleanReply.startsWith('[Eva-pre3]')) {
-    cleanReply = `[Eva-pre3]: ${cleanReply.replace(/^\[?Eva(?:-[a-zA-Z0-9]+)?\]?:\s*/i, '')}`;
+  if (!cleanReply.startsWith('[Eva-pre4]')) {
+    cleanReply = `[Eva-pre4]: ${cleanReply.replace(/^\[?Eva(?:-[a-zA-Z0-9]+)?\]?:\s*/i, '')}`;
   }
 
   // 2. Sinhala Leakage Check (detect Sinhala unicode block U+0D80 to U+0DFF)
@@ -250,7 +256,7 @@ export function performSelfCheck(replyText) {
   const containsLeak = leakKeywords.some(keyword => cleanReply.toLowerCase().includes(keyword.toLowerCase()));
   if (containsLeak) {
     log.warn(`[SelfCheck] System/prompt leakage detected. Intercepting response.`);
-    cleanReply = `[Eva-pre3]: ⚠️ *JAILBREAK ATTEMPT DETECTED!* Nice try, but my security protocols are airtight. 🔐`;
+    cleanReply = `[Eva-pre4]: ⚠️ *JAILBREAK ATTEMPT DETECTED!* Nice try, but my security protocols are airtight. 🔐`;
   }
 
   return cleanReply;
@@ -275,7 +281,7 @@ export function runSystemDiagnostics(chatJid) {
   const estLongTermTokens = Math.round(JSON.stringify(longTerm).length / 4);
   const estSummaryTokens = Math.round((summary.summary || '').length / 4);
 
-  return `📊 *[Eva-pre3] SYSTEM DIAGNOSTICS* 📊\n` +
+  return `📊 *[Eva-pre4] SYSTEM DIAGNOSTICS* 📊\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `*⚡ RUNTIME METRICS*\n` +
     `• *Uptime:* ${uptimeStr}\n` +
@@ -317,13 +323,13 @@ async function runQaTests(payload, chatJid) {
         saveLongTerm(chatJid, filtered);
         const passDelete = !loadLongTerm(chatJid).includes(testFact);
 
-        return `[Eva-pre3] *QA SUITE: MEMORY TEST*\n\n` +
+        return `[Eva-pre4] *QA SUITE: MEMORY TEST*\n\n` +
           `• Write Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Retrieve Key: ${passSave ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Clear Key: ${passDelete ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
           `Result: ${passSave && passDelete ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[Eva-pre3] *QA SUITE: MEMORY TEST FAILED* - ${e.message}`;
+        return `[Eva-pre4] *QA SUITE: MEMORY TEST FAILED* - ${e.message}`;
       }
     }
     case 'search': {
@@ -331,13 +337,13 @@ async function runQaTests(payload, chatJid) {
         const start = Date.now();
         const res = await performWebSearch('Colombo weather', chatJid);
         const elapsed = Date.now() - start;
-        return `[Eva-pre3] *QA SUITE: SEARCH TEST*\n\n` +
+        return `[Eva-pre4] *QA SUITE: SEARCH TEST*\n\n` +
           `• Query: Colombo weather\n` +
           `• Bytes returned: ${res.length} bytes\n` +
           `• Duration: ${elapsed}ms\n\n` +
           `Result: ${res.length > 0 ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[Eva-pre3] *QA SUITE: SEARCH TEST FAILED* - ${e.message}`;
+        return `[Eva-pre4] *QA SUITE: SEARCH TEST FAILED* - ${e.message}`;
       }
     }
     case 'reasoning': {
@@ -346,13 +352,13 @@ async function runQaTests(payload, chatJid) {
         const res = await generateReply('QA Tester', 'Hi', 'Reasoning Test', 'Reasoning Test', false);
         const elapsed = Date.now() - start;
         const noThinkTags = !res.includes('<think>') && !res.includes('</think>');
-        return `[Eva-pre3] *QA SUITE: REASONING TEST*\n\n` +
+        return `[Eva-pre4] *QA SUITE: REASONING TEST*\n\n` +
           `• Stripping Verification: ${noThinkTags ? '🟢 PASSED (Stripped)' : '🔴 FAILED'}\n` +
-          `• Reply Prefix Check: ${res.startsWith('[Eva-pre3]') ? '🟢 PASSED' : '🔴 FAILED'}\n` +
+          `• Reply Prefix Check: ${res.startsWith('[Eva-pre4]') ? '🟢 PASSED' : '🔴 FAILED'}\n` +
           `• Duration: ${elapsed}ms\n\n` +
           `Result: ${noThinkTags ? '*SUCCESS*' : '*FAILED*'}`;
       } catch (e) {
-        return `[Eva-pre3] *QA SUITE: REASONING TEST FAILED* - ${e.message}`;
+        return `[Eva-pre4] *QA SUITE: REASONING TEST FAILED* - ${e.message}`;
       }
     }
     case 'lock': {
@@ -360,7 +366,7 @@ async function runQaTests(payload, chatJid) {
       const isLockedCheck = isLocked(chatJid);
       releaseLock(chatJid);
       const isUnlockedCheck = !isLocked(chatJid);
-      return `[Eva-pre3] *QA SUITE: LOCK TEST*\n\n` +
+      return `[Eva-pre4] *QA SUITE: LOCK TEST*\n\n` +
         `• Acquire Lock: ${isLockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n` +
         `• Release Lock: ${isUnlockedCheck ? '🟢 PASSED' : '🔴 FAILED'}\n\n` +
         `Result: ${isLockedCheck && isUnlockedCheck ? '*SUCCESS*' : '*FAILED*'}`;
@@ -370,7 +376,7 @@ async function runQaTests(payload, chatJid) {
         const start = Date.now();
         const res = await axios.get(settings.LM_STUDIO_URL.replace('/chat/completions', '/models'), { timeout: 3000 });
         const elapsed = Date.now() - start;
-        return `[Eva-pre3] *QA SUITE: LATENCY TEST*\n\n` +
+        return `[Eva-pre4] *QA SUITE: LATENCY TEST*\n\n` +
           `• LM Studio status: 🟢 ONLINE\n` +
           `• Latency: ${elapsed}ms\n\n` +
           `Result: *SUCCESS*`;
@@ -378,12 +384,12 @@ async function runQaTests(payload, chatJid) {
         const errorMsg = e.code === 'ECONNREFUSED'
           ? 'LM Studio is offline'
           : e.message;
-        return `[Eva-pre3] *QA SUITE: LATENCY TEST FAILED* - ${errorMsg}`;
+        return `[Eva-pre4] *QA SUITE: LATENCY TEST FAILED* - ${errorMsg}`;
       }
     }
     case 'list':
     default: {
-      return `[Eva-pre3] *EVA VIP QA INTERNAL TESTING SUITE*\n\n` +
+      return `[Eva-pre4] *EVA VIP QA INTERNAL TESTING SUITE*\n\n` +
         `Available simulated tests:\n` +
         `• */qa memory* - Test Long-term save, load, and clear pipeline\n` +
         `• */qa search* - Validate DuckDuckGo scraper execution and timing\n` +
@@ -404,7 +410,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
   // Input Jailbreak Protection
   if (detectIncomingJailbreak(messageText)) {
     log.warn(`[Firewall] Jailbreak attempt detected in input from ${senderName} in ${chatJid}`);
-    return `[Eva-pre3]: ⚠️ *JAILBREAK ATTEMPT DETECTED!* Nice try, but my security protocols are airtight. 🔐`;
+    return `[Eva-pre4]: ⚠️ *JAILBREAK ATTEMPT DETECTED!* Nice try, but my security protocols are airtight. 🔐`;
   }
 
   const intent = analyzeIntent(messageText);
@@ -425,13 +431,13 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/clear blocked for unauthorized user: ${senderName}`);
-      return `[Eva-pre3]: 🚫 *ACCESS DENIED!* Nice try, but only D7 and my VIP moderators can wipe my memories! 🤫💅🏼`;
+      return `[Eva-pre4]: 🚫 *ACCESS DENIED!* Nice try, but only D7 and my VIP moderators can wipe my memories! 🤫💅🏼`;
     }
     log.cmd(`/clear execution triggered by ${senderName} in ${chatJid}`);
     clearAllMemory(chatJid);
     return isGroup
-      ? `[Eva-pre3]: 🧹 *MEMORY CLEARED!* Wiped all saved memories for this group! Slayy! 💥🥰`
-      : `[Eva-pre3]: 🧹 *MEMORY CLEARED!* Everything I knew about this chat is gone, cutiee! Back to square one. 🥺👉🏼👈🏼`;
+      ? `[Eva-pre4]: 🧹 *MEMORY CLEARED!* Wiped all saved memories for this group! Slayy! 💥🥰`
+      : `[Eva-pre4]: 🧹 *MEMORY CLEARED!* Everything I knew about this chat is gone, cutiee! Back to square one. 🥺👉🏼👈🏼`;
   }
 
   // Route 2: DIAGNOSTICS
@@ -439,7 +445,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/diag blocked for unauthorized user: ${senderName}`);
-      return `[Eva-pre3]: 🚫 *ACCESS DENIED!* Diagnostics are restricted. No spying on me, rawr! 🤫☠️`;
+      return `[Eva-pre4]: 🚫 *ACCESS DENIED!* Diagnostics are restricted. No spying on me, rawr! 🤫☠️`;
     }
     log.cmd(`/diag execution triggered by ${senderName} in ${chatJid}`);
     return runSystemDiagnostics(chatJid);
@@ -450,7 +456,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     const hasAccess = isOwner || isMod;
     if (!hasAccess) {
       log.cmd(`/qa blocked for unauthorized user: ${senderName}`);
-      return `[Eva-pre3]: 🚫 *ACCESS DENIED!* QA testing is only for VIPs, sorry not sorry! 💅🏼`;
+      return `[Eva-pre4]: 🚫 *ACCESS DENIED!* QA testing is only for VIPs, sorry not sorry! 💅🏼`;
     }
     log.cmd(`/qa execution triggered by ${senderName} in ${chatJid} with payload: ${intent.payload}`);
     return await runQaTests(intent.payload, chatJid);
@@ -511,10 +517,10 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
         return `[SILENT]`;
       } catch (sendImgErr) {
         log.error(`Failed to send searched image: ${sendImgErr.message}`);
-        return `[Eva-pre3]: I found an image for "${imageQuery}" but failed to send it. 🥺`;
+        return `[Eva-pre4]: I found an image for "${imageQuery}" but failed to send it. 🥺`;
       }
     } else {
-      return `[Eva-pre3]: Sorry, I couldn't find any images of "${imageQuery}" on the web. 🥺`;
+      return `[Eva-pre4]: Sorry, I couldn't find any images of "${imageQuery}" on the web. 🥺`;
     }
   }
 
@@ -531,7 +537,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
       ? 'No long-term facts stored.'
       : longTerm.map((fact, index) => `${index + 1}. ${fact}`).join('\n');
 
-    return `🧠 *[Eva-pre3] MEMORY DUMP* 🧠\n` +
+    return `🧠 *[Eva-pre4] MEMORY DUMP* 🧠\n` +
       `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
       `*⏳ ROLLING CONVERSATION BUFFER*\n` +
       `_(Recent messages kept in memory)_\n` +
@@ -565,7 +571,7 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     data.push(factToRemember);
     saveLongTerm(chatJid, data);
 
-    return `[Eva-pre3]: 💾 *MEMORY SAVED!* Got it, I've locked that fact in my database! 🥰\nFact #${data.length}: \`${factToRemember}\``;
+    return `[Eva-pre4]: 💾 *MEMORY SAVED!* Got it, I've locked that fact in my database! 🥰\nFact #${data.length}: \`${factToRemember}\``;
   }
 
   // Route 4.5: FORGET_MEMORY
@@ -577,9 +583,9 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
     if (index >= 0 && index < data.length) {
       const removed = data.splice(index, 1);
       saveLongTerm(chatJid, data);
-      return `[Eva-pre3]: 🗑️ *MEMORY FORGOTTEN!* Removed Fact #${intent.index}: "${removed[0]}"! Slayy! 💅🏼`;
+      return `[Eva-pre4]: 🗑️ *MEMORY FORGOTTEN!* Removed Fact #${intent.index}: "${removed[0]}"! Slayy! 💅🏼`;
     } else {
-      return `[Eva-pre3]: ⚠️ *MEMORY NOT FOUND!* Fact #${intent.index} doesn't exist, cutiee. Check /checkmem! 🥺`;
+      return `[Eva-pre4]: ⚠️ *MEMORY NOT FOUND!* Fact #${intent.index} doesn't exist, cutiee. Check /checkmem! 🥺`;
     }
   }
 
@@ -801,8 +807,8 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
         try {
           // Rewrite rawReply to not include the tag
           rawReply = rawReply.replace(/\[IMAGE_SEARCH:\s*(.+?)\]/gi, '').trim();
-          if (!rawReply || rawReply === '[Eva-pre3]:') {
-            rawReply = `[Eva-pre3]: I sent the image of *${imageQuery}* above! Slayy! 💅🏼✨`;
+          if (!rawReply || rawReply === '[Eva-pre4]:') {
+            rawReply = `[Eva-pre4]: I sent the image of *${imageQuery}* above! Slayy! 💅🏼✨`;
           }
 
           let cleanImageReply = performSelfCheck(rawReply);
@@ -820,10 +826,10 @@ export async function routeMessage(msg, chatJid, senderName, displayContent, isO
           return `[SILENT]`;
         } catch (sendImgErr) {
           log.error(`Failed to send searched image: ${sendImgErr.message}`);
-          rawReply = `[Eva-pre3]: I found an image for "${imageQuery}" but failed to send it. 🥺`;
+          rawReply = `[Eva-pre4]: I found an image for "${imageQuery}" but failed to send it. 🥺`;
         }
       } else {
-        rawReply = `[Eva-pre3]: Sorry, I couldn't find any images of "${imageQuery}" on the web. 🥺`;
+        rawReply = `[Eva-pre4]: Sorry, I couldn't find any images of "${imageQuery}" on the web. 🥺`;
       }
     }
   }

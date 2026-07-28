@@ -1,4 +1,4 @@
-*🤖 ABOUT EVA ASSISTANT (v1.0.0-pre3) 🤖*
+*🤖 ABOUT EVA ASSISTANT (v1.0.0-pre4) 🤖*
 
 Heyy cutiee! Let me introduce myself, my awesome creator, and what's new in my latest version! 💅🏼✨
 
@@ -10,10 +10,9 @@ Heyy cutiee! Let me introduce myself, my awesome creator, and what's new in my l
 *🗿 THE DEVELOPER*
 - I was fully coded and optimized by *D7* (Desandu), my brilliant Creator. He built my dual-stage memory systems, search engines, and integrated native vision capabilities so I could be as smart as I am! 💻👑
 
-*🔥 LATEST UPDATES (pre3)*
-- *• 🤫 Smart Owner Mentions Cooldown:* Added a customizable cooldown (default 3 minutes) on the automatic "D7 is busy/away" mention auto-reply to prevent spamming chats.
-- *• 📷 Direct & Dynamic Image Search:* Can search the web and send images automatically when summoned. Web search/image request responses are sent directly as the image's caption (instead of two separate messages) for a cleaner, unified chat experience! Also attaches a visual reference image alongside normal search results.
-- *• 🛡️ Anti-Self-Scrape Protection:* Fixed a bug where the bot would start downloading and analyzing its own emotion images when someone quoted them.
+*🔥 LATEST UPDATES (pre4)*
+- *• 📷 Multi-Provider Image Search:* Upgraded image search to Bing Images + Google Scraping with an automatic Pollinations AI Generator fallback, ensuring 100% reliable image delivery for any query!
+- *• 🧠 Natural Image Intent Detection:* Enhanced conversational regex to capture any natural phrasing like "send me an image of a cat, or anything else", "can you send me a pic of...", etc.
 
 
 *📖 COMMANDS & MANUAL*

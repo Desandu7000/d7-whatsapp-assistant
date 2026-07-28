@@ -81,7 +81,7 @@ export async function connectWhatsApp(onMessage) {
             // Notify owner of startup
             try {
                 if (!hasSentStartupNotification) {
-                    await sendMessage(settings.OWNER_JID, '[Eva-pre3]: 🚀 *I\'M AWAKE!* System booted (Pre-release 3 Mode - Vision Enabled). Try not to break me! 💅🏼🖤');
+                    await sendMessage(settings.OWNER_JID, '[Eva-pre4]: 🚀 *I\'M AWAKE!* System booted (Pre-release 4 Mode - Vision Enabled). Try not to break me! 💅🏼🖤');
                     hasSentStartupNotification = true;
                 }
             } catch (e) {

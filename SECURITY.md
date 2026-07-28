@@ -6,8 +6,8 @@ Currently, the following versions of your project are supported with security up
 
 | Version           | Supported          |
 | ----------------- | ------------------ |
-| v1.0.0-pre3 / 1.x | :white_check_mark: |
-| < v1.0.0-pre3     | :x:                |
+| v1.0.0-pre4 / 1.x | :white_check_mark: |
+| < v1.0.0-pre4     | :x:                |
 
 ## Reporting a Vulnerability
 

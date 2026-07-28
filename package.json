@@ -1,7 +1,7 @@
 {
   "name": "eva-whatsapp-assistant",
-  "version": "1.0.0-pre3",
-  "description": "Eva — Pre-release 3 WhatsApp AI Assistant powered by Baileys & LM Studio Native Vision",
+  "version": "1.0.0-pre4",
+  "description": "Eva — Pre-release 4 WhatsApp AI Assistant powered by Baileys & LM Studio Native Vision",
   "main": "main.js",
   "type": "module",
   "scripts": {

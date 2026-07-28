@@ -372,7 +372,7 @@ export async function performWebSearch(query, chatJid = null) {
     if (foundUrls.size === 0) {
         if (chatJid) {
             try {
-                await wa.sendMessage(chatJid, `🤖 *[Eva-pre3] CAPTCHA DETECTED!* I'm launching a headless browser to solve the block. This might take a few seconds... Hang tight! 🤫💅🏼`);
+                await wa.sendMessage(chatJid, `🤖 *[Eva-pre4] CAPTCHA DETECTED!* I'm launching a headless browser to solve the block. This might take a few seconds... Hang tight! 🤫💅🏼`);
             } catch (sendErr) {
                 log.error(`Failed to send CAPTCHA alert: ${sendErr.message}`);
             }
@@ -431,7 +431,63 @@ export async function performWebSearch(query, chatJid = null) {
 }
 
 /**
- * Searches Google Images for a query, downloads the first successful image,
+ * Helper to search Bing Images
+ */
+async function searchBingImages(query) {
+    try {
+        const url = 'https://www.bing.com/images/search?q=' + encodeURIComponent(query);
+        const res = await axios.get(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9'
+            },
+            timeout: 8000
+        });
+
+        const $ = cheerio.load(res.data);
+        const results = [];
+        $('.iusc').each((i, element) => {
+            try {
+                const mAttr = $(element).attr('m');
+                if (mAttr) {
+                    const m = JSON.parse(mAttr);
+                    if (m && m.murl) {
+                        results.push({ url: m.murl, title: m.t || query });
+                    }
+                }
+            } catch (e) {}
+        });
+        return results;
+    } catch (err) {
+        log.warn(`[Image Search] Bing image query failed: ${err.message}`);
+        return [];
+    }
+}
+
+/**
+ * Helper to search Google Images via HTML scraping fallback
+ */
+async function searchGoogleImagesHtml(query) {
+    try {
+        const url = `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch`;
+        const res = await axios.get(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8'
+            },
+            timeout: 8000
+        });
+        const matches = [...res.data.matchAll(/\["(https?:\/\/[^"]+?\.(?:jpg|jpeg|png|webp))",\s*(\d+),\s*(\d+)\]/gi)];
+        return matches.map(m => ({ url: m[1], title: query }));
+    } catch (err) {
+        log.warn(`[Image Search] Google HTML image query failed: ${err.message}`);
+        return [];
+    }
+}
+
+/**
+ * Searches web image providers for a query, downloads the first successful image,
  * and returns the local file path along with image metadata.
  * 
  * @param {string} query - Image search query
@@ -440,55 +496,92 @@ export async function performWebSearch(query, chatJid = null) {
 export async function performImageSearchAndDownload(query) {
     log.system(`[Image Search] Searching for image: "${query}"`);
     try {
-        const images = await google.image(query, { safe: false });
+        let images = await searchBingImages(query);
         if (!images || images.length === 0) {
-            log.warn(`[Image Search] No images found for query: "${query}"`);
-            return null;
+            log.system(`[Image Search] Bing returned no results. Trying Google HTML fallback...`);
+            images = await searchGoogleImagesHtml(query);
+        }
+        
+        // Try googlethis as another fallback
+        if (!images || images.length === 0) {
+            try {
+                const gImages = await google.image(query, { safe: false });
+                if (gImages && gImages.length > 0) {
+                    images = gImages.map(img => ({ url: img.url, title: img.origin?.title || query }));
+                }
+            } catch (_) {}
         }
 
-        for (let i = 0; i < Math.min(images.length, 5); i++) {
-            const img = images[i];
-            const imageUrl = img.url;
-            log.system(`[Image Search] Attempting to download image URL (${i+1}): ${imageUrl}`);
-            try {
-                const response = await axios.get(imageUrl, {
-                    responseType: 'arraybuffer',
-                    timeout: 8000,
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        if (images && images.length > 0) {
+            for (let i = 0; i < Math.min(images.length, 10); i++) {
+                const img = images[i];
+                const imageUrl = img.url;
+                log.system(`[Image Search] Attempting to download image URL (${i+1}): ${imageUrl}`);
+                try {
+                    const response = await axios.get(imageUrl, {
+                        responseType: 'arraybuffer',
+                        timeout: 8000,
+                        headers: {
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                        }
+                    });
+
+                    const contentType = response.headers['content-type'] || '';
+                    if (!contentType.startsWith('image/') || contentType.includes('svg')) {
+                        log.warn(`[Image Search] Skipped URL because Content-Type is invalid or unsupported: ${contentType}`);
+                        continue;
                     }
-                });
 
-                const contentType = response.headers['content-type'] || '';
-                if (!contentType.startsWith('image/') || contentType.includes('svg')) {
-                    log.warn(`[Image Search] Skipped URL because Content-Type is invalid or unsupported: ${contentType}`);
-                    continue;
+                    if (!response.data || response.data.byteLength < 500) {
+                        log.warn(`[Image Search] Skipped URL because downloaded data is empty or too small (${response.data ? response.data.byteLength : 0} bytes)`);
+                        continue;
+                    }
+
+                    let ext = 'jpg';
+                    if (contentType.includes('png')) ext = 'png';
+                    else if (contentType.includes('gif')) ext = 'gif';
+                    else if (contentType.includes('webp')) ext = 'webp';
+
+                    const tempDir = path.resolve('./downloads');
+                    fs.mkdirSync(tempDir, { recursive: true });
+                    
+                    const filename = `img_${Date.now()}.${ext}`;
+                    const filepath = path.join(tempDir, filename);
+                    
+                    fs.writeFileSync(filepath, response.data);
+                    log.system(`[Image Search] Image downloaded successfully to: ${filepath}`);
+                    
+                    return { filepath, originUrl: imageUrl, title: img.title || query };
+                } catch (dlErr) {
+                    log.warn(`[Image Search] Failed to download image from ${imageUrl}: ${dlErr.message}. Trying next...`);
                 }
-
-                if (!response.data || response.data.byteLength < 500) {
-                    log.warn(`[Image Search] Skipped URL because downloaded data is empty or too small (${response.data ? response.data.byteLength : 0} bytes)`);
-                    continue;
-                }
-
-                let ext = 'jpg';
-                if (contentType.includes('png')) ext = 'png';
-                else if (contentType.includes('gif')) ext = 'gif';
-                else if (contentType.includes('webp')) ext = 'webp';
-
-                const tempDir = path.resolve('./downloads');
-                fs.mkdirSync(tempDir, { recursive: true });
-                
-                const filename = `img_${Date.now()}.${ext}`;
-                const filepath = path.join(tempDir, filename);
-                
-                fs.writeFileSync(filepath, response.data);
-                log.system(`[Image Search] Image downloaded successfully to: ${filepath}`);
-                
-                return { filepath, originUrl: imageUrl, title: img.origin?.title || query };
-            } catch (dlErr) {
-                log.warn(`[Image Search] Failed to download image from ${imageUrl}: ${dlErr.message}. Trying next...`);
             }
         }
+
+        // Ultimate Fallback: Pollinations AI Image Generation
+        log.system(`[Image Search] Web image candidates failed or un-downloadable. Triggering AI Image Generator fallback for "${query}"...`);
+        try {
+            const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(query)}?width=1024&height=1024&nologo=true`;
+            const response = await axios.get(pollUrl, {
+                responseType: 'arraybuffer',
+                timeout: 12000,
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                }
+            });
+
+            if (response.data && response.data.byteLength > 1000) {
+                const tempDir = path.resolve('./downloads');
+                fs.mkdirSync(tempDir, { recursive: true });
+                const filepath = path.join(tempDir, `img_${Date.now()}.jpg`);
+                fs.writeFileSync(filepath, response.data);
+                log.system(`[Image Search] AI Fallback image downloaded successfully to: ${filepath}`);
+                return { filepath, originUrl: pollUrl, title: `AI Generated Image for "${query}"` };
+            }
+        } catch (pollErr) {
+            log.error(`[Image Search] AI Fallback failed: ${pollErr.message}`);
+        }
+
         return null;
     } catch (err) {
         log.error(`[Image Search] Image search failed: ${err.message}`);

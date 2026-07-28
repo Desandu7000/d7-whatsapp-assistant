@@ -5,7 +5,7 @@
  * 
  * Endpoint: http://127.0.0.1:1234/v1/chat/completions
  * 
- * PROMPT SYSTEM (v1.0.0-pre3):
+ * PROMPT SYSTEM (v1.0.0-pre4):
  *   Builds the user context dynamically, combining recent conversation 
  *   history, resolved names, and real-time profile lookup results.
  */
@@ -68,7 +68,7 @@ function detectUserGender(chatJid, contactName) {
 export async function generateReply(contactName, recentHistory, searchData = null, messageToCheck = '', isMedia = false, senderJid = '', chatJid = '', groupName = '', pushName = '', realTimeProfileResults = '', base64Image = null) {
     if (!settings.LM_STUDIO_URL) {
         log.error('LM_STUDIO_URL is not set in settings.js');
-        return '[Eva-pre3]: I am offline. LM Studio URL is missing.';
+        return '[Eva-pre4]: I am offline. LM Studio URL is missing.';
     }
 
     log.system(`Generating reply for: ${contactName} | Vision: ${base64Image ? 'YES' : 'NO'}`);
@@ -228,7 +228,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
 
         if (!content) {
             log.warn('Empty response from LM Studio');
-            return '[Eva-pre3]: ⚠️ _Systems are running, but my neural net returned a blank... check parameters!!_';
+            return '[Eva-pre4]: ⚠️ _Systems are running, but my neural net returned a blank... check parameters!!_';
         }
 
         // Strip internal <think> reasoning tags
@@ -240,7 +240,7 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         content = content.replace(/^\[?[Ee][Vv][Aa](?:-[a-zA-Z0-9]+)?\]?:\s*/g, '').trim();
 
         // Enforce canonical prefix
-        content = `[Eva-pre3]: ${content}`;
+        content = `[Eva-pre4]: ${content}`;
 
         log.ai(content.length > 100 ? content.slice(0, 100) + '...' : content);
         return content;
@@ -251,6 +251,6 @@ export async function generateReply(contactName, recentHistory, searchData = nul
         } else {
             log.error(`LLM request failed: ${e.message}`);
         }
-        return '[Eva-pre3]: ⚠️ *CONNECTION LOST!* My neural link is refusing to cooperate! Don\'t worry, D7 will get it fixed sooner or later! 🙄';
+        return '[Eva-pre4]: ⚠️ *CONNECTION LOST!* My neural link is refusing to cooperate! Don\'t worry, D7 will get it fixed sooner or later! 🙄';
     }
 }
